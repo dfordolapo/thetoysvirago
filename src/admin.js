@@ -2183,13 +2183,20 @@ async function loadRestockAlerts() {
     const titleEl = document.createElement('div');
     titleEl.style.cssText = 'font-weight:700;font-size:13px;color:#0f172a;';
     titleEl.textContent = row.productTitle || row.product_title || row.product_id || 'Product';
+    left.appendChild(titleEl);
+    if (row.customerName) {
+      const nameEl = document.createElement('div');
+      nameEl.style.cssText = 'font-size:12px;font-weight:600;color:#1e293b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+      nameEl.textContent = row.customerName;
+      left.appendChild(nameEl);
+    }
     const emailEl = document.createElement('div');
     emailEl.style.cssText = 'font-size:12px;color:#475569;margin-top:2px;word-break:break-all;';
-    emailEl.textContent = row.customerName ? `${row.customerName} · ${row.email || ''}` : (row.email || '');
+    emailEl.textContent = row.email || '';
     const metaEl = document.createElement('div');
     metaEl.style.cssText = 'font-size:11px;color:#94a3b8;margin-top:3px;';
     metaEl.textContent = dateStr ? `Signed up ${dateStr}` : '';
-    left.append(titleEl, emailEl, metaEl);
+    left.append(emailEl, metaEl);
 
     const right = document.createElement('div');
     right.style.cssText = 'display:flex;align-items:center;gap:8px;';
@@ -2347,8 +2354,40 @@ async function initShippingSettingsPanel() {
   }
 }
 
+function initMobileAdminQuickMenu() {
+  const fab = document.getElementById('admin-mobile-fab');
+  const navRight = document.getElementById('admin-nav-right');
+  if (!fab || !navRight) return;
+
+  fab.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = navRight.classList.toggle('is-mobile-open');
+    fab.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  });
+
+  navRight.addEventListener('click', () => {
+    navRight.classList.remove('is-mobile-open');
+    fab.setAttribute('aria-expanded', 'false');
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!navRight.contains(e.target) && e.target !== fab && !fab.contains(e.target)) {
+      navRight.classList.remove('is-mobile-open');
+      fab.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      navRight.classList.remove('is-mobile-open');
+      fab.setAttribute('aria-expanded', 'false');
+    }
+  });
+}
+
 function initAdmin() {
   initCustomAdminSelects();
+  initMobileAdminQuickMenu();
   checkAdminAuth();
   refreshCatalogData();
   initArticlesStudio();

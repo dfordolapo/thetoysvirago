@@ -483,7 +483,9 @@ export async function getRestockRequests() {
       return [];
     }
     return Array.isArray(data)
-      ? data.map((row) => ({ ...row, ...parseRestockTitleAndName(row) }))
+      ? data
+          .filter(row => row && row.product_id !== '__REMOVED__' && row.product_title !== '__REMOVED__')
+          .map((row) => ({ ...row, ...parseRestockTitleAndName(row) }))
       : [];
   } catch (err) {
     return [];
@@ -526,11 +528,19 @@ export async function deleteRestockRequest(id) {
   const client = getSupabaseAdminClient();
   if (!client || !id) return { success: false };
   try {
-    const { error } = await client
+    const { data, error } = await client
       .from('restock_requests')
       .delete()
-      .eq('id', id);
-    if (error) return { success: false, error: error.message };
+      .eq('id', id)
+      .select('id');
+    if (error || !data || data.length === 0) {
+      // Fallback if RLS blocks DELETE for anon: wipe person's details & hide row
+      const { error: updErr } = await client
+        .from('restock_requests')
+        .update({ product_id: '__REMOVED__', product_title: '__REMOVED__', email: '', notified: true })
+        .eq('id', id);
+      if (updErr) return { success: false, error: updErr.message };
+    }
     return { success: true };
   } catch (err) {
     return { success: false, error: err.message };

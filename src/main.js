@@ -1251,8 +1251,8 @@ document.querySelectorAll('.color-selector, .color-row').forEach((selector) => {
   });
 });
 
-// Interactive Size Pills on Product Cards
-document.querySelectorAll('.product-card').forEach((card) => {
+// Interactive Size Pills on Product & Bundle Cards
+document.querySelectorAll('.product-card, .bundle-card').forEach((card) => {
   const sizePills = card.querySelectorAll('.size-pill');
   const priceDisplay = card.querySelector('.product-price');
   const addBtn = card.querySelector('.btn-add-cart');
@@ -7197,7 +7197,7 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   e.stopPropagation();
   const prodKey = btn.dataset.product;
-  const card = btn.closest('.product-card, .gift-pick-card');
+  const card = btn.closest('.product-card, .gift-pick-card, .bundle-card');
   openQuickviewForProduct(prodKey, card);
 });
 
@@ -7688,7 +7688,7 @@ document.addEventListener('click', (e) => {
   if (!btn) return;
   e.preventDefault();
   e.stopPropagation();
-  const card = btn.closest('.product-card, .gift-pick-card');
+  const card = btn.closest('.product-card, .gift-pick-card, .bundle-card');
   const itemData = getCardVariantInfo(card, btn);
   addToCart(itemData);
 });

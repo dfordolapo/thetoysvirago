@@ -2423,6 +2423,70 @@
       color: #0f172a !important;
     }
 
+    .admin-mobile-fab {
+      display: none;
+    }
+    @media (max-width: 768px) {
+      .admin-nav-right {
+        display: none !important;
+        position: fixed !important;
+        bottom: 68px !important;
+        right: 14px !important;
+        left: auto !important;
+        z-index: 99995 !important;
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 16px 40px rgba(15, 23, 42, 0.22) !important;
+        padding: 10px !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        width: 224px !important;
+        max-width: calc(100vw - 28px) !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+      }
+      .admin-nav-right.is-mobile-open {
+        display: flex !important;
+      }
+      .admin-nav-right .admin-btn,
+      .admin-nav-right .admin-status-pill {
+        width: 100% !important;
+        max-width: 100% !important;
+        justify-content: flex-start !important;
+        box-sizing: border-box !important;
+        padding: 8px 10px !important;
+        font-size: 12px !important;
+        min-height: 34px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        flex: none !important;
+      }
+      .admin-nav-right .btn-text-label {
+        display: inline !important;
+      }
+      .admin-mobile-fab {
+        position: fixed !important;
+        bottom: 16px !important;
+        right: 14px !important;
+        z-index: 99996 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        background: #0c0c0e !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        border-radius: 8px !important;
+        padding: 10px 14px !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28) !important;
+        cursor: pointer !important;
+      }
+    }
 </style>
 </head>
 <body class="admin-body">
@@ -2472,7 +2536,7 @@
         </div>
       </div>
 
-      <div class="admin-nav-right">
+      <div class="admin-nav-right" id="admin-nav-right">
         <div id="admin-sync-status" class="admin-status-pill" title="Supabase Database Status">
           <span class="admin-status-dot"></span>
           <span id="sync-status-text" class="btn-text-label">Supabase Cloud Connected</span>
@@ -3358,6 +3422,12 @@
       </div>
     </div>
   </div>
+
+  <!-- Mobile Floating Quick Menu Trigger -->
+  <button type="button" id="admin-mobile-fab" class="admin-mobile-fab" aria-expanded="false" aria-label="Admin quick menu">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+    <span>Menu</span>
+  </button>
 
   <!-- Toast Element -->
   <div id="admin-toast" class="admin-toast admin-toast--success">
