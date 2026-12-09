@@ -3254,6 +3254,130 @@ function renderArticlesTable() {
   });
 }
 
+const ARTICLE_AUTOSAVE_KEY = 'ttv_admin_article_autosave_v1';
+
+function getArticleEditorDraftSnapshot() {
+  return {
+    editingSlug: (document.getElementById('editing-article-slug')?.value || '').trim(),
+    title: document.getElementById('article-title-input')?.value || '',
+    slug: document.getElementById('article-slug-input')?.value || '',
+    category: document.getElementById('article-category-input')?.value || 'Guides',
+    author: document.getElementById('article-author-input')?.value || 'Real stories',
+    date: document.getElementById('article-date-input')?.value || '',
+    heroImg: document.getElementById('article-hero-url')?.value || '',
+    imgAlt: document.getElementById('article-img-alt')?.value || '',
+    excerpt: document.getElementById('article-excerpt-input')?.value || '',
+    content: document.getElementById('article-content-input')?.value || '',
+    seoTitle: document.getElementById('article-seo-title')?.value || '',
+    metaDesc: document.getElementById('article-meta-desc')?.value || '',
+    searchPhrase: document.getElementById('article-search-phrase')?.value || '',
+    relatedProducts: document.getElementById('article-related-products')?.value || '',
+    savedAt: Date.now()
+  };
+}
+
+function hasMeaningfulArticleDraft(draft) {
+  if (!draft) return false;
+  return Boolean(
+    draft.title.trim() ||
+    draft.slug.trim() ||
+    draft.excerpt.trim() ||
+    draft.content.trim() ||
+    (draft.heroImg && draft.heroImg.trim() && draft.heroImg.trim() !== '/assets/hero-collection.webp')
+  );
+}
+
+function clearArticleAutosave() {
+  try {
+    localStorage.removeItem(ARTICLE_AUTOSAVE_KEY);
+  } catch (e) {
+    console.warn('[Admin] Failed to clear article autosave:', e);
+  }
+}
+
+function saveArticleAutosave() {
+  const form = document.getElementById('article-editor-form');
+  if (!form) return;
+  const draft = getArticleEditorDraftSnapshot();
+  if (!hasMeaningfulArticleDraft(draft)) {
+    clearArticleAutosave();
+    return;
+  }
+  try {
+    localStorage.setItem(ARTICLE_AUTOSAVE_KEY, JSON.stringify(draft));
+  } catch (e) {
+    console.warn('[Admin] Failed to autosave article draft:', e);
+  }
+}
+
+function restoreArticleAutosave() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(ARTICLE_AUTOSAVE_KEY);
+  } catch (e) {
+    return false;
+  }
+  if (!raw) return false;
+  let draft = null;
+  try {
+    draft = JSON.parse(raw);
+  } catch (e) {
+    clearArticleAutosave();
+    return false;
+  }
+  if (!hasMeaningfulArticleDraft(draft)) {
+    clearArticleAutosave();
+    return false;
+  }
+
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el && val !== undefined && val !== null) el.value = val;
+  };
+
+  setVal('editing-article-slug', draft.editingSlug || '');
+  setVal('article-title-input', draft.title || '');
+  setVal('article-slug-input', draft.slug || '');
+  setVal('article-category-input', draft.category || 'Guides');
+  setVal('article-author-input', draft.author || 'Real stories');
+  if (draft.date) setVal('article-date-input', draft.date);
+  setVal('article-hero-url', draft.heroImg || '');
+  setVal('article-img-alt', draft.imgAlt || '');
+  setVal('article-excerpt-input', draft.excerpt || '');
+  setVal('article-content-input', draft.content || '');
+  setVal('article-seo-title', draft.seoTitle || '');
+  setVal('article-meta-desc', draft.metaDesc || '');
+  setVal('article-search-phrase', draft.searchPhrase || '');
+  setVal('article-related-products', draft.relatedProducts || '');
+
+  const previewImg = document.getElementById('article-preview-img');
+  if (previewImg) previewImg.src = draft.heroImg || '/assets/hero-collection.webp';
+
+  const excerptWords = draft.excerpt ? draft.excerpt.trim().split(/\s+/).filter(Boolean).length : 0;
+  const excerptCounter = document.getElementById('article-excerpt-counter');
+  if (excerptCounter) excerptCounter.textContent = `${excerptWords} words`;
+
+  updateContentMetrics();
+  if (draft.slug) userManuallyEditedSlug = true;
+
+  if (draft.editingSlug) {
+    const banner = document.getElementById('article-editing-banner');
+    if (banner) banner.style.display = 'flex';
+    const editTitle = document.getElementById('article-editing-title');
+    if (editTitle) editTitle.textContent = `Editing: "${draft.title || draft.editingSlug}"`;
+    const pubBtnText = document.getElementById('btn-publish-article-text');
+    if (pubBtnText) pubBtnText.textContent = 'Update Published Story';
+  }
+
+  const form = document.getElementById('article-editor-form');
+  if (form) form.style.display = 'block';
+  const icon = document.getElementById('article-editor-toggle-icon');
+  if (icon) icon.textContent = '▲';
+
+  showToast('Restored your unsaved article draft.');
+  return true;
+}
+
 function resetArticleForm() {
   const form = document.getElementById('article-editor-form');
   if (form) form.reset();
@@ -3286,6 +3410,7 @@ function resetArticleForm() {
   if (excerptCount) excerptCount.textContent = '0 words';
 
   userManuallyEditedSlug = false;
+  clearArticleAutosave();
 }
 
 function calculateReadTimeFromContent(htmlContent) {
@@ -3358,9 +3483,39 @@ function initArticlesStudio() {
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (loadEvent) => {
-        const dataUrl = loadEvent.target.result;
-        if (heroUrlInput) heroUrlInput.value = dataUrl;
-        if (previewImg) previewImg.src = dataUrl;
+        const rawDataUrl = loadEvent.target.result;
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxW = 1400;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressed = canvas.toDataURL('image/webp', 0.84);
+            const finalUrl = compressed.startsWith('data:image/webp')
+              ? compressed
+              : canvas.toDataURL('image/jpeg', 0.84);
+            if (heroUrlInput) heroUrlInput.value = finalUrl;
+            if (previewImg) previewImg.src = finalUrl;
+            saveArticleAutosave();
+            showToast('Hero image ready.');
+          } catch (err) {
+            if (heroUrlInput) heroUrlInput.value = rawDataUrl;
+            if (previewImg) previewImg.src = rawDataUrl;
+            saveArticleAutosave();
+          }
+        };
+        img.onerror = () => {
+          if (heroUrlInput) heroUrlInput.value = rawDataUrl;
+          if (previewImg) previewImg.src = rawDataUrl;
+          saveArticleAutosave();
+        };
+        img.src = rawDataUrl;
       };
       reader.readAsDataURL(file);
     });
@@ -3701,6 +3856,10 @@ function initArticlesStudio() {
   const btnSaveArticleDraft = document.getElementById('btn-save-article-draft');
 
   async function saveArticleSubmission(shouldPublish = true) {
+    const pubBtn = document.getElementById('btn-publish-article');
+    const pubBtnText = document.getElementById('btn-publish-article-text');
+    const prevBtnText = pubBtnText ? pubBtnText.textContent : 'Publish to Journal';
+
     const title = (document.getElementById('article-title-input')?.value || '').trim();
     const rawSlug = (document.getElementById('article-slug-input')?.value || '').trim();
     const slug = slugifyArticleTitle(rawSlug || title);
@@ -3723,62 +3882,76 @@ function initArticlesStudio() {
       return;
     }
 
-    const editingSlug = document.getElementById('editing-article-slug')?.value;
-    const isEditing = Boolean(editingSlug);
+    if (pubBtn) pubBtn.disabled = true;
+    if (btnSaveArticleDraft) btnSaveArticleDraft.disabled = true;
+    if (pubBtnText && shouldPublish) pubBtnText.textContent = 'Uploading...';
 
-    const articleObj = {
-      slug,
-      title,
-      category,
-      author,
-      date,
-      readTime,
-      heroImg,
-      imgAlt,
-      excerpt,
-      content,
-      seoTitle,
-      metaDesc,
-      searchPhrase,
-      relatedProducts,
-      published: Boolean(shouldPublish),
-      isCustom: true,
-      updated_at: new Date().toISOString()
-    };
+    try {
+      const editingSlug = document.getElementById('editing-article-slug')?.value;
+      const isEditing = Boolean(editingSlug);
 
-    currentCustomArticles = getCustomArticles();
-    const existingIdx = currentCustomArticles.findIndex(a => a.slug === (isEditing ? editingSlug : slug));
-    if (existingIdx >= 0) {
-      currentCustomArticles[existingIdx] = articleObj;
-    } else {
-      currentCustomArticles.unshift(articleObj);
-    }
-    saveCustomArticles(currentCustomArticles);
+      const articleObj = {
+        slug,
+        title,
+        category,
+        author,
+        date,
+        readTime,
+        heroImg,
+        imgAlt,
+        excerpt,
+        content,
+        seoTitle,
+        metaDesc,
+        searchPhrase,
+        relatedProducts,
+        published: Boolean(shouldPublish),
+        isCustom: true,
+        updated_at: new Date().toISOString()
+      };
 
-    let cloudResult = null;
-    if (isSupabaseConfigured) {
-      try {
-        cloudResult = await upsertSupabaseArticle(articleObj);
-      } catch (err) {
-        console.warn('[Admin] Cloud article upload error:', err);
+      currentCustomArticles = getCustomArticles();
+      const existingIdx = currentCustomArticles.findIndex(a => a.slug === (isEditing ? editingSlug : slug));
+      if (existingIdx >= 0) {
+        currentCustomArticles[existingIdx] = articleObj;
+      } else {
+        currentCustomArticles.unshift(articleObj);
       }
-    }
+      saveCustomArticles(currentCustomArticles);
 
-    await loadAndSyncArticles();
-    resetArticleForm();
+      let cloudResult = null;
+      if (isSupabaseConfigured) {
+        try {
+          cloudResult = await upsertSupabaseArticle(articleObj);
+        } catch (err) {
+          console.warn('[Admin] Cloud article upload error:', err);
+          cloudResult = { success: false, error: err?.message || 'Upload error' };
+        }
+      }
 
-    const actionWord = shouldPublish ? 'published' : 'saved as draft';
-    if (cloudResult && cloudResult.success) {
-      showToast(`Story ${actionWord} & synced to Supabase Cloud!`);
-    } else if (isSupabaseConfigured && cloudResult && !cloudResult.success) {
-      showToast(`Story ${actionWord} locally. (Cloud sync notice: ${cloudResult.error || 'pending'})`, false, 'warning');
-    } else {
-      showToast(`Story ${actionWord} in Admin!`);
-    }
+      await loadAndSyncArticles();
+      resetArticleForm();
 
-    const invCard = document.getElementById('articles-table-body');
-    if (invCard) {
-      invCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const actionWord = shouldPublish ? 'published' : 'saved as draft';
+      if (cloudResult && cloudResult.success) {
+        showToast(`Story ${actionWord} & synced to Supabase Cloud!`);
+      } else if (isSupabaseConfigured && cloudResult && !cloudResult.success) {
+        showToast(`Story ${actionWord} locally. (Cloud sync: ${cloudResult.error || cloudResult.reason || 'failed'})`, false, 'warning');
+      } else {
+        showToast(`Story ${actionWord} in Admin!`);
+      }
+
+      const invCard = document.getElementById('articles-table-body');
+      if (invCard) {
+        invCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    } catch (err) {
+      console.error('[Admin] Failed to save article:', err);
+      showToast(`Could not save story: ${err?.message || 'Unexpected error'}`, false, 'warning');
+    } finally {
+      if (pubBtn) pubBtn.disabled = false;
+      if (btnSaveArticleDraft) btnSaveArticleDraft.disabled = false;
+      if (pubBtnText) pubBtnText.textContent = prevBtnText;
     }
   }
 
@@ -3936,6 +4109,20 @@ create policy "Allow all modifications with anon key" on public.articles for all
       }
     });
   }
+
+  // Auto-save unsaved article draft while typing and before leaving/refreshing
+  let articleAutosaveTimer = null;
+  const scheduleArticleAutosave = () => {
+    clearTimeout(articleAutosaveTimer);
+    articleAutosaveTimer = setTimeout(saveArticleAutosave, 350);
+  };
+  if (articleForm) {
+    articleForm.addEventListener('input', scheduleArticleAutosave);
+    articleForm.addEventListener('change', saveArticleAutosave);
+  }
+  window.addEventListener('pagehide', saveArticleAutosave);
+  window.addEventListener('beforeunload', saveArticleAutosave);
+  restoreArticleAutosave();
 }
 
 
