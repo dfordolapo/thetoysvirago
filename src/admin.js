@@ -2509,11 +2509,11 @@ function renderOrdersList() {
 
     let badgeHtml = '';
     if (isDelivered) {
-      badgeHtml = `<span class="delivered-badge-pill">Delivered</span>`;
+      badgeHtml = `<span class="delivered-badge-pill">🎁 Delivered</span>`;
     } else if (isDispatched) {
       badgeHtml = `<span class="dispatched-badge-pill">🚚 Dispatched &bull; In Transit</span>`;
     } else if (isConfirmed) {
-      badgeHtml = `<span class="confirmed-badge-pill">✓ Payment Confirmed</span>`;
+      badgeHtml = `<span class="confirmed-badge-pill">✅ Payment Confirmed</span>`;
     } else {
       badgeHtml = `<span class="awaiting-badge-pill">⏳ Awaiting Confirmation</span>`;
     }
