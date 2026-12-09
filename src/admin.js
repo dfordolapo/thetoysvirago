@@ -14,6 +14,8 @@ import {
   getRestockRequests,
   sendRestockAlertToSubscriber,
   deleteRestockRequest,
+  getCustomShippingZones,
+  saveCustomShippingZones,
   deleteSupabaseProduct,
   getSupabaseOrders,
   updateSupabaseOrderStatus,
@@ -1833,8 +1835,8 @@ async function refreshCatalogData(pinnedProduct = null) {
       const remote = await getSupabaseProducts(summaryColumns);
       if (remote && Array.isArray(remote)) {
         remote.forEach(rp => {
-          if (rp.badge === '__DELETED__' || rp.region === 'deleted') {
-            deletedIds.add(rp.id);
+          if (rp.badge === '__DELETED__' || rp.badge === '__CONFIG__' || rp.region === 'deleted') {
+            if (rp.badge === '__DELETED__' || rp.region === 'deleted') deletedIds.add(rp.id);
             mergedMap.delete(rp.id);
             return;
           }
@@ -2247,12 +2249,111 @@ function initRestockAlertsPanel() {
   }
 }
 
+let customShippingZones = [];
+
+function renderShippingZonesList() {
+  const listEl = document.getElementById('shipping-zones-list');
+  const emptyEl = document.getElementById('shipping-empty-state');
+  const countEl = document.getElementById('shipping-custom-count');
+  if (countEl) countEl.textContent = String(customShippingZones.length);
+  if (!listEl) return;
+
+  listEl.innerHTML = '';
+  if (!customShippingZones.length) {
+    if (emptyEl) emptyEl.style.display = 'block';
+    return;
+  }
+  if (emptyEl) emptyEl.style.display = 'none';
+
+  customShippingZones.forEach((zone, idx) => {
+    const card = document.createElement('div');
+    card.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border:1px solid #e2e8f0;border-radius:8px;background:#ffffff;flex-wrap:wrap;';
+
+    const left = document.createElement('div');
+    left.style.cssText = 'min-width:0;flex:1;';
+    const title = document.createElement('div');
+    title.style.cssText = 'font-weight:700;font-size:13px;color:#0f172a;';
+    title.textContent = zone.name;
+    const meta = document.createElement('div');
+    meta.style.cssText = 'font-size:11.5px;color:#64748b;margin-top:2px;';
+    const feeText = `₦${Number(zone.fee || 0).toLocaleString()}`;
+    const doorText = zone.type === 'interstate' && zone.doorstepFee && Number(zone.doorstepFee) !== Number(zone.fee)
+      ? ` · Doorstep: ₦${Number(zone.doorstepFee).toLocaleString()}`
+      : '';
+    meta.textContent = `${zone.type === 'interstate' ? 'Interstate' : 'Lagos'} · ${feeText}${doorText}`;
+    left.append(title, meta);
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'admin-btn admin-btn-outline';
+    delBtn.style.cssText = 'padding:5px 9px;font-size:12px;color:#e11d48;';
+    delBtn.title = 'Remove delivery option';
+    delBtn.textContent = '×';
+    delBtn.addEventListener('click', async () => {
+      customShippingZones.splice(idx, 1);
+      const res = await saveCustomShippingZones(customShippingZones);
+      renderShippingZonesList();
+      if (res.success) showToast('Delivery option removed.');
+      else showToast(`Removed locally (sync notice: ${res.error || 'check connection'})`, false, 'warning');
+    });
+
+    card.append(left, delBtn);
+    listEl.appendChild(card);
+  });
+}
+
+async function initShippingSettingsPanel() {
+  customShippingZones = await getCustomShippingZones();
+  renderShippingZonesList();
+
+  const form = document.getElementById('shipping-zone-form');
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameEl = document.getElementById('ship-zone-name');
+      const typeEl = document.getElementById('ship-zone-type');
+      const feeEl = document.getElementById('ship-zone-fee');
+      const doorEl = document.getElementById('ship-zone-door-fee');
+      const btn = document.getElementById('btn-add-shipping-zone');
+
+      const name = (nameEl?.value || '').trim();
+      const type = typeEl?.value === 'interstate' ? 'interstate' : 'lagos';
+      const fee = Math.max(0, Number(feeEl?.value) || 0);
+      const doorVal = doorEl && doorEl.value.trim() ? Math.max(fee, Number(doorEl.value) || fee) : fee;
+      if (!name) {
+        showToast('Please enter a delivery area or option name.', false, 'warning');
+        return;
+      }
+
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 32);
+      const id = `custom_${type}_${slug || 'zone'}_${Date.now().toString().slice(-4)}`;
+      customShippingZones.push({
+        id,
+        name,
+        type,
+        fee,
+        doorstepFee: doorVal
+      });
+
+      if (btn) btn.disabled = true;
+      const res = await saveCustomShippingZones(customShippingZones);
+      if (btn) btn.disabled = false;
+      renderShippingZonesList();
+      form.reset();
+      if (typeEl) typeEl.dispatchEvent(new Event('change'));
+      if (res.success) showToast(`"${name}" added to checkout delivery options!`);
+      else showToast(`Saved locally (sync notice: ${res.error || 'check connection'})`, false, 'warning');
+    });
+  }
+}
+
 function initAdmin() {
   initCustomAdminSelects();
   checkAdminAuth();
   refreshCatalogData();
   initArticlesStudio();
   initRestockAlertsPanel();
+  initShippingSettingsPanel();
   updateAiVisionKeyUI();
   checkServerGeminiKey();
 
@@ -2408,7 +2509,7 @@ function renderOrdersList() {
 
     let badgeHtml = '';
     if (isDelivered) {
-      badgeHtml = `<span class="delivered-badge-pill">🎁 Delivered &bull; Confession Prompt Sent</span>`;
+      badgeHtml = `<span class="delivered-badge-pill">Delivered</span>`;
     } else if (isDispatched) {
       badgeHtml = `<span class="dispatched-badge-pill">🚚 Dispatched &bull; In Transit</span>`;
     } else if (isConfirmed) {
@@ -2463,36 +2564,38 @@ function renderOrdersList() {
 
     return `
       <div class="admin-order-card" id="order-card-${order.reference}">
-        <!-- Card Header (Order # & Customer Name on left, Badge on right) -->
-        <div class="admin-order-card-header">
-          <div class="admin-order-ref-group">
+        <!-- Card Header (Order # & Badge on top row, full-width Customer Name & Placed on below) -->
+        <div class="admin-order-card-header" style="flex-direction: column; align-items: stretch; gap: 4px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%;">
             <div class="admin-order-ref-title">
               <span>#${order.reference}</span>
             </div>
+            <div>
+              ${badgeHtml}
+            </div>
+          </div>
+          <div class="admin-order-ref-group">
             <div class="admin-order-cust-title">${order.customer_name || 'Customer'}</div>
             <div class="admin-order-meta">Placed on: <strong>${dateStr}</strong></div>
-          </div>
-          <div>
-            ${badgeHtml}
           </div>
         </div>
 
         <!-- Card Body (Contact info & Address) -->
         <div class="admin-order-card-body">
           <div class="admin-order-info-grid">
-            <div class="admin-order-info-item">
+            <div class="admin-order-info-item" style="grid-column: 1 / -1;">
               <span class="admin-order-info-icon">📞</span>
               <span><strong>Phone:</strong> <a href="tel:${order.phone}" style="color: inherit; text-decoration: underline;">${order.phone || 'No phone'}</a></span>
             </div>
             ${order.customer_email ? `
-              <div class="admin-order-info-item">
+              <div class="admin-order-info-item" style="grid-column: 1 / -1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                 <span class="admin-order-info-icon">✉️</span>
                 <span><strong>Email:</strong> ${order.customer_email}</span>
               </div>
             ` : ''}
             <div class="admin-order-info-item" style="grid-column: 1 / -1;">
               <span class="admin-order-info-icon">📍</span>
-              <span><strong>Delivery:</strong> ${order.address || 'Address provided at checkout'}</span>
+              <span><strong>Delivery:</strong> ${(order.address || 'Address provided at checkout').replace(/\s*\(Email:[^)]*\)/gi, '').trim()}</span>
             </div>
           </div>
 

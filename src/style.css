@@ -5568,13 +5568,16 @@ button.btn-unavailable[disabled],
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px 16px;
+  overflow-y: auto;
+  padding: 40px 16px 24px;
   z-index: 99996;
 }
 
 .confession-paper-card {
   max-width: 480px;
   width: 100%;
+  margin: auto;
+  overflow: visible;
   background: #fbf9f5;
   border: 1px solid #e8e2d5;
   border-radius: 16px;
@@ -5865,7 +5868,7 @@ button.btn-unavailable[disabled],
 /* ── Mobile Optimization (< 520px) ── */
 @media (max-width: 520px) {
   .confession-modal-overlay {
-    padding: 16px 12px;
+    padding: 36px 12px 20px;
   }
   .confession-paper-card {
     padding: 28px 18px 22px;
@@ -6011,7 +6014,6 @@ body.cart-open {
 
 .qv-card,
 .co-card,
-.confession-paper-card,
 .cart-drawer,
 .admin-gate-card,
 .supabase-modal-card {
@@ -6019,6 +6021,11 @@ body.cart-open {
   overscroll-behavior: contain !important;
   -webkit-overflow-scrolling: touch;
   overflow-x: hidden !important;
+}
+.confession-paper-card {
+  touch-action: pan-y !important;
+  overscroll-behavior: contain !important;
+  overflow: visible !important;
 }
 
 
@@ -8288,11 +8295,13 @@ img, picture, svg, video, .product-card img, .hero-img, .blog-hero-img, .blog-co
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   box-sizing: border-box;
 }
 .ttv-custom-select-group {
   padding: 6px 10px 4px;
-  font-size: 10.5px;
+  font-size: 10px !important;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -8308,9 +8317,9 @@ img, picture, svg, video, .product-card img, .hero-img, .blog-hero-img, .blog-co
   border-radius: 8px !important;
   padding: 8px 10px;
   font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1.35;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
   color: #1e293b;
   text-align: left;
   cursor: pointer;

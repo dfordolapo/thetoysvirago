@@ -537,6 +537,64 @@ export async function deleteRestockRequest(id) {
   }
 }
 
+const SHIPPING_CONFIG_ID = '__shipping_config__';
+const SHIPPING_LOCAL_KEY = 'ttv_custom_shipping_zones';
+
+export async function getCustomShippingZones() {
+  let localZones = [];
+  try {
+    const raw = localStorage.getItem(SHIPPING_LOCAL_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) localZones = parsed;
+    }
+  } catch (_) {}
+
+  if (!supabase) return localZones;
+  try {
+    const { data, error } = await supabase
+      .from('products')
+      .select('variants')
+      .eq('id', SHIPPING_CONFIG_ID)
+      .maybeSingle();
+    if (!error && data && Array.isArray(data.variants)) {
+      try { localStorage.setItem(SHIPPING_LOCAL_KEY, JSON.stringify(data.variants)); } catch (_) {}
+      return data.variants;
+    }
+  } catch (_) {}
+  return localZones;
+}
+
+export async function saveCustomShippingZones(zones) {
+  const cleanZones = Array.isArray(zones) ? zones : [];
+  try {
+    localStorage.setItem(SHIPPING_LOCAL_KEY, JSON.stringify(cleanZones));
+  } catch (_) {}
+
+  const client = getSupabaseAdminClient();
+  if (!client) return { success: true, localOnly: true };
+  try {
+    const { error } = await client
+      .from('products')
+      .upsert([{
+        id: SHIPPING_CONFIG_ID,
+        title: 'Shipping Config',
+        category: 'toys',
+        price: 0,
+        badge: '__CONFIG__',
+        in_stock: false,
+        variants: cleanZones,
+        updated_at: new Date().toISOString()
+      }], { onConflict: 'id' });
+    if (error) {
+      return { success: false, error: error.message };
+    }
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err && err.message ? err.message : 'Network error' };
+  }
+}
+
 /**
  * Notify pending restock subscribers via Resend and mark them notified in Supabase.
  */

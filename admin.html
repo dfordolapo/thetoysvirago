@@ -1931,11 +1931,14 @@
       }
       .admin-order-card-header {
         display: flex !important;
-        justify-content: space-between !important;
-        align-items: flex-start !important;
-        gap: 6px !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 4px !important;
         padding-bottom: 8px !important;
         border-bottom: 1px solid #f1f5f9 !important;
+      }
+      .admin-order-ref-group {
+        width: 100% !important;
       }
       .admin-order-ref-title {
         font-size: 13px !important;
@@ -1944,11 +1947,15 @@
       .admin-order-cust-title {
         font-size: 12.5px !important;
         font-weight: 700 !important;
-        margin-top: 1px !important;
+        margin-top: 2px !important;
+        white-space: nowrap !important;
       }
       .admin-order-meta {
+        display: block !important;
         font-size: 10.5px !important;
         color: #64748b !important;
+        margin-top: 2px !important;
+        white-space: nowrap !important;
       }
       .confirmed-badge-pill,
       .awaiting-badge-pill {
@@ -2555,6 +2562,11 @@
         <span>Restock Alerts (<span id="tab-restock-count">0</span>)</span>
         <svg class="admin-tab-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
+      <button class="admin-tab-btn" data-tab="shipping-panel" id="tab-shipping-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        <span>Shipping</span>
+        <svg class="admin-tab-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
     </div>
 
     <!-- ================= PANEL 1: UPLOAD PRODUCT STUDIO ================= -->
@@ -2929,6 +2941,55 @@
             No restock requests yet.
           </div>
           <div id="restock-cards-container" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= PANEL 3C: SHIPPING SETTINGS ================= -->
+    <div id="shipping-panel" class="admin-panel">
+      <div class="admin-card">
+        <div class="admin-card-head" style="flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h3 class="admin-card-title">Shipping &amp; Delivery Options</h3>
+            <div class="admin-card-subtitle">Add custom Lagos or Interstate delivery zones manually. They appear immediately in checkout.</div>
+          </div>
+        </div>
+
+        <form id="shipping-zone-form" style="margin-top: 14px; display: flex; flex-direction: column; gap: 12px;">
+          <div class="form-row-2">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Delivery Area / Option Name *</label>
+              <input type="text" id="ship-zone-name" class="form-input" placeholder="e.g. Victoria Island Express or Owerri Doorstep" required />
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Region Type *</label>
+              <select id="ship-zone-type" class="form-select">
+                <option value="lagos">Lagos</option>
+                <option value="interstate">Interstate</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Delivery Fee (₦) *</label>
+              <input type="number" id="ship-zone-fee" class="form-input" placeholder="e.g. 5000" min="0" required />
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Doorstep Fee (₦, Interstate optional)</label>
+              <input type="number" id="ship-zone-door-fee" class="form-input" placeholder="Same as above if blank" min="0" />
+            </div>
+          </div>
+          <div>
+            <button type="submit" id="btn-add-shipping-zone" class="admin-btn admin-btn-ruby" style="border-radius: 8px !important;">+ Add Delivery Option</button>
+          </div>
+        </form>
+
+        <div style="margin-top: 22px; border-top: 1px solid #f1f5f9; padding-top: 16px;">
+          <div style="font-size: 12.5px; font-weight: 700; color: #0f172a; margin-bottom: 10px;">Custom Delivery Options (<span id="shipping-custom-count">0</span>)</div>
+          <div id="shipping-empty-state" style="display: none; padding: 20px; text-align: center; color: #64748b; font-size: 12.5px; background: #f8fafc; border-radius: 8px;">
+            No custom delivery options added yet. Standard Lagos &amp; Interstate zones are active.
+          </div>
+          <div id="shipping-zones-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
         </div>
       </div>
     </div>

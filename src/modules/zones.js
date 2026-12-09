@@ -217,3 +217,29 @@ export function autoDetectDeliveryZoneFromAddress(addressStr, cityStr) {
   }
   return null;
 }
+
+export function registerCustomDeliveryZones(customList = []) {
+  Object.keys(DELIVERY_ZONES).forEach((key) => {
+    if (DELIVERY_ZONES[key] && DELIVERY_ZONES[key].isCustom) {
+      delete DELIVERY_ZONES[key];
+    }
+  });
+  (Array.isArray(customList) ? customList : []).forEach((item) => {
+    if (!item || !item.id || !item.name) return;
+    const fee = Math.max(0, Number(item.fee) || 0);
+    const doorFee = Math.max(fee, Number(item.doorstepFee) || fee);
+    const isInterstate = item.type === 'interstate';
+    DELIVERY_ZONES[item.id] = {
+      id: item.id,
+      name: item.name,
+      shortName: item.name,
+      type: isInterstate ? 'interstate' : 'lagos',
+      fee,
+      parkFee: fee,
+      doorstepFee: doorFee,
+      officeAvailable: false,
+      isCustom: true,
+      keywords: Array.isArray(item.keywords) ? item.keywords : [item.name.toLowerCase()]
+    };
+  });
+}

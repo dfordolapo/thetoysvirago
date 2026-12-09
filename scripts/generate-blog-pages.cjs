@@ -20,16 +20,6 @@ async function generateBlogPages() {
   const sourcePath = fs.existsSync(distBlogPath) ? distBlogPath : rawBlogPath;
   let baseHtml = fs.readFileSync(sourcePath, 'utf8');
 
-  if (!baseHtml.includes('class="blog-crawl-links"')) {
-    const links = BLOG_ARTICLES
-      .filter(article => article && article.slug)
-      .map(article => `    <a href="/blog/${encodeURIComponent(article.slug)}">${escapeHtml(article.title)}</a>`)
-      .join('\n');
-    const nav = `<nav class="blog-crawl-links" aria-label="All journal stories">\n${links}\n  </nav>`;
-    baseHtml = baseHtml.replace('</body>', `${nav}\n</body>`);
-    fs.writeFileSync(sourcePath, baseHtml, 'utf8');
-  }
-
   const distBlogDir = path.join(rootDir, 'dist', 'blog');
   if (!fs.existsSync(distBlogDir)) {
     fs.mkdirSync(distBlogDir, { recursive: true });

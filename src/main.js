@@ -2,7 +2,7 @@ import { initWhatsAppWidget } from './modules/whatsappWidget.js';
 import { initPullToRefresh } from './modules/pullToRefresh.js';
 import { BLOG_ARTICLES } from './data/articles.js';
 import { getSupabaseProducts, getSupabaseProductGallery, recordSupabaseConfession, getSupabaseConfessions, recordSupabaseOrder, getSupabaseOrders, submitRestockRequest } from './supabase.js';
-import { DELIVERY_ZONES, autoDetectDeliveryZoneFromAddress } from './modules/zones.js';
+import { DELIVERY_ZONES, autoDetectDeliveryZoneFromAddress, registerCustomDeliveryZones } from './modules/zones.js';
 import { openPaystackInline, isPaystackConfigured, PAYSTACK_PUBLIC_KEY } from './modules/paystack.js';
 import { resolveColorHex, isLightColor, formatColorName, isRecognizedColorName } from './modules/colorResolver.js';
 import { enhanceCustomSelect } from './modules/customSelect.js';
@@ -8076,8 +8076,62 @@ function onAddressOrCityInput() {
 }
 
 // Wire Delivery Zone UI Listeners
+let deliveryZoneSelectInst = null;
+
+function syncCustomShippingZonesToCheckout(zones = []) {
+  const list = Array.isArray(zones) ? zones : [];
+  registerCustomDeliveryZones(list);
+  try { localStorage.setItem('ttv_custom_shipping_zones', JSON.stringify(list)); } catch (_) {}
+
+  const selectEl = document.getElementById('co-delivery-zone-select');
+  if (!selectEl) return;
+  selectEl.querySelectorAll('option[data-custom-zone="true"]').forEach(el => el.remove());
+
+  const lagosGroup = selectEl.querySelector('optgroup[label="Lagos"]');
+  const interstateGroup = selectEl.querySelector('optgroup[label="Interstate"]');
+
+  list.forEach((zone) => {
+    if (!zone || !zone.id || !zone.name) return;
+    const opt = document.createElement('option');
+    opt.value = zone.id;
+    opt.dataset.customZone = 'true';
+    const fee = Math.max(0, Number(zone.fee) || 0);
+    if (zone.type === 'interstate') {
+      const door = Math.max(fee, Number(zone.doorstepFee) || fee);
+      opt.dataset.type = 'interstate';
+      opt.dataset.park = String(fee);
+      opt.dataset.door = String(door);
+      opt.textContent = `${zone.name} - from ₦${fee.toLocaleString()}`;
+      if (interstateGroup) interstateGroup.appendChild(opt);
+      else selectEl.appendChild(opt);
+    } else {
+      opt.dataset.type = 'lagos';
+      opt.dataset.fee = String(fee);
+      opt.textContent = `${zone.name} - ₦${fee.toLocaleString()}`;
+      if (lagosGroup) lagosGroup.appendChild(opt);
+      else selectEl.appendChild(opt);
+    }
+  });
+
+  if (deliveryZoneSelectInst) {
+    deliveryZoneSelectInst.rebuildOptions();
+    deliveryZoneSelectInst.syncUI();
+  }
+}
+
 function setupDeliveryZoneListeners() {
-  document.querySelectorAll('select:not([size])').forEach((el) => enhanceCustomSelect(el));
+  document.querySelectorAll('select:not([size])').forEach((el) => {
+    const inst = enhanceCustomSelect(el);
+    if (el.id === 'co-delivery-zone-select' && inst) {
+      deliveryZoneSelectInst = inst;
+    }
+  });
+  try {
+    const cachedZones = JSON.parse(localStorage.getItem('ttv_custom_shipping_zones') || '[]');
+    if (Array.isArray(cachedZones) && cachedZones.length > 0) {
+      syncCustomShippingZonesToCheckout(cachedZones);
+    }
+  } catch (_) {}
   const selectEl = document.getElementById('co-delivery-zone-select');
   if (selectEl) {
     selectEl.addEventListener('change', (e) => {
@@ -8798,7 +8852,7 @@ if (checkoutForm) {
       customer_name: `${firstName} ${lastName}`,
       customer_email: email,
       phone: phone,
-      address: `${address}, ${city} [${activeZone.shortName} · ${deliveryMethodStr}] (Email: ${email})${notes ? ' · Note: ' + notes : ''}`,
+      address: `${address}, ${city} [${activeZone.shortName} · ${deliveryMethodStr}]${notes ? ' · Note: ' + notes : ''}`,
       city: city,
       subtotal: rawSubtotal,
       delivery_fee: effectiveDeliveryFee,
@@ -9819,6 +9873,10 @@ export function initCustomCatalogProducts() {
   getSupabaseProducts(catalogColumns)
     .then((remoteProds) => {
     if (remoteProds && Array.isArray(remoteProds) && remoteProds.length > 0) {
+      const shippingRow = remoteProds.find(rp => rp && (rp.id === '__shipping_config__' || rp.badge === '__CONFIG__'));
+      if (shippingRow && Array.isArray(shippingRow.variants)) {
+        syncCustomShippingZonesToCheckout(shippingRow.variants);
+      }
       const deletedRemoteIds = new Set(
         remoteProds
           .filter(rp => rp && (rp.badge === '__DELETED__' || rp.region === 'deleted'))
@@ -9834,7 +9892,7 @@ export function initCustomCatalogProducts() {
           localStorage.setItem('thetoysvirago_custom_products', JSON.stringify(customProds));
         } catch (_) {}
       }
-      const cleanRemote = remoteProds.filter(rp => rp && !PURGED_PRODUCT_IDS.includes(rp.id) && !deletedRemoteIds.has(rp.id));
+      const cleanRemote = remoteProds.filter(rp => rp && rp.badge !== '__CONFIG__' && rp.id !== '__shipping_config__' && !PURGED_PRODUCT_IDS.includes(rp.id) && !deletedRemoteIds.has(rp.id));
       const liveRemoteIds = new Set(cleanRemote.map(rp => rp.id));
       // Prune stale localStorage items that were hard-deleted from Supabase
       const staleLocal = customProds.filter(p => p && !liveRemoteIds.has(p.id));
