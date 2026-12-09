@@ -1,4 +1,4 @@
-const CACHE_NAME = 'thetoysvirago-v10';
+const CACHE_NAME = 'thetoysvirago-v11';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
@@ -61,10 +61,14 @@ self.addEventListener('fetch', (event) => {
     fetch(event.request)
       .then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
-          const responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseClone);
-          });
+          const contentType = networkResponse.headers.get('content-type') || '';
+          const isImageReq = event.request.destination === 'image';
+          if (!isImageReq || contentType.startsWith('image/')) {
+            const responseClone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseClone);
+            });
+          }
         }
         return networkResponse;
       })

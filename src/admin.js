@@ -3468,6 +3468,38 @@ function autoWrapParagraphs() {
   showToast('Paragraphs auto-formatted with <p> tags.');
 }
 
+function compressImageFileToDataUrl(file, maxWidth = 1400, quality = 0.84) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read image file.'));
+    reader.onload = (loadEvent) => {
+      const rawDataUrl = loadEvent.target.result;
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressed = canvas.toDataURL('image/webp', quality);
+          resolve(compressed.startsWith('data:image/webp')
+            ? compressed
+            : canvas.toDataURL('image/jpeg', quality));
+        } catch (err) {
+          resolve(rawDataUrl);
+        }
+      };
+      img.onerror = () => resolve(rawDataUrl);
+      img.src = rawDataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function initArticlesStudio() {
   // Initial load
   loadAndSyncArticles();
@@ -3478,46 +3510,40 @@ function initArticlesStudio() {
   const previewImg = document.getElementById('article-preview-img');
 
   if (heroFileInput) {
-    heroFileInput.addEventListener('change', (e) => {
+    heroFileInput.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (loadEvent) => {
-        const rawDataUrl = loadEvent.target.result;
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const maxW = 1400;
-            const scale = img.width > maxW ? maxW / img.width : 1;
-            const w = Math.round(img.width * scale);
-            const h = Math.round(img.height * scale);
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            const compressed = canvas.toDataURL('image/webp', 0.84);
-            const finalUrl = compressed.startsWith('data:image/webp')
-              ? compressed
-              : canvas.toDataURL('image/jpeg', 0.84);
-            if (heroUrlInput) heroUrlInput.value = finalUrl;
-            if (previewImg) previewImg.src = finalUrl;
-            saveArticleAutosave();
-            showToast('Hero image ready.');
-          } catch (err) {
-            if (heroUrlInput) heroUrlInput.value = rawDataUrl;
-            if (previewImg) previewImg.src = rawDataUrl;
-            saveArticleAutosave();
-          }
-        };
-        img.onerror = () => {
-          if (heroUrlInput) heroUrlInput.value = rawDataUrl;
-          if (previewImg) previewImg.src = rawDataUrl;
-          saveArticleAutosave();
-        };
-        img.src = rawDataUrl;
-      };
-      reader.readAsDataURL(file);
+      try {
+        const finalUrl = await compressImageFileToDataUrl(file, 1400, 0.84);
+        if (heroUrlInput) heroUrlInput.value = finalUrl;
+        if (previewImg) previewImg.src = finalUrl;
+        saveArticleAutosave();
+        showToast('Hero image ready.');
+      } catch (err) {
+        showToast('Could not read selected image.', false, 'warning');
+      }
+    });
+  }
+
+  // Inline Article Image Upload (Phone-friendly)
+  const inlineImageInput = document.getElementById('article-inline-image-file');
+  if (inlineImageInput) {
+    inlineImageInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const finalUrl = await compressImageFileToDataUrl(file, 1100, 0.78);
+        insertSnippetIntoContent(
+          `<figure class="article-inline-figure">\n  <img src="${finalUrl}" alt="Article visual" loading="lazy" />\n</figure>\n`,
+          ''
+        );
+        saveArticleAutosave();
+        showToast('Image inserted into story.');
+      } catch (err) {
+        showToast('Could not insert selected image.', false, 'warning');
+      } finally {
+        inlineImageInput.value = '';
+      }
     });
   }
 
