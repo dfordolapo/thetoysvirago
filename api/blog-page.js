@@ -19,7 +19,7 @@ function escapeAttr(value = '') {
 async function fetchPublishedArticle(slug) {
   if (!slug) return null;
   try {
-    const url = `${SUPABASE_URL}/rest/v1/articles?slug=eq.${encodeURIComponent(slug)}&select=slug,title,category,read_time,date,author,hero_img,img_alt,excerpt,seo_title,meta_desc,search_phrase,published,updated_at&limit=1`;
+    const url = `${SUPABASE_URL}/rest/v1/articles?slug=eq.${encodeURIComponent(slug)}&select=slug,title,category,read_time,date,author,hero_img,img_alt,excerpt,content,seo_title,meta_desc,search_phrase,related_products,published,updated_at&limit=1`;
     const response = await fetch(url, {
       headers: {
         apikey: SUPABASE_ANON_KEY,
@@ -41,9 +41,13 @@ async function fetchPublishedArticle(slug) {
           heroImg: row.hero_img || '/assets/hero-collection.webp',
           imgAlt: row.img_alt || row.title,
           excerpt: row.excerpt || '',
+          content: row.content || '',
           seoTitle: row.seo_title || row.title,
           metaDesc: row.meta_desc || row.excerpt || '',
           searchPhrase: row.search_phrase || '',
+          relatedProducts: Array.isArray(row.related_products) ? row.related_products : [],
+          isCustom: true,
+          published: true,
           updatedAt: row.updated_at || ''
         };
       }
@@ -149,6 +153,13 @@ export default async function handler(req, res) {
   html = html.replace(
     /<meta name="twitter:image" content="[\s\S]*?" \/>/,
     `<meta name="twitter:image" content="${imgUrl}" />\n  <meta name="twitter:image:alt" content="${imgAlt}" />`
+  );
+
+  // Embed full article payload so client renders immediately with zero loading/error flash
+  const safeJson = JSON.stringify(article).replace(/<\//g, '<\\/');
+  html = html.replace(
+    '</head>',
+    `  <script id="initial-blog-article" type="application/json">${safeJson}</script>\n</head>`
   );
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');

@@ -47,8 +47,26 @@ document.addEventListener('DOMContentLoaded', () => {
     ];
   }
 
-  // Pre-load local custom articles immediately
-  mergeActiveArticles(getLocalCustomArticles());
+  function getInitialInjectedArticle() {
+    try {
+      const el = document.getElementById('initial-blog-article');
+      if (!el || !el.textContent) return null;
+      const parsed = JSON.parse(el.textContent);
+      return parsed && parsed.slug ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Pre-load local custom articles immediately (+ server-injected article if present)
+  const injectedArticle = getInitialInjectedArticle();
+  const initialLocal = getLocalCustomArticles();
+  mergeActiveArticles(
+    injectedArticle
+      ? [injectedArticle, ...initialLocal.filter(a => a.slug !== injectedArticle.slug)]
+      : initialLocal
+  );
+  let isCloudArticlesLoaded = !isSupabaseConfigured;
 
   // Reader elements
   const readerCategory = document.getElementById('reader-category');
@@ -233,6 +251,23 @@ document.addEventListener('DOMContentLoaded', () => {
   function openArticle(slug, pushState = true) {
     const article = activeArticles.find(a => a.slug === slug);
     if (!article) {
+      if (!isCloudArticlesLoaded) {
+        if (readerView && readerContent) {
+          if (readerCategory) readerCategory.textContent = 'The Pleasure Journal';
+          if (readerTitle) readerTitle.textContent = 'Loading story...';
+          if (readerAuthor) readerAuthor.textContent = 'TheToysVirago';
+          if (readerDate) readerDate.textContent = '';
+          if (readerTime) readerTime.textContent = '';
+          if (readerCrumbTitle) readerCrumbTitle.textContent = 'Loading...';
+          readerContent.innerHTML = `<div style="padding: 60px 20px; text-align: center; color: #94a3b8; font-size: 0.95rem;">Loading story...</div>`;
+          const heroSection = document.getElementById('blog-hero-section');
+          if (heroSection) heroSection.style.display = 'none';
+          if (indexView) indexView.style.display = 'none';
+          readerView.style.display = 'block';
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+        return;
+      }
       // Friendly, playful 404 article error state
       if (readerView && readerContent) {
         if (readerCategory) readerCategory.textContent = 'Lost in the Sheets';
@@ -505,6 +540,7 @@ document.addEventListener('DOMContentLoaded', () => {
     (async () => {
       try {
         const cloudArticles = await getSupabaseArticles();
+        isCloudArticlesLoaded = true;
         if (Array.isArray(cloudArticles) && cloudArticles.length > 0) {
           const formatted = cloudArticles.map(row => ({
             slug: row.slug,
@@ -554,8 +590,18 @@ document.addEventListener('DOMContentLoaded', () => {
               openArticle(refreshed.slug, false);
             }
           }
+        } else {
+          const activeSlugInUrl = getSlugFromCurrentUrl();
+          if (activeSlugInUrl && !activeArticles.find(a => a.slug === activeSlugInUrl)) {
+            openArticle(activeSlugInUrl, false);
+          }
         }
       } catch (err) {
+        isCloudArticlesLoaded = true;
+        const activeSlugInUrl = getSlugFromCurrentUrl();
+        if (activeSlugInUrl && !activeArticles.find(a => a.slug === activeSlugInUrl)) {
+          openArticle(activeSlugInUrl, false);
+        }
         console.warn('[Blog] Cloud articles fetch note:', err);
       }
     })();
