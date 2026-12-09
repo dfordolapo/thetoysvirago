@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Article storage and active list
   const CUSTOM_ARTICLES_KEY = 'thetoysvirago_custom_articles';
-  let activeArticles = [...BLOG_ARTICLES];
+  let activeArticles = BLOG_ARTICLES.filter(a => a && a.published !== false);
 
   function getLocalCustomArticles() {
     try {
@@ -39,9 +39,11 @@ document.addEventListener('DOMContentLoaded', () => {
   function mergeActiveArticles(customList) {
     if (!Array.isArray(customList) || customList.length === 0) return;
     const customSlugs = new Set(customList.map(a => a.slug));
+    const draftSlugs = new Set(customList.filter(a => a && a.published === false).map(a => a.slug));
+    const publishedCustom = customList.filter(a => a && a.published !== false);
     activeArticles = [
-      ...customList,
-      ...BLOG_ARTICLES.filter(a => !customSlugs.has(a.slug))
+      ...publishedCustom,
+      ...BLOG_ARTICLES.filter(a => a && a.published !== false && !customSlugs.has(a.slug) && !draftSlugs.has(a.slug))
     ];
   }
 

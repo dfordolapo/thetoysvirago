@@ -3255,6 +3255,9 @@
 
           <!-- Form Submit Actions -->
           <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: flex-end;">
+            <button type="button" id="btn-save-article-draft" class="admin-btn admin-btn-outline" style="border-radius: 8px !important; padding: 10px 18px; font-weight: 700;">
+              Save as Draft
+            </button>
             <button type="submit" id="btn-publish-article" class="admin-btn admin-btn-ruby" style="border-radius: 8px !important; padding: 10px 24px; font-weight: 700;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
               <span id="btn-publish-article-text">Publish to Journal</span>
@@ -3280,6 +3283,7 @@
           </div>
           <div class="orders-filter-scroll-wrapper" id="articles-filter-pills-bar">
             <button type="button" class="article-filter-pill active" data-filter="all" style="border-radius: 8px !important;">All Stories</button>
+            <button type="button" class="article-filter-pill" data-filter="drafts" style="border-radius: 8px !important;">Drafts</button>
             <button type="button" class="article-filter-pill" data-filter="Couples" style="border-radius: 8px !important;">Couples</button>
             <button type="button" class="article-filter-pill" data-filter="Confessions" style="border-radius: 8px !important;">Confessions</button>
             <button type="button" class="article-filter-pill" data-filter="First-Timers" style="border-radius: 8px !important;">First-Timers</button>

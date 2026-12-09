@@ -3184,9 +3184,11 @@ function renderArticlesTable() {
   const filtered = allArticles.filter(art => {
     const matchesCat = activeArticlesFilter === 'all'
       ? true
-      : activeArticlesFilter === 'custom'
-        ? art.isCustom === true
-        : (art.category && art.category.toLowerCase().trim() === activeArticlesFilter.toLowerCase().trim());
+      : activeArticlesFilter === 'drafts'
+        ? art.published === false
+        : activeArticlesFilter === 'custom'
+          ? art.isCustom === true
+          : (art.category && art.category.toLowerCase().trim() === activeArticlesFilter.toLowerCase().trim());
 
     const matchesSearch = !searchVal ||
       (art.title && art.title.toLowerCase().includes(searchVal)) ||
@@ -3233,15 +3235,17 @@ function renderArticlesTable() {
         <div style="font-size: 11px; color: #64748b;">${escapeHtml(art.readTime || '5 min read')}</div>
       </td>
       <td class="art-cell-source">
-        ${art.isCustom
-          ? '<span class="admin-status-pill" style="padding: 3px 8px; font-size: 11px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; border-radius: 8px !important;">☁️ Custom / Cloud</span>'
-          : '<span class="admin-status-pill" style="padding: 3px 8px; font-size: 11px; background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; border-radius: 8px !important;">Built-in</span>'
+        ${art.published === false
+          ? '<span class="admin-status-pill" style="padding: 3px 8px; font-size: 11px; background: #fffbeb; color: #b45309; border: 1px solid #fde68a; border-radius: 8px !important;">📝 Draft</span>'
+          : (art.isCustom
+              ? '<span class="admin-status-pill" style="padding: 3px 8px; font-size: 11px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; border-radius: 8px !important;">☁️ Custom / Cloud</span>'
+              : '<span class="admin-status-pill" style="padding: 3px 8px; font-size: 11px; background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; border-radius: 8px !important;">Built-in</span>')
         }
       </td>
       <td class="art-cell-actions" style="text-align: right;">
         <div style="display: flex; gap: 6px; justify-content: flex-end; align-items: center; flex-wrap: nowrap;">
           <button type="button" class="admin-btn admin-btn-outline btn-edit-article" data-slug="${escapeHtml(art.slug)}" style="padding: 5px 10px; font-size: 11.5px; border-radius: 8px !important;" title="Edit this story">✏️ Edit</button>
-          <a href="/blog/${encodeURIComponent(art.slug)}" target="_blank" class="admin-btn admin-btn-outline" style="padding: 5px 10px; font-size: 11.5px; border-radius: 8px !important;" title="View story on blog">↗ View</a>
+          ${art.published !== false ? `<a href="/blog/${encodeURIComponent(art.slug)}" target="_blank" class="admin-btn admin-btn-outline" style="padding: 5px 10px; font-size: 11.5px; border-radius: 8px !important;" title="View story on blog">↗ View</a>` : ''}
           ${art.isCustom ? `<button type="button" class="admin-btn admin-btn-outline btn-delete-article" data-slug="${escapeHtml(art.slug)}" style="padding: 5px 8px; font-size: 11.5px; color: #e11d48; border-color: #fecdd3; border-radius: 8px !important;" title="Delete story">🗑</button>` : ''}
         </div>
       </td>
@@ -3692,89 +3696,101 @@ function initArticlesStudio() {
     });
   }
 
-  // Form Submit
+  // Form Submit (Publish or Save as Draft)
   const articleForm = document.getElementById('article-editor-form');
+  const btnSaveArticleDraft = document.getElementById('btn-save-article-draft');
+
+  async function saveArticleSubmission(shouldPublish = true) {
+    const title = (document.getElementById('article-title-input')?.value || '').trim();
+    const rawSlug = (document.getElementById('article-slug-input')?.value || '').trim();
+    const slug = slugifyArticleTitle(rawSlug || title);
+    const category = document.getElementById('article-category-input')?.value || 'Guides';
+    const author = (document.getElementById('article-author-input')?.value || 'Real stories').trim();
+    const date = (document.getElementById('article-date-input')?.value || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })).trim();
+    const heroImg = (document.getElementById('article-hero-url')?.value || '/assets/hero-collection.webp').trim();
+    const imgAlt = (document.getElementById('article-img-alt')?.value || title).trim();
+    const excerpt = (document.getElementById('article-excerpt-input')?.value || '').trim();
+    const content = (document.getElementById('article-content-input')?.value || '').trim();
+    const readTime = calculateReadTimeFromContent(content);
+    const seoTitle = (document.getElementById('article-seo-title')?.value || `${title} · The Pleasure Journal | TheToysVirago`).trim();
+    const metaDesc = (document.getElementById('article-meta-desc')?.value || excerpt).trim();
+    const searchPhrase = (document.getElementById('article-search-phrase')?.value || '').trim();
+    const relatedProductsRaw = (document.getElementById('article-related-products')?.value || '').trim();
+    const relatedProducts = relatedProductsRaw ? relatedProductsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+    if (!slug || !title || !content || !excerpt) {
+      showToast('Please fill in Title, Slug, Excerpt and Article Content.', false, 'warning');
+      return;
+    }
+
+    const editingSlug = document.getElementById('editing-article-slug')?.value;
+    const isEditing = Boolean(editingSlug);
+
+    const articleObj = {
+      slug,
+      title,
+      category,
+      author,
+      date,
+      readTime,
+      heroImg,
+      imgAlt,
+      excerpt,
+      content,
+      seoTitle,
+      metaDesc,
+      searchPhrase,
+      relatedProducts,
+      published: Boolean(shouldPublish),
+      isCustom: true,
+      updated_at: new Date().toISOString()
+    };
+
+    currentCustomArticles = getCustomArticles();
+    const existingIdx = currentCustomArticles.findIndex(a => a.slug === (isEditing ? editingSlug : slug));
+    if (existingIdx >= 0) {
+      currentCustomArticles[existingIdx] = articleObj;
+    } else {
+      currentCustomArticles.unshift(articleObj);
+    }
+    saveCustomArticles(currentCustomArticles);
+
+    let cloudResult = null;
+    if (isSupabaseConfigured) {
+      try {
+        cloudResult = await upsertSupabaseArticle(articleObj);
+      } catch (err) {
+        console.warn('[Admin] Cloud article upload error:', err);
+      }
+    }
+
+    await loadAndSyncArticles();
+    resetArticleForm();
+
+    const actionWord = shouldPublish ? 'published' : 'saved as draft';
+    if (cloudResult && cloudResult.success) {
+      showToast(`Story ${actionWord} & synced to Supabase Cloud!`);
+    } else if (isSupabaseConfigured && cloudResult && !cloudResult.success) {
+      showToast(`Story ${actionWord} locally. (Cloud sync notice: ${cloudResult.error || 'pending'})`, false, 'warning');
+    } else {
+      showToast(`Story ${actionWord} in Admin!`);
+    }
+
+    const invCard = document.getElementById('articles-table-body');
+    if (invCard) {
+      invCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
   if (articleForm) {
     articleForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const title = (document.getElementById('article-title-input')?.value || '').trim();
-      const rawSlug = (document.getElementById('article-slug-input')?.value || '').trim();
-      const slug = slugifyArticleTitle(rawSlug || title);
-      const category = document.getElementById('article-category-input')?.value || 'Guides';
-      const author = (document.getElementById('article-author-input')?.value || 'Real stories').trim();
-      const date = (document.getElementById('article-date-input')?.value || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })).trim();
-      const heroImg = (document.getElementById('article-hero-url')?.value || '/assets/hero-collection.webp').trim();
-      const imgAlt = (document.getElementById('article-img-alt')?.value || title).trim();
-      const excerpt = (document.getElementById('article-excerpt-input')?.value || '').trim();
-      const content = (document.getElementById('article-content-input')?.value || '').trim();
-      const readTime = calculateReadTimeFromContent(content);
-      const seoTitle = (document.getElementById('article-seo-title')?.value || `${title} · The Pleasure Journal | TheToysVirago`).trim();
-      const metaDesc = (document.getElementById('article-meta-desc')?.value || excerpt).trim();
-      const searchPhrase = (document.getElementById('article-search-phrase')?.value || '').trim();
-      const relatedProductsRaw = (document.getElementById('article-related-products')?.value || '').trim();
-      const relatedProducts = relatedProductsRaw ? relatedProductsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
-
-      if (!slug || !title || !content || !excerpt) {
-        showToast('Please fill in Title, Slug, Excerpt and Article Content.');
-        return;
-      }
-
-      const editingSlug = document.getElementById('editing-article-slug')?.value;
-      const isEditing = Boolean(editingSlug);
-
-      const articleObj = {
-        slug,
-        title,
-        category,
-        author,
-        date,
-        readTime,
-        heroImg,
-        imgAlt,
-        excerpt,
-        content,
-        seoTitle,
-        metaDesc,
-        searchPhrase,
-        relatedProducts,
-        published: true,
-        isCustom: true,
-        updated_at: new Date().toISOString()
-      };
-
-      currentCustomArticles = getCustomArticles();
-      const existingIdx = currentCustomArticles.findIndex(a => a.slug === (isEditing ? editingSlug : slug));
-      if (existingIdx >= 0) {
-        currentCustomArticles[existingIdx] = articleObj;
-      } else {
-        currentCustomArticles.unshift(articleObj);
-      }
-      saveCustomArticles(currentCustomArticles);
-
-      let cloudResult = null;
-      if (isSupabaseConfigured) {
-        try {
-          cloudResult = await upsertSupabaseArticle(articleObj);
-        } catch (err) {
-          console.warn('[Admin] Cloud article upload error:', err);
-        }
-      }
-
-      await loadAndSyncArticles();
-      resetArticleForm();
-
-      if (cloudResult && cloudResult.success) {
-        showToast('✓ Story published & synced to Supabase Cloud!');
-      } else if (isSupabaseConfigured && cloudResult && !cloudResult.success) {
-        showToast(`✓ Story saved locally. (Cloud sync notice: ${cloudResult.error || 'pending'})`);
-      } else {
-        showToast('✓ Story published to The Pleasure Journal!');
-      }
-
-      const invCard = document.getElementById('articles-table-body');
-      if (invCard) {
-        invCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+      await saveArticleSubmission(true);
+    });
+  }
+  if (btnSaveArticleDraft) {
+    btnSaveArticleDraft.addEventListener('click', async () => {
+      await saveArticleSubmission(false);
     });
   }
 

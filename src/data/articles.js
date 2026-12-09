@@ -649,5 +649,169 @@ export const BLOG_ARTICLES = [
       <p>Ready to try couples play without performance pressure? Explore <a href="/products.html#abuja">The Siren App-Controlled Vibe</a> or browse our complete <a href="/products.html?cat=couples">Couples Collection</a>.</p>
     `,
     relatedProducts: ['bdsm-kit-essentials']
+  },
+  {
+    slug: 'aftercare-post-orgasm-vulnerability-solo-and-partnered',
+    published: false,
+    seoTitle: 'Aftercare & Post-Orgasm Drop: Why You Sometimes Feel Weird After Cumming | TheToysVirago',
+    metaDesc: 'What happens in the 20 minutes after an orgasm? An honest guide to post-coital dysphoria, nervous system drop, and solo or partnered aftercare rituals.',
+    searchPhrase: 'aftercare post orgasm drop post coital dysphoria nigeria',
+    category: 'Wellness & Lube',
+    title: 'Why Do I Feel Weird After I Cum? Aftercare, Post-Orgasm Drop, and Solo Rituals',
+    readTime: '6 min read',
+    date: 'December 2026',
+    author: 'The Pleasure Journal',
+    heroImg: '/assets/hero-collection.webp',
+    imgAlt: 'Soft boudoir linen and wellness ritual aftercare essentials',
+    excerpt: 'Everyone talks about foreplay and climax, almost never about the 20 minutes right after. Here is why a sudden wave of emotion or emptiness hits, and how aftercare changes everything.',
+    relatedProducts: ['product-rose', 'product-serum', 'product-wand'],
+    content: `
+      <p class="lead">You had a great session. Your body finally let go, the tension melted out of your shoulders, and then five minutes later a strange heaviness settled into your chest. You feel suddenly quiet, overly sensitive, or inexplicably tearful, even when nothing went wrong.</p>
+
+      <p>If that has ever happened to you, whether with a partner or completely alone, you are not broken and you are definitely not ungrateful. You just ran into the most neglected chapter of intimacy: what happens after the climax.</p>
+
+      <h3>What Is Post-Orgasm Drop (and Post-Coital Dysphoria)?</h3>
+      <p>During arousal and orgasm, your brain floods your system with dopamine, oxytocin, endorphins, and prolactin. Your heart rate spikes, your muscles tense, and your nervous system runs in high gear. The moment you peak, those neurochemicals plummet back toward baseline.</p>
+
+      <p>Clinicians call the sudden wave of sadness, irritability, or wanting to be left alone <strong>post-coital dysphoria (PCD)</strong>. In BDSM and intense sensory play, people call it <strong>sub-drop</strong> or <strong>nervous system drop</strong>. Even after gentle solo play with a rose sucker or wand, that abrupt hormonal shift can leave your body feeling exposed and raw.</p>
+
+      <blockquote class="editorial-quote">
+        "Climax is the peak of the roller coaster, not the end of the ride. Leaving your body without a gentle landing is why so many people feel disconnected right after."
+      </blockquote>
+
+      <h3>Why Solo Aftercare Matters Just as Much</h3>
+      <p>Most people assume aftercare is only for couples or heavy kink scenes. So when they finish a solo night, they toss the toy on the nightstand, pull up their shorts, unlock their phone, and jump straight back into WhatsApp messages or Lagos traffic stress.</p>
+
+      <p>That whiplash teaches your nervous system to treat pleasure like a quick task instead of a full experience. Even 10 minutes of intentional solo aftercare signals safety to your body:</p>
+      <ul>
+        <li><strong>Stay warm before moving:</strong> Keep a soft throw or robe nearby instead of walking straight into cold AC bare-skinned.</li>
+        <li><strong>Hydrate and reset:</strong> Drink a glass of cold water. Intense pelvic contractions and raised heart rate leave you mildly dehydrated faster than you realize.</li>
+        <li><strong>Clean calmly:</strong> Rinse silicone pieces with warm water and mild soap, pat dry with a lint-free towel, and tuck them back into their pouch so there is no next-day clutter or anxiety.</li>
+        <li><strong>Stay off your phone for 10 minutes:</strong> Let your breathing settle before opening work emails or social feeds.</li>
+      </ul>
+
+      <h3>Partnered Aftercare Without Making It Awkward</h3>
+      <p>In Nigerian dating culture, the stereotype is rolling over, grabbing a towel, or checking scores on a phone while the other person stares at the ceiling. Fixing that does not require a dramatic speech.</p>
+
+      <p>Ask one simple question beforehand or right after: <em>"Do you want closeness right now, or water and quiet?"</em> Some people crave skin-to-skin cuddling, slow back rubs, and reassurance; others feel overstimulated and need five minutes of breathing room before talking. Both are completely normal.</p>
+
+      <div class="story-callout">
+        <strong>A 3-step 15-minute aftercare checklist:</strong> Water within arm's reach, a warm towel or soft throw ready, and zero rushing out the door or onto screens until both heart rates settle.
+      </div>
+
+      <h3>The Takeaway</h3>
+      <p>Great intimacy does not stop when the vibrator clicks off. When you treat the landing with the same care as the build-up, solo sessions feel grounding instead of lonely, and partnered nights leave both of you feeling genuinely held.</p>
+    `
+  },
+  {
+    slug: 'responsive-vs-spontaneous-desire-guide',
+    published: false,
+    seoTitle: "Responsive Desire vs. Spontaneous Desire: Why 'Never in the Mood' Isn't Broken | TheToysVirago",
+    metaDesc: 'Why waiting to feel magically turned on before foreplay fails most people, and how understanding responsive desire transforms intimacy.',
+    searchPhrase: 'responsive desire vs spontaneous desire nigeria',
+    category: 'Couples',
+    title: "Responsive Desire vs. Spontaneous Desire: Why 'I'm Never in the Mood' Isn't Broken",
+    readTime: '5 min read',
+    date: 'December 2026',
+    author: 'The Pleasure Journal',
+    heroImg: '/assets/hero-collection.webp',
+    imgAlt: 'Intimate couples wellness guide on responsive desire',
+    excerpt: 'Most people grow up expecting desire to strike like lightning. Here is why responsive desire is actually the norm, and how warm-up rituals unlock it.',
+    relatedProducts: ['product-serum', 'product-rose'],
+    content: `
+      <p class="lead">Draft outline ready for expansion: Why spontaneous desire is overrepresented in movies, while responsive desire needs context, safety, and sensory warm-up before arousal kicks in.</p>
+      <h3>Spontaneous vs. Responsive Desire</h3>
+      <p>Spontaneous desire shows up out of nowhere before anything happens. Responsive desire wakes up in response to touch, scent, unhurried foreplay, and feeling relaxed.</p>
+      <h3>Removing Performance Pressure</h3>
+      <p>How to build low-pressure warm-up rituals with warm massage oil, water-based glide, and zero rush.</p>
+    `
+  },
+  {
+    slug: 'body-safe-vs-cheap-knockoff-toys-nigeria',
+    published: false,
+    seoTitle: 'Body-Safe vs. Cheap Knockoffs: What Jelly and Fake Silicone Do to Your Body | TheToysVirago',
+    metaDesc: 'Why cheap market knockoffs with jelly plastic and phthalates cause irritation, and what medical-grade silicone and ABS actually protect.',
+    searchPhrase: 'body safe sex toys medical silicone vs jelly nigeria',
+    category: 'Wellness & Lube',
+    title: 'Body-Safe vs. Cheap Knockoffs: What Jelly, Phthalates, and Fake Silicone Actually Do',
+    readTime: '5 min read',
+    date: 'December 2026',
+    author: 'The Pleasure Journal',
+    heroImg: '/assets/product-wand.webp',
+    imgAlt: 'Medical-grade silicone wellness guide',
+    excerpt: 'Why a ₦5,000 knockoff and a medical-grade silicone piece are not the same thing, and how porous plastics affect vaginal health.',
+    relatedProducts: ['product-wand', 'product-serum'],
+    content: `
+      <p class="lead">Draft outline ready for expansion: Breaking down porous PVC/jelly plastics, phthalate chemical softeners, harsh chemical smells, and why non-porous medical silicone matters.</p>
+      <h3>The Hidden Cost of Porous Materials</h3>
+      <p>Porous materials trap bacteria even after washing and can disrupt natural pH balance.</p>
+      <h3>How to Spot Body-Safe Quality</h3>
+      <p>Look for matte, odourless, seam-free medical silicone, borosilicate glass, or body-safe ABS.</p>
+    `
+  },
+  {
+    slug: 'long-distance-intimacy-japa-relationships',
+    published: false,
+    seoTitle: "Long-Distance Intimacy & Nigerian 'Japa' Relationships: Keeping the Spark Alive | TheToysVirago",
+    metaDesc: 'Practical ways Nigerian long-distance couples across Lagos, London, Toronto, and Houston keep physical anticipation and intimacy alive.',
+    searchPhrase: 'long distance relationship intimacy toys nigeria japa',
+    category: 'Couples',
+    title: "Long-Distance Intimacy & Nigerian 'Japa' Relationships: Closing the Distance",
+    readTime: '5 min read',
+    date: 'December 2026',
+    author: 'The Pleasure Journal',
+    heroImg: '/assets/rose-pair-duo.webp',
+    imgAlt: 'Long-distance couples intimacy essentials',
+    excerpt: 'When one partner is in Lagos or Abuja and the other is in the UK, US, or Canada, voice notes get repetitive fast. Here is how to keep anticipation real.',
+    relatedProducts: ['siren-app', 'sucking-rabbit'],
+    content: `
+      <p class="lead">Draft outline ready for expansion: Bridging time zones between Nigeria and the diaspora using app-controlled pieces, planned date nights, and voice-guided play.</p>
+      <h3>Moving Past Routine Video Calls</h3>
+      <p>How shared anticipation, curated playlists, and handing over control through an app turn distance into foreplay.</p>
+    `
+  },
+  {
+    slug: 'hustle-culture-cortisol-libido-switch',
+    published: false,
+    seoTitle: 'Why Stress, Hustle Culture, and Economic Anxiety Kill Libido | TheToysVirago',
+    metaDesc: 'How chronic cortisol from Lagos traffic, work pressure, and constant survival mode shuts down arousal, and how to reset your nervous system.',
+    searchPhrase: 'stress cortisol killing libido nigeria sexual wellness',
+    category: 'Wellness & Lube',
+    title: 'Why Stress, Hustle Culture, and Economic Anxiety Kill Libido',
+    readTime: '5 min read',
+    date: 'December 2026',
+    author: 'The Pleasure Journal',
+    heroImg: '/assets/hero-device.webp',
+    imgAlt: 'Stress relief and nervous system reset for intimacy',
+    excerpt: 'High cortisol tells your body you are in survival mode, not pleasure mode. Here is why your nervous system needs safety cues before desire returns.',
+    relatedProducts: ['product-rose', 'product-wand'],
+    content: `
+      <p class="lead">Draft outline ready for expansion: Exploring the biological link between chronic stress, cortisol, and blood flow, and why hustle culture drains desire for both men and women.</p>
+      <h3>Why Your Body Refuses to Turn On Under Threat</h3>
+      <p>Practical sensory resets: dim lighting, unhurried solo nights, whisper-quiet motors, and separating work from the bedroom.</p>
+    `
+  },
+  {
+    slug: 'cleaning-charging-storing-toys-shared-spaces',
+    published: false,
+    seoTitle: 'Cleaning, Charging & Storing Intimate Pieces in Shared Spaces | TheToysVirago',
+    metaDesc: 'Practical hygiene, battery care, and discreet storage tips for hostels, shared apartments, and nosy houseguests in Nigeria.',
+    searchPhrase: 'how to clean and store sex toys discreetly nigeria',
+    category: 'Discretion',
+    title: 'Cleaning, Charging & Storing Intimate Pieces in Shared Spaces',
+    readTime: '5 min read',
+    date: 'December 2026',
+    author: 'The Pleasure Journal',
+    heroImg: '/assets/plugs-vault-chest.webp',
+    imgAlt: 'Discreet storage chest and care guide',
+    excerpt: 'Living with roommates, family, or frequent guests? Here is the zero-shame guide to washing, charging, and locking away your pieces safely.',
+    relatedProducts: ['product-rose', 'product-serum'],
+    content: `
+      <p class="lead">Draft outline ready for expansion: Simple rules that keep your pieces hygienic and private in shared Nigerian homes and hostels.</p>
+      <h3>Washing Without Ruining Silicone</h3>
+      <p>Use lukewarm water and fragrance-free mild soap. Never boil motorized pieces or use harsh alcohol wipes on silicone.</p>
+      <h3>Smart Charging & Discreet Storage</h3>
+      <p>Charge via power bank inside a drawer instead of the parlour socket, and keep pieces in breathable satin pouches or lockable cases.</p>
+    `
   }
 ];

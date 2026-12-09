@@ -27,7 +27,7 @@ async function generateBlogPages() {
 
   const BASE_URL = 'https://www.thetoysvirago.shop';
 
-  for (const article of BLOG_ARTICLES) {
+  for (const article of BLOG_ARTICLES.filter(a => a && a.published !== false)) {
     const slug = article.slug;
     const pageUrl = `${BASE_URL}/blog/${slug}`;
     const imgUrl = `${BASE_URL}${article.heroImg}`;
