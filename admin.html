@@ -2144,6 +2144,21 @@
         grid-gap: 8px 12px;
         align-items: start;
       }
+      .admin-table tr.admin-empty-row,
+      #articles-panel .admin-table tr.admin-empty-row {
+        display: block !important;
+        width: 100% !important;
+        padding: 28px 18px !important;
+        text-align: center !important;
+      }
+      .admin-table tr.admin-empty-row td.admin-empty-cell,
+      #articles-panel .admin-table tr.admin-empty-row td.admin-empty-cell {
+        display: block !important;
+        width: 100% !important;
+        text-align: center !important;
+        padding: 0 !important;
+        line-height: 1.55 !important;
+      }
       #articles-panel .admin-table td {
         padding: 0 !important;
         border-bottom: none !important;
@@ -3270,7 +3285,7 @@
       <div class="admin-card">
         <div class="admin-card-head" style="flex-wrap: wrap; gap: 14px;">
           <div>
-            <h3 class="admin-card-title">All Journal Dispatches (<span id="articles-count-badge">7</span>)</h3>
+            <h3 class="admin-card-title">All Journal Entries (<span id="articles-count-badge">7</span>)</h3>
             <div class="admin-card-subtitle">Manage built-in editorial stories and custom articles synced to Supabase</div>
           </div>
         </div>

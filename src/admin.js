@@ -3204,8 +3204,8 @@ function renderArticlesTable() {
 
   if (filtered.length === 0) {
     tbody.innerHTML = `
-      <tr>
-        <td colspan="6" style="text-align: center; padding: 36px; color: #64748b;">
+      <tr class="admin-empty-row">
+        <td colspan="6" class="admin-empty-cell" style="text-align: center; padding: 36px; color: #64748b;">
           No articles found matching "${escapeHtml(searchVal)}". Click "+ Write New Article" to draft one.
         </td>
       </tr>
