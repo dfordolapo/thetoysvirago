@@ -670,6 +670,10 @@ export const BLOG_ARTICLES = [
 
       <p>If you have ever stared at the ceiling wondering why a genuinely good orgasm left you feeling weirdly hollow or irritable, you are in much larger company than you think. Clinical research shows that roughly <strong>32% to 46% of women</strong> and <strong>up to 40% of men</strong> experience this at least once in their lives, and it happens even in happy, loving relationships or completely relaxed solo nights.</p>
 
+      <figure class="article-inline-figure">
+        <img src="/assets/blog/brain.webp" alt="Neural activity and brain chemistry illustration" loading="lazy" />
+      </figure>
+
       <h3>What Is Actually Happening in Your Brain?</h3>
       <p>We spend so much energy talking about foreplay and how to reach climax that almost nobody prepares us for the 20 minutes right after. Sex and solo pleasure are not just physical; they are a massive chemical event inside your brain and nervous system.</p>
 
@@ -693,6 +697,10 @@ export const BLOG_ARTICLES = [
       <h3>Why Nigerian Conditioning Makes the Crash Louder</h3>
       <p>If you grew up hearing that pleasure is shameful, secretive, or "sinful," your brain can quietly file the post-orgasm quiet under guilt, even when you consciously know better. Add the habit of rushing straight back into productivity (checking WhatsApp, washing plates, or unlocking your laptop five minutes after finishing), and your body never gets to register that it is safe to rest.</p>
 
+      <figure class="article-inline-figure">
+        <img src="/assets/blog/solo.webp" alt="Quiet solo rest and aftercare in soft bedroom lighting" loading="lazy" />
+      </figure>
+
       <h3>The Solo Aftercare Ritual (10 Minutes That Change Everything)</h3>
       <p>Most people think aftercare only counts when two people are in the room. Treating your solo nights with care rewires how your nervous system remembers pleasure:</p>
       <ul>
@@ -707,8 +715,13 @@ export const BLOG_ARTICLES = [
 
       <p>Some people crave cuddling, slow back rubs, and soft reassurance right away. Others feel physically overstimulated and need a few minutes of cool air and water before being held. Neither response means rejection; it is just two nervous systems landing at different speeds.</p>
 
-      <div class="story-callout">
-        <strong>Your 15-minute aftercare kit:</strong>
+      <figure class="article-inline-figure">
+        <img src="/assets/blog/bedside.webp" alt="Hands reaching for a drink next to a warm lit candle" loading="lazy" />
+      </figure>
+
+      <div class="article-callout">
+        <span class="callout-badge">Aftercare Checklist</span>
+        <p><strong>Your 15-minute aftercare kit:</strong></p>
         <ul>
           <li><strong>Hydration &amp; a quick bite:</strong> Cool water, warm herbal tea, or a small piece of fruit or dark chocolate beside the bed if your body feels shaky or drained.</li>
           <li><strong>Warmth within reach:</strong> A soft towel, oversized cotton tee, or silk robe nearby so cold AC does not shock flushed skin, plus a dry throw over damp sheets.</li>
