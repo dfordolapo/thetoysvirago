@@ -538,9 +538,15 @@ document.addEventListener('DOMContentLoaded', () => {
           } catch (e) {}
 
           // Refresh current view if looking at the article list or current article
+          const activeSlugInUrl = getSlugFromCurrentUrl();
           const activeFilterPill = document.querySelector('.blog-filter-pill.active');
           const currentCat = activeFilterPill ? (activeFilterPill.getAttribute('data-category') || 'all') : 'all';
-          if (indexView && indexView.style.display !== 'none') {
+          if (activeSlugInUrl) {
+            const target = activeArticles.find(a => a.slug === activeSlugInUrl);
+            if (target) {
+              openArticle(target.slug, false);
+            }
+          } else if (indexView && indexView.style.display !== 'none') {
             renderArticles(currentCat);
           } else if (currentArticle) {
             const refreshed = activeArticles.find(a => a.slug === currentArticle.slug);
