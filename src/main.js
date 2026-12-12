@@ -1,7 +1,7 @@
 import { initWhatsAppWidget } from './modules/whatsappWidget.js';
 import { initPullToRefresh } from './modules/pullToRefresh.js';
 import { BLOG_ARTICLES } from './data/articles.js';
-import { getSupabaseProducts, getSupabaseProductGallery, recordSupabaseConfession, getSupabaseConfessions, recordSupabaseOrder, getSupabaseOrders, submitRestockRequest } from './supabase.js';
+import { getSupabaseProducts, getSupabaseProductGallery, recordSupabaseConfession, getSupabaseConfessions, recordSupabaseOrder, getSupabaseOrders, submitRestockRequest, getCustomShippingZones } from './supabase.js';
 import { DELIVERY_ZONES, autoDetectDeliveryZoneFromAddress, registerCustomDeliveryZones } from './modules/zones.js';
 import { openPaystackInline, isPaystackConfigured, PAYSTACK_PUBLIC_KEY } from './modules/paystack.js';
 import { resolveColorHex, isLightColor, formatColorName, isRecognizedColorName } from './modules/colorResolver.js';
@@ -8111,6 +8111,26 @@ function syncCustomShippingZonesToCheckout(zones = []) {
       if (lagosGroup) lagosGroup.appendChild(opt);
       else selectEl.appendChild(opt);
     }
+    const expressFee = Math.max(0, Number(zone.expressFee) || 0);
+    if (expressFee > 0) {
+      const expOpt = document.createElement('option');
+      expOpt.value = `${zone.id}_express`;
+      expOpt.dataset.customZone = 'true';
+      if (zone.type === 'interstate') {
+        expOpt.dataset.type = 'interstate';
+        expOpt.dataset.park = String(expressFee);
+        expOpt.dataset.door = String(expressFee);
+        expOpt.textContent = `⚡ ${zone.name} (Express) - ₦${expressFee.toLocaleString()}`;
+        if (interstateGroup) interstateGroup.appendChild(expOpt);
+        else selectEl.appendChild(expOpt);
+      } else {
+        expOpt.dataset.type = 'lagos';
+        expOpt.dataset.fee = String(expressFee);
+        expOpt.textContent = `⚡ ${zone.name} (Express) - ₦${expressFee.toLocaleString()}`;
+        if (lagosGroup) lagosGroup.appendChild(expOpt);
+        else selectEl.appendChild(expOpt);
+      }
+    }
   });
 
   if (deliveryZoneSelectInst) {
@@ -8132,6 +8152,13 @@ function setupDeliveryZoneListeners() {
       syncCustomShippingZonesToCheckout(cachedZones);
     }
   } catch (_) {}
+  getCustomShippingZones()
+    .then((cloudZones) => {
+      if (Array.isArray(cloudZones)) {
+        syncCustomShippingZonesToCheckout(cloudZones);
+      }
+    })
+    .catch(() => {});
   const selectEl = document.getElementById('co-delivery-zone-select');
   if (selectEl) {
     selectEl.addEventListener('change', (e) => {

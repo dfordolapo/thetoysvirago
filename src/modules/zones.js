@@ -228,6 +228,7 @@ export function registerCustomDeliveryZones(customList = []) {
     if (!item || !item.id || !item.name) return;
     const fee = Math.max(0, Number(item.fee) || 0);
     const doorFee = Math.max(fee, Number(item.doorstepFee) || fee);
+    const expressFee = Math.max(0, Number(item.expressFee) || 0);
     const isInterstate = item.type === 'interstate';
     DELIVERY_ZONES[item.id] = {
       id: item.id,
@@ -241,5 +242,21 @@ export function registerCustomDeliveryZones(customList = []) {
       isCustom: true,
       keywords: Array.isArray(item.keywords) ? item.keywords : [item.name.toLowerCase()]
     };
+    if (expressFee > 0) {
+      const expId = `${item.id}_express`;
+      DELIVERY_ZONES[expId] = {
+        id: expId,
+        name: `${item.name} (Express)`,
+        shortName: `${item.name} Express`,
+        type: isInterstate ? 'interstate' : 'lagos',
+        fee: expressFee,
+        parkFee: expressFee,
+        doorstepFee: expressFee,
+        officeAvailable: false,
+        isCustom: true,
+        isExpress: true,
+        keywords: []
+      };
+    }
   });
 }

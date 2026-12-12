@@ -356,6 +356,78 @@ export default async function handler(req, res) {
     }
 
     // ================= ACTION 2: ORDER DISPATCHED (COURIER IN TRANSIT) =================
+    if (action === 'order_cancelled') {
+      const cancelReason = String((order && (order.cancel_reason || order.reason)) || body.reason || '').trim();
+      const escHtml = (str) => String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const safeCustomerName = escHtml(customerName);
+      const safeOrderRef = escHtml(orderRef);
+      const safeReason = escHtml(cancelReason);
+      const cancelledHtml = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Cancelled</title>
+</head>
+<body style="margin: 0; padding: 16px 0; background-color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0f172a; -webkit-font-smoothing: antialiased;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f8fafc; padding: 12px 10px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 440px; background-color: #ffffff; border-radius: 12px; overflow: hidden;">
+          <tr>
+            <td style="padding: 24px 20px;">
+              <p style="margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: #0f172a;">
+                Hi <strong>${safeCustomerName}</strong>,
+              </p>
+              <p style="margin: 0 0 16px; font-size: 13px; line-height: 1.6; color: #334155;">
+                Your order <strong>#${safeOrderRef}</strong> (₦${totalAmount}) has been cancelled.
+              </p>
+              ${safeReason ? `
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #fff1f2; border-radius: 8px; margin-bottom: 16px;">
+                <tr>
+                  <td style="padding: 12px 14px; font-size: 12.5px; line-height: 1.55; color: #881337;">
+                    <strong>Reason:</strong> ${safeReason}
+                  </td>
+                </tr>
+              </table>` : ''}
+              <p style="margin: 0 0 18px; font-size: 12.5px; line-height: 1.6; color: #475569;">
+                If you have already made a payment or have any questions, reply to this email or message us on WhatsApp and we will sort it out right away.
+              </p>
+              <a href="https://www.thetoysvirago.shop" style="display: inline-block; background-color: #9f1239; color: #ffffff; text-decoration: none; font-size: 12.5px; font-weight: 700; padding: 10px 18px; border-radius: 8px;">
+                Visit Store
+              </a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+      const mailRes = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          from: fromEmail,
+          to: [customerEmail],
+          reply_to: 'orders@thetoysvirago.shop',
+          subject: `Order #${orderRef} Cancelled | TheToysVirago`,
+          html: cancelledHtml
+        })
+      });
+
+      const mailData = await mailRes.json().catch(() => ({}));
+      if (!mailRes.ok) {
+        return res.status(502).json({ success: false, error: mailData?.message || 'Failed to send cancellation email' });
+      }
+      return res.status(200).json({ success: true, id: mailData.id || null });
+    }
+
     if (action === 'order_dispatched') {
       const customerDispatchedHtml = `
 <!DOCTYPE html>

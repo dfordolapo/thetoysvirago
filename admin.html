@@ -1015,27 +1015,36 @@
         display: none;
       }
 
-      /* Tab buttons: stacked with chevron instead of rendering on one crowded line */
+      /* Tab buttons: compact horizontal scrollable pill strip on mobile */
       .admin-tabs-bar {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        gap: 6px !important;
         border-bottom: none;
-        padding-bottom: 8px;
-        margin-bottom: 16px;
+        padding-bottom: 6px !important;
+        margin-bottom: 14px !important;
+        scrollbar-width: none !important;
+      }
+
+      .admin-tabs-bar::-webkit-scrollbar {
+        display: none !important;
       }
 
       .admin-tab-btn {
-        width: 100%;
-        justify-content: flex-start;
-        padding: 12px 16px;
-        border-radius: 10px;
-        font-size: 14px;
+        width: auto !important;
+        flex: 0 0 auto !important;
+        justify-content: center !important;
+        padding: 7px 12px !important;
+        border-radius: 8px !important;
+        font-size: 12px !important;
+        white-space: nowrap !important;
       }
 
       .admin-tab-chevron {
-        display: inline-flex;
-        align-items: center;
+        display: none !important;
       }
 
       /* Action buttons fit on one line each (full width stacked) */
@@ -2017,10 +2026,18 @@
       }
       .admin-order-actions-group {
         width: 100% !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        align-items: center !important;
       }
+      .admin-order-actions-group > button,
       .admin-order-actions-group .btn-tick-confirmed,
-      .admin-order-actions-group .btn-resend-email {
-        width: 100% !important;
+      .admin-order-actions-group .btn-resend-email,
+      .admin-order-actions-group .btn-cancel-order {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
         justify-content: center !important;
         min-height: 36px !important;
         font-size: 12px !important;
@@ -2631,6 +2648,11 @@
         <span>Orders Management (<span id="tab-orders-badge">0</span>)</span>
         <svg class="admin-tab-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
+      <button class="admin-tab-btn" data-tab="customers-panel" id="tab-customers-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Customers (<span id="tab-customers-count">0</span>)</span>
+        <svg class="admin-tab-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
       <button class="admin-tab-btn" data-tab="articles-panel" id="tab-articles-btn">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         <span>Journal Articles (<span id="tab-articles-count">7</span>)</span>
@@ -2986,6 +3008,7 @@
             <button type="button" class="order-filter-pill" data-filter="confirmed">✓ Confirmed</button>
             <button type="button" class="order-filter-pill" data-filter="dispatched">🚚 Dispatched</button>
             <button type="button" class="order-filter-pill" data-filter="delivered">🎁 Delivered</button>
+            <button type="button" class="order-filter-pill" data-filter="cancelled">❌ Cancelled</button>
           </div>
         </div>
 
@@ -3027,14 +3050,17 @@
     <!-- ================= PANEL 3C: SHIPPING SETTINGS ================= -->
     <div id="shipping-panel" class="admin-panel">
       <div class="admin-card">
-        <div class="admin-card-head" style="flex-wrap: wrap; gap: 12px;">
-          <div>
+        <div class="article-editor-header" id="shipping-zone-header-toggle" style="cursor: pointer;" title="Click to expand/collapse delivery option form">
+          <div class="article-editor-header-text">
             <h3 class="admin-card-title">Shipping &amp; Delivery Options</h3>
             <div class="admin-card-subtitle">Add custom Lagos or Interstate delivery zones manually. They appear immediately in checkout.</div>
           </div>
+          <div class="article-editor-header-actions">
+            <span id="shipping-zone-toggle-icon" class="article-collapse-pill" title="Toggle form">▼</span>
+          </div>
         </div>
 
-        <form id="shipping-zone-form" style="margin-top: 14px; display: flex; flex-direction: column; gap: 12px;">
+        <form id="shipping-zone-form" style="display: none; margin-top: 14px; flex-direction: column; gap: 12px;">
           <div class="form-row-2">
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label">Delivery Area / Option Name *</label>
@@ -3058,6 +3084,10 @@
               <input type="number" id="ship-zone-door-fee" class="form-input" placeholder="Same as above if blank" min="0" />
             </div>
           </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Express Delivery Fee (₦, Optional)</label>
+            <input type="number" id="ship-zone-express-fee" class="form-input" placeholder="Leave blank if no express option for this area" min="0" />
+          </div>
           <div>
             <button type="submit" id="btn-add-shipping-zone" class="admin-btn admin-btn-ruby" style="border-radius: 8px !important;">+ Add Delivery Option</button>
           </div>
@@ -3070,6 +3100,195 @@
           </div>
           <div id="shipping-zones-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
         </div>
+      </div>
+    </div>
+
+    <!-- ================= PANEL 3D: CUSTOMERS & MANUAL ORDERS ================= -->
+    <div id="customers-panel" class="admin-panel">
+      <style>
+        #customers-panel .mo-item-row .ttv-custom-select {
+          width: 100%;
+          min-width: 0;
+          display: block;
+        }
+        #customers-panel .mo-item-row .ttv-custom-select-trigger {
+          width: 100%;
+          min-width: 0;
+        }
+        #customers-panel .mo-item-row .mo-remove-item {
+          width: 38px !important;
+          height: 38px !important;
+          min-height: 38px !important;
+          padding: 0 !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          font-size: 16px !important;
+          line-height: 1 !important;
+          flex-shrink: 0;
+        }
+        @media (max-width: 640px) {
+          #customers-panel .mo-item-row {
+            grid-template-columns: 68px minmax(0, 1fr) 38px !important;
+          }
+          #customers-panel .mo-item-row .mo-item-select,
+          #customers-panel .mo-item-row .ttv-custom-select,
+          #customers-panel .mo-item-row .mo-item-title-wrap {
+            grid-column: 1 / -1 !important;
+            width: 100% !important;
+            min-width: 0 !important;
+          }
+          #customers-panel .mo-item-row .mo-remove-item {
+            grid-column: auto !important;
+            width: 38px !important;
+          }
+          #customers-panel input,
+          #customers-panel select {
+            font-size: 16px !important;
+          }
+          #customers-panel .ttv-custom-select-trigger {
+            font-size: 12.5px !important;
+            padding: 8px 10px !important;
+            min-height: 38px !important;
+            width: 100% !important;
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+          }
+        }
+        #customers-panel .mo-item-title-wrap {
+          position: relative;
+        }
+        #customers-panel .mo-item-suggestions {
+          position: absolute;
+          top: calc(100% + 4px);
+          left: 0;
+          right: 0;
+          background: #ffffff;
+          border-radius: 8px;
+          box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+          max-height: 220px;
+          overflow-y: auto;
+          z-index: 9999;
+          display: none;
+        }
+        #customers-panel .mo-item-suggestion-btn {
+          width: 100%;
+          text-align: left;
+          background: transparent;
+          border: none;
+          padding: 9px 12px;
+          font-size: 12.5px;
+          color: #0f172a;
+          cursor: pointer;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 8px;
+        }
+        #customers-panel .mo-item-suggestion-btn:hover {
+          background: #fff1f2;
+          color: #9f1239;
+        }
+      </style>
+      <!-- Manual Order Entry Card (Collapsible) -->
+      <div class="admin-card" id="manual-order-card">
+        <div class="article-editor-header" id="manual-order-header-toggle" style="cursor: pointer;" title="Click to expand/collapse manual order form">
+          <div class="article-editor-header-text">
+            <h3 class="admin-card-title">Log Manual Order</h3>
+            <div class="admin-card-subtitle">Enter WhatsApp, Instagram DM, or offline orders for customers</div>
+          </div>
+          <div class="article-editor-header-actions">
+            <button type="button" id="btn-reset-manual-order" class="admin-btn admin-btn-outline btn-reset-compact">Clear Form</button>
+            <span id="manual-order-toggle-icon" class="article-collapse-pill" title="Toggle manual order form">▼</span>
+          </div>
+        </div>
+
+        <form id="manual-order-form" style="display: none; margin-top: 14px; flex-direction: column; gap: 12px;" novalidate>
+          <div class="form-row-2">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Customer Name *</label>
+              <input type="text" id="mo-customer-name" class="form-input" placeholder="e.g. Amaka Okafor" required />
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Phone Number *</label>
+              <input type="tel" id="mo-customer-phone" class="form-input" placeholder="e.g. 0803 123 4567" required />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Email Address (Optional)</label>
+              <input type="email" id="mo-customer-email" class="form-input" placeholder="e.g. customer@email.com" />
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">City / Area</label>
+              <input type="text" id="mo-customer-city" class="form-input" placeholder="e.g. Lekki Phase 1, Lagos" />
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Delivery Address</label>
+            <input type="text" id="mo-customer-address" class="form-input" placeholder="Street address / Landmark" />
+          </div>
+
+          <!-- Items Builder -->
+          <div style="background: #f8fafc; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <span style="font-size: 12.5px; font-weight: 700; color: #0f172a;">Order Items *</span>
+              <button type="button" id="btn-mo-add-item" class="admin-btn admin-btn-outline" style="border-radius: 8px !important; padding: 6px 12px; font-size: 11.5px;">+ Add Item</button>
+            </div>
+            <div id="mo-items-container" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Delivery Fee (₦)</label>
+              <input type="number" id="mo-delivery-fee" class="form-input" value="0" min="0" />
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Order Status</label>
+              <select id="mo-order-status" class="form-select">
+                <option value="confirmed" selected>✅ Payment Confirmed</option>
+                <option value="awaiting_confirmation">⏳ Awaiting Confirmation</option>
+                <option value="dispatched">🚚 Dispatched</option>
+                <option value="delivered">📦 Delivered</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-top: 6px;">
+            <div style="font-size: 14px; font-weight: 700; color: #0f172a;">
+              Order Total: <span id="mo-total-display" style="color: #9f1239;">₦0</span>
+            </div>
+            <button type="submit" id="btn-submit-manual-order" class="admin-btn admin-btn-ruby" style="border-radius: 8px !important; padding: 10px 22px; font-weight: 700;">
+              Save Manual Order
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Customers Directory -->
+      <div class="admin-card">
+        <div class="admin-card-head" style="flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h3 class="admin-card-title">Customers (<span id="customers-total-count">0</span>)</h3>
+            <div class="admin-card-subtitle">Tap "+ Manual Order" on any customer to prefill their details</div>
+          </div>
+          <button type="button" id="btn-refresh-customers" class="admin-btn admin-btn-outline" style="border-radius: 8px !important; font-size: 12px;">Refresh</button>
+        </div>
+
+        <div class="orders-toolbar-row" style="margin-top: 12px;">
+          <div class="orders-search-wrapper" style="position: relative; width: 100%;">
+            <input type="text" id="customers-search-input" class="form-input" placeholder="Search customers by name, phone, or email..." style="padding-left: 14px; width: 100%;" />
+          </div>
+        </div>
+
+        <div id="customers-empty-state" style="display: none; padding: 28px 16px; text-align: center; color: #64748b; font-size: 13px;">
+          No customers found yet. Orders placed online or logged manually will appear here automatically.
+        </div>
+
+        <div id="customers-list-container" style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px;"></div>
       </div>
     </div>
 
@@ -3124,7 +3343,7 @@
           </div>
         </div>
 
-        <form id="article-editor-form" style="margin-top: 14px;" novalidate>
+        <form id="article-editor-form" style="display: none; margin-top: 14px;" novalidate>
           <input type="hidden" id="editing-article-slug" value="" />
 
           <!-- Row 1: Title and Slug -->
@@ -3440,6 +3659,25 @@
         <button type="button" id="btn-apply-product-link" class="admin-btn admin-btn-ruby" style="border-radius: 8px !important; padding: 9px 20px; font-weight: 700;">
           Insert Product Link ↗
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cancel Order Reason Modal -->
+  <div id="cancel-order-modal" class="modal-overlay" hidden style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:99999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#ffffff; border-radius:12px; max-width:420px; width:100%; padding:20px; box-shadow:0 20px 50px rgba(0,0,0,0.25);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:16px; color:#0f172a;">Cancel Order <span id="cancel-order-ref-label" style="color:#9f1239;"></span></h3>
+        <button type="button" id="btn-close-cancel-modal" class="admin-btn admin-btn-outline" style="border-radius:8px !important; padding:4px 10px;">×</button>
+      </div>
+      <p style="margin:0 0 12px; font-size:12.5px; color:#475569;">An order cancelled email will be sent to the customer if they have an email on file.</p>
+      <div class="form-group" style="margin-bottom:14px;">
+        <label class="form-label">Reason for Cancellation</label>
+        <textarea id="cancel-order-reason-input" class="form-textarea" rows="3" placeholder="e.g. Item currently out of stock, or cancelled at customer request" style="font-size:16px; border-radius:8px !important;"></textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" id="btn-cancel-modal-dismiss" class="admin-btn admin-btn-outline" style="border-radius:8px !important;">Keep Order</button>
+        <button type="button" id="btn-confirm-cancel-order" class="admin-btn admin-btn-ruby" style="border-radius:8px !important;">Confirm Cancel &amp; Notify</button>
       </div>
     </div>
   </div>

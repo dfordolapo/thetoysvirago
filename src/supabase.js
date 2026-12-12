@@ -125,7 +125,8 @@ export async function getSupabaseProductGallery(id, limit = 10) {
  * Save customer order to Supabase `orders` table.
  */
 export async function recordSupabaseOrder(order) {
-  if (!supabase) return { success: false, reason: 'unconfigured' };
+  const client = getSupabaseAdminClient() || supabase;
+  if (!client) return { success: false, reason: 'unconfigured' };
   try {
     // Only include columns that exist in the Supabase 'orders' table
     const safePayload = {
@@ -140,7 +141,7 @@ export async function recordSupabaseOrder(order) {
       status: order.status || 'awaiting_confirmation'
     };
 
-    const { data, error } = await supabase
+    const { data, error } = await client
       .from('orders')
       .insert([safePayload])
       .select();
@@ -270,6 +271,10 @@ export async function sendCustomerOrderDispatchedEmail(order) {
 
 export async function sendCustomerOrderDeliveredEmail(order) {
   return sendCustomerOrderStatusEmail(order, 'order_delivered');
+}
+
+export async function sendCustomerOrderCancelledEmail(order, reason = '') {
+  return sendCustomerOrderStatusEmail({ ...order, cancel_reason: reason }, 'order_cancelled');
 }
 
 /**
@@ -582,7 +587,7 @@ export async function saveCustomShippingZones(zones) {
   } catch (_) {}
 
   const client = getSupabaseAdminClient();
-  if (!client) return { success: true, localOnly: true };
+  if (!client) return { success: false, localOnly: true, error: 'Admin session not authenticated' };
   try {
     const { error } = await client
       .from('products')

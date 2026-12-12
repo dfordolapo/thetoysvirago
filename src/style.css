@@ -5948,11 +5948,13 @@ body.cart-open {
   #checkout-modal input[type="text"],
   #checkout-modal input[type="email"],
   #checkout-modal input[type="tel"],
+  #checkout-modal input[type="number"],
+  #checkout-modal select,
   #checkout-modal textarea,
   #checkout-modal .zone-select,
   .co-form .input-field,
   .zone-select {
-    font-size: 13px !important;
+    font-size: 16px !important;
   }
 
   /* Compact & Refined Checkout Modal Form on Mobile */
@@ -5970,7 +5972,7 @@ body.cart-open {
   }
 
   .cart-gift-note-input-wrap textarea {
-    font-size: 13px !important;
+    font-size: 16px !important;
     padding: 8px 10px !important;
   }
 
@@ -5989,12 +5991,12 @@ body.cart-open {
   .zone-select {
     padding: 7px 8px !important;
     min-height: 38px !important;
-    font-size: 12.5px !important;
+    font-size: 16px !important;
   }
 
   #checkout-modal .zone-select option,
   .zone-select option {
-    font-size: 12.5px !important;
+    font-size: 13px !important;
   }
 }
 

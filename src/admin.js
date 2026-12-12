@@ -17,11 +17,13 @@ import {
   getCustomShippingZones,
   saveCustomShippingZones,
   deleteSupabaseProduct,
+  recordSupabaseOrder,
   getSupabaseOrders,
   updateSupabaseOrderStatus,
   sendCustomerOrderConfirmationEmail,
   sendCustomerOrderDispatchedEmail,
   sendCustomerOrderDeliveredEmail,
+  sendCustomerOrderCancelledEmail,
   subscribeToSupabaseOrders,
   getSupabaseArticles,
   upsertSupabaseArticle,
@@ -1903,6 +1905,9 @@ async function refreshCatalogData(pinnedProduct = null) {
   }
   updateStats();
   renderInventoryTable();
+  if (typeof refreshManualOrderProductSelects === 'function') {
+    refreshManualOrderProductSelects();
+  }
   renderExportCode();
 }
 
@@ -2287,7 +2292,10 @@ function renderShippingZonesList() {
     const doorText = zone.type === 'interstate' && zone.doorstepFee && Number(zone.doorstepFee) !== Number(zone.fee)
       ? ` · Doorstep: ₦${Number(zone.doorstepFee).toLocaleString()}`
       : '';
-    meta.textContent = `${zone.type === 'interstate' ? 'Interstate' : 'Lagos'} · ${feeText}${doorText}`;
+    const expText = Number(zone.expressFee) > 0
+      ? ` · Express: ₦${Number(zone.expressFee).toLocaleString()}`
+      : '';
+    meta.textContent = `${zone.type === 'interstate' ? 'Interstate' : 'Lagos'} · ${feeText}${doorText}${expText}`;
     left.append(title, meta);
 
     const delBtn = document.createElement('button');
@@ -2314,6 +2322,15 @@ async function initShippingSettingsPanel() {
   renderShippingZonesList();
 
   const form = document.getElementById('shipping-zone-form');
+  const shipHeaderToggle = document.getElementById('shipping-zone-header-toggle');
+  const shipToggleIcon = document.getElementById('shipping-zone-toggle-icon');
+  if (shipHeaderToggle && form) {
+    shipHeaderToggle.addEventListener('click', () => {
+      const isHidden = form.style.display === 'none';
+      form.style.display = isHidden ? 'flex' : 'none';
+      if (shipToggleIcon) shipToggleIcon.textContent = isHidden ? '▲' : '▼';
+    });
+  }
   if (form) {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -2321,12 +2338,14 @@ async function initShippingSettingsPanel() {
       const typeEl = document.getElementById('ship-zone-type');
       const feeEl = document.getElementById('ship-zone-fee');
       const doorEl = document.getElementById('ship-zone-door-fee');
+      const expEl = document.getElementById('ship-zone-express-fee');
       const btn = document.getElementById('btn-add-shipping-zone');
 
       const name = (nameEl?.value || '').trim();
       const type = typeEl?.value === 'interstate' ? 'interstate' : 'lagos';
       const fee = Math.max(0, Number(feeEl?.value) || 0);
       const doorVal = doorEl && doorEl.value.trim() ? Math.max(fee, Number(doorEl.value) || fee) : fee;
+      const expressFee = expEl && expEl.value.trim() ? Math.max(0, Number(expEl.value) || 0) : 0;
       if (!name) {
         showToast('Please enter a delivery area or option name.', false, 'warning');
         return;
@@ -2339,7 +2358,8 @@ async function initShippingSettingsPanel() {
         name,
         type,
         fee,
-        doorstepFee: doorVal
+        doorstepFee: doorVal,
+        expressFee
       });
 
       if (btn) btn.disabled = true;
@@ -2493,6 +2513,7 @@ async function loadAndRenderOrders() {
 
   updateOrdersStats();
   renderOrdersList();
+  renderCustomersDirectory();
 }
 
 function updateOrdersStats() {
@@ -2516,6 +2537,8 @@ function renderOrdersList() {
       if (o.status !== 'dispatched') return false;
     } else if (currentOrderFilter === 'delivered') {
       if (o.status !== 'delivered') return false;
+    } else if (currentOrderFilter === 'cancelled') {
+      if (o.status !== 'cancelled') return false;
     }
 
     // Filter by query
@@ -2545,9 +2568,12 @@ function renderOrdersList() {
     const isConfirmed = status === 'confirmed';
     const isDispatched = status === 'dispatched';
     const isDelivered = status === 'delivered';
+    const isCancelled = status === 'cancelled';
 
     let badgeHtml = '';
-    if (isDelivered) {
+    if (isCancelled) {
+      badgeHtml = `<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700;background:#fee2e2;color:#991b1b;">❌ Cancelled</span>`;
+    } else if (isDelivered) {
       badgeHtml = `<span class="delivered-badge-pill">🎁 Delivered</span>`;
     } else if (isDispatched) {
       badgeHtml = `<span class="dispatched-badge-pill">🚚 Dispatched &bull; In Transit</span>`;
@@ -2597,6 +2623,18 @@ function renderOrdersList() {
       actionsHtml = `
         <button type="button" class="admin-btn admin-btn-outline btn-resend-delivered" data-ref="${order.reference}" style="padding: 7px 12px; font-size: 11.5px; border-radius: 8px !important;">
           ✉️ Resend Review Prompt
+        </button>
+      `;
+    } else if (isCancelled) {
+      actionsHtml = `
+        <span style="font-size: 11.5px; color: #991b1b; font-weight: 600;">Order Cancelled</span>
+      `;
+    }
+
+    if (!isDelivered && !isCancelled) {
+      actionsHtml += `
+        <button type="button" class="admin-btn admin-btn-outline btn-cancel-order" data-ref="${order.reference}" style="padding: 7px 10px; font-size: 11px; color: #b91c1c; border-color: #fecaca; border-radius: 8px !important;">
+          ❌ Cancel
         </button>
       `;
     }
@@ -2784,6 +2822,98 @@ function renderOrdersList() {
       showToast(`Review & Confessions prompt resent to ${order.customer_email || 'customer'}.`);
     });
   });
+
+  // 7. Wire Cancel Order buttons
+  ordersCardsContainer.querySelectorAll('.btn-cancel-order').forEach(btn => {
+    btn.addEventListener('click', () => {
+      openCancelOrderModal(btn.dataset.ref);
+    });
+  });
+}
+
+let pendingCancelOrderRef = '';
+const cancelOrderModal = document.getElementById('cancel-order-modal');
+const cancelOrderRefLabel = document.getElementById('cancel-order-ref-label');
+const cancelOrderReasonInput = document.getElementById('cancel-order-reason-input');
+const btnCloseCancelModal = document.getElementById('btn-close-cancel-modal');
+const btnCancelModalDismiss = document.getElementById('btn-cancel-modal-dismiss');
+const btnConfirmCancelOrder = document.getElementById('btn-confirm-cancel-order');
+
+function openCancelOrderModal(orderRef) {
+  pendingCancelOrderRef = orderRef || '';
+  if (cancelOrderRefLabel) cancelOrderRefLabel.textContent = orderRef ? `#${orderRef}` : '';
+  if (cancelOrderReasonInput) cancelOrderReasonInput.value = '';
+  if (cancelOrderModal) {
+    cancelOrderModal.hidden = false;
+    cancelOrderModal.style.display = 'flex';
+  }
+  if (cancelOrderReasonInput) cancelOrderReasonInput.focus();
+}
+
+function closeCancelOrderModal() {
+  pendingCancelOrderRef = '';
+  if (cancelOrderModal) {
+    cancelOrderModal.style.display = 'none';
+    cancelOrderModal.hidden = true;
+  }
+}
+
+if (btnCloseCancelModal) btnCloseCancelModal.addEventListener('click', closeCancelOrderModal);
+if (btnCancelModalDismiss) btnCancelModalDismiss.addEventListener('click', closeCancelOrderModal);
+if (cancelOrderModal) {
+  cancelOrderModal.addEventListener('click', (e) => {
+    if (e.target === cancelOrderModal) closeCancelOrderModal();
+  });
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && cancelOrderModal && cancelOrderModal.style.display === 'flex') {
+    closeCancelOrderModal();
+  }
+});
+
+if (btnConfirmCancelOrder) {
+  btnConfirmCancelOrder.addEventListener('click', async () => {
+    const ref = pendingCancelOrderRef;
+    const order = allOrders.find(o => o.reference === ref);
+    if (!order) {
+      closeCancelOrderModal();
+      return;
+    }
+    const reason = (cancelOrderReasonInput?.value || '').trim();
+    btnConfirmCancelOrder.disabled = true;
+    btnConfirmCancelOrder.textContent = 'Cancelling...';
+
+    try {
+      await updateSupabaseOrderStatus(ref, 'cancelled');
+      order.status = 'cancelled';
+      order.cancel_reason = reason;
+
+      let emailSent = false;
+      let emailNotice = '';
+      if (order.customer_email) {
+        const emailRes = await sendCustomerOrderCancelledEmail(order, reason);
+        emailSent = Boolean(emailRes && emailRes.success);
+        if (!emailSent) {
+          emailNotice = emailRes?.error?.message || emailRes?.error || 'Email failed';
+        }
+      }
+
+      updateOrdersStats();
+      renderOrdersList();
+      closeCancelOrderModal();
+
+      if (!order.customer_email) {
+        showToast(`Order ${ref} cancelled (no customer email on file).`);
+      } else if (emailSent) {
+        showToast(`Order ${ref} cancelled & customer notified.`);
+      } else {
+        showToast(`Order ${ref} cancelled, email notice: ${emailNotice}`, false, 'warning');
+      }
+    } finally {
+      btnConfirmCancelOrder.disabled = false;
+      btnConfirmCancelOrder.textContent = 'Confirm Cancel & Notify';
+    }
+  });
 }
 
 // Search and filter listeners
@@ -2831,12 +2961,467 @@ switchTab = function(tabId) {
   originalSwitchTab(tabId);
   if (tabId === 'orders-panel') {
     loadAndRenderOrders();
+  } else if (tabId === 'customers-panel') {
+    if (!allOrders.length) {
+      loadAndRenderOrders();
+    } else {
+      renderCustomersDirectory();
+    }
+    if (typeof ensureManualOrderInitialRow === 'function') {
+      ensureManualOrderInitialRow();
+    }
   } else if (tabId === 'articles-panel') {
     if (typeof loadAndSyncArticles === 'function') {
       loadAndSyncArticles();
     }
   }
 };
+
+// ================= 12B. CUSTOMERS & MANUAL ORDERS CONTROLLER =================
+const customersListContainer = document.getElementById('customers-list-container');
+const customersEmptyState = document.getElementById('customers-empty-state');
+const customersSearchInput = document.getElementById('customers-search-input');
+const customersTotalCount = document.getElementById('customers-total-count');
+const tabCustomersCount = document.getElementById('tab-customers-count');
+const btnRefreshCustomers = document.getElementById('btn-refresh-customers');
+const manualOrderForm = document.getElementById('manual-order-form');
+const moItemsContainer = document.getElementById('mo-items-container');
+const btnMoAddItem = document.getElementById('btn-mo-add-item');
+const btnResetManualOrder = document.getElementById('btn-reset-manual-order');
+const moDeliveryFeeInput = document.getElementById('mo-delivery-fee');
+const moTotalDisplay = document.getElementById('mo-total-display');
+
+function escapeHtmlAttr(val = '') {
+  return String(val)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function buildCustomersDirectory(orders) {
+  const map = new Map();
+  const sorted = [...(orders || [])].sort(
+    (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)
+  );
+
+  sorted.forEach((order) => {
+    const rawEmail = (order.customer_email || order.email || '').trim().toLowerCase();
+    const rawPhone = (order.phone || '').replace(/\D+/g, '');
+    const rawName = (order.customer_name || '').trim().toLowerCase();
+    const key = rawEmail || rawPhone || rawName;
+    if (!key) return;
+
+    const existing = map.get(key);
+    const amount = Number(order.total_amount || 0);
+    if (!existing) {
+      map.set(key, {
+        key,
+        name: (order.customer_name || 'Customer').trim(),
+        email: (order.customer_email || order.email || '').trim(),
+        phone: (order.phone || '').trim(),
+        address: (order.address || '').trim(),
+        city: (order.city || '').trim(),
+        orderCount: 1,
+        totalSpent: amount,
+        lastOrderDate: order.created_at || ''
+      });
+    } else {
+      existing.orderCount += 1;
+      existing.totalSpent += amount;
+      if (!existing.email && (order.customer_email || order.email)) {
+        existing.email = (order.customer_email || order.email || '').trim();
+      }
+      if (!existing.phone && order.phone) {
+        existing.phone = order.phone.trim();
+      }
+      if (!existing.address && order.address) {
+        existing.address = order.address.trim();
+      }
+      if (!existing.city && order.city) {
+        existing.city = order.city.trim();
+      }
+    }
+  });
+
+  return Array.from(map.values());
+}
+
+function renderCustomersDirectory() {
+  const customers = buildCustomersDirectory(allOrders);
+  if (tabCustomersCount) tabCustomersCount.textContent = customers.length;
+  if (customersTotalCount) customersTotalCount.textContent = customers.length;
+  if (!customersListContainer) return;
+
+  const q = (customersSearchInput?.value || '').toLowerCase().trim();
+  const filtered = q
+    ? customers.filter((c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.phone.toLowerCase().includes(q) ||
+        c.email.toLowerCase().includes(q) ||
+        c.city.toLowerCase().includes(q)
+      )
+    : customers;
+
+  if (filtered.length === 0) {
+    if (customersEmptyState) customersEmptyState.style.display = 'block';
+    customersListContainer.innerHTML = '';
+    return;
+  }
+
+  if (customersEmptyState) customersEmptyState.style.display = 'none';
+
+  customersListContainer.innerHTML = filtered.map((c) => {
+    const lastDateStr = c.lastOrderDate
+      ? new Date(c.lastOrderDate).toLocaleDateString('en-NG', { month: 'short', day: 'numeric', year: 'numeric' })
+      : 'Recent';
+    const orderLabel = c.orderCount === 1 ? '1 order' : `${c.orderCount} orders`;
+    const contactLine = [c.phone, c.email].filter(Boolean).join(' · ') || 'No contact saved';
+    const locationLine = [c.address, c.city].filter(Boolean).join(', ');
+
+    return `
+      <div class="customer-dir-card" style="background:#f8fafc; border-radius:8px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div style="min-width:0; flex:1 1 220px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong style="font-size:14px; color:#0f172a;">${escapeHtmlAttr(c.name)}</strong>
+            <span style="font-size:11px; font-weight:700; color:#9f1239; background:#ffe4e6; padding:2px 8px; border-radius:8px;">${orderLabel} · ₦${Number(c.totalSpent || 0).toLocaleString()}</span>
+          </div>
+          <div style="font-size:12px; color:#475569; margin-top:4px; word-break:break-word;">${escapeHtmlAttr(contactLine)}</div>
+          ${locationLine ? `<div style="font-size:11.5px; color:#64748b; margin-top:2px;">${escapeHtmlAttr(locationLine)} · Last: ${lastDateStr}</div>` : `<div style="font-size:11.5px; color:#64748b; margin-top:2px;">Last order: ${lastDateStr}</div>`}
+        </div>
+        <button
+          type="button"
+          class="admin-btn admin-btn-ruby btn-prefill-manual-order"
+          data-name="${escapeHtmlAttr(c.name)}"
+          data-phone="${escapeHtmlAttr(c.phone)}"
+          data-email="${escapeHtmlAttr(c.email)}"
+          data-address="${escapeHtmlAttr(c.address)}"
+          data-city="${escapeHtmlAttr(c.city)}"
+          style="border-radius:8px !important; padding:8px 12px; font-size:12px; white-space:nowrap;"
+        >+ Manual Order</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function getManualOrderProductOptionsHtml() {
+  const prods = Array.isArray(allInventoryProducts) ? allInventoryProducts : [];
+  const options = prods
+    .slice()
+    .sort((a, b) => (a.title || '').localeCompare(b.title || ''))
+    .map((p) => `<option value="${escapeHtmlAttr(p.id)}" data-title="${escapeHtmlAttr(p.title)}" data-price="${Number(p.price) || 0}">${escapeHtmlAttr(p.title)} (₦${(Number(p.price) || 0).toLocaleString()})</option>`)
+    .join('');
+  return `<option value="">-- Select Product or Type Custom --</option>${options}<option value="__custom__">Custom / Other Item</option>`;
+}
+
+function recalculateManualOrderTotal() {
+  if (!moItemsContainer || !moTotalDisplay) return;
+  let total = 0;
+  moItemsContainer.querySelectorAll('.mo-item-row').forEach((row) => {
+    const qty = Math.max(1, Number(row.querySelector('.mo-item-qty')?.value || 1));
+    const price = Math.max(0, Number(row.querySelector('.mo-item-price')?.value || 0));
+    total += qty * price;
+  });
+  const deliveryFee = Math.max(0, Number(moDeliveryFeeInput?.value || 0));
+  total += deliveryFee;
+  moTotalDisplay.textContent = `₦${total.toLocaleString()}`;
+}
+
+function refreshManualOrderProductSelects() {
+  if (!moItemsContainer) return;
+  const html = getManualOrderProductOptionsHtml();
+  moItemsContainer.querySelectorAll('.mo-item-select').forEach((sel) => {
+    const prev = sel.value;
+    sel.innerHTML = html;
+    if (prev) sel.value = prev;
+    if (sel._customSelectInst) {
+      sel._customSelectInst.rebuildOptions();
+      sel._customSelectInst.syncUI();
+    }
+  });
+}
+
+function addManualOrderItemRow() {
+  if (!moItemsContainer) return;
+  const row = document.createElement('div');
+  row.className = 'mo-item-row';
+  row.style.cssText = 'display:grid; grid-template-columns: minmax(180px, 2fr) minmax(150px, 1.5fr) 72px 110px 38px; gap:8px; align-items:center;';
+  row.innerHTML = `
+    <select class="form-select mo-item-select" style="font-size:13px;">${getManualOrderProductOptionsHtml()}</select>
+    <div class="mo-item-title-wrap">
+      <input type="text" class="form-input mo-item-title" placeholder="Type product name..." autocomplete="off" style="font-size:14px;" />
+      <div class="mo-item-suggestions"></div>
+    </div>
+    <input type="number" class="form-input mo-item-qty" value="1" min="1" title="Qty" style="font-size:14px;" />
+    <input type="number" class="form-input mo-item-price" placeholder="Price (₦)" min="0" style="font-size:14px;" />
+    <button type="button" class="admin-btn admin-btn-outline mo-remove-item" title="Remove item" style="border-radius:8px !important; padding:6px 0; text-align:center;">×</button>
+  `;
+
+  const sel = row.querySelector('.mo-item-select');
+  const titleIn = row.querySelector('.mo-item-title');
+  const suggBox = row.querySelector('.mo-item-suggestions');
+  const qtyIn = row.querySelector('.mo-item-qty');
+  const priceIn = row.querySelector('.mo-item-price');
+  const removeBtn = row.querySelector('.mo-remove-item');
+
+  if (titleIn && suggBox) {
+    const renderSuggestions = () => {
+      const q = (titleIn.value || '').toLowerCase().trim();
+      if (!q) {
+        suggBox.style.display = 'none';
+        suggBox.innerHTML = '';
+        return;
+      }
+      const matches = (Array.isArray(allInventoryProducts) ? allInventoryProducts : [])
+        .filter((p) => (p.title || '').toLowerCase().includes(q))
+        .slice(0, 8);
+      if (matches.length === 0) {
+        suggBox.style.display = 'none';
+        suggBox.innerHTML = '';
+        return;
+      }
+      suggBox.innerHTML = matches.map((p) => `
+        <button type="button" class="mo-item-suggestion-btn" data-id="${escapeHtmlAttr(p.id)}" data-title="${escapeHtmlAttr(p.title)}" data-price="${Number(p.price) || 0}">
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtmlAttr(p.title)}</span>
+          <strong style="flex-shrink:0; color:#9f1239;">₦${(Number(p.price) || 0).toLocaleString()}</strong>
+        </button>
+      `).join('');
+      suggBox.style.display = 'block';
+    };
+
+    titleIn.addEventListener('input', renderSuggestions);
+    titleIn.addEventListener('focus', renderSuggestions);
+    titleIn.addEventListener('blur', () => {
+      setTimeout(() => { suggBox.style.display = 'none'; }, 180);
+    });
+    suggBox.addEventListener('mousedown', (e) => {
+      const btn = e.target.closest('.mo-item-suggestion-btn');
+      if (!btn) return;
+      e.preventDefault();
+      titleIn.value = btn.getAttribute('data-title') || '';
+      if (priceIn) priceIn.value = btn.getAttribute('data-price') || '0';
+      if (sel) {
+        sel.value = btn.getAttribute('data-id') || '';
+        if (sel._customSelectInst) sel._customSelectInst.syncUI();
+      }
+      suggBox.style.display = 'none';
+      recalculateManualOrderTotal();
+    });
+  }
+
+  if (sel) {
+    sel._customSelectInst = enhanceCustomSelect(sel);
+    sel.addEventListener('change', () => {
+      const opt = sel.options[sel.selectedIndex];
+      if (sel.value && sel.value !== '__custom__' && opt) {
+        if (titleIn) titleIn.value = opt.getAttribute('data-title') || '';
+        if (priceIn) priceIn.value = opt.getAttribute('data-price') || '0';
+      }
+      recalculateManualOrderTotal();
+    });
+  }
+  if (qtyIn) qtyIn.addEventListener('input', recalculateManualOrderTotal);
+  if (priceIn) priceIn.addEventListener('input', recalculateManualOrderTotal);
+  if (removeBtn) {
+    removeBtn.addEventListener('click', () => {
+      if (moItemsContainer.querySelectorAll('.mo-item-row').length > 1) {
+        row.remove();
+        recalculateManualOrderTotal();
+      } else {
+        if (sel) {
+          sel.value = '';
+          if (sel._customSelectInst) sel._customSelectInst.syncUI();
+        }
+        if (titleIn) titleIn.value = '';
+        if (qtyIn) qtyIn.value = '1';
+        if (priceIn) priceIn.value = '';
+        recalculateManualOrderTotal();
+      }
+    });
+  }
+
+  moItemsContainer.appendChild(row);
+}
+
+function ensureManualOrderInitialRow() {
+  if (moItemsContainer && moItemsContainer.querySelectorAll('.mo-item-row').length === 0) {
+    addManualOrderItemRow();
+    recalculateManualOrderTotal();
+  }
+}
+
+function resetManualOrderForm() {
+  if (manualOrderForm) manualOrderForm.reset();
+  if (moItemsContainer) moItemsContainer.innerHTML = '';
+  addManualOrderItemRow();
+  if (moDeliveryFeeInput) moDeliveryFeeInput.value = '0';
+  recalculateManualOrderTotal();
+}
+
+const manualOrderHeaderToggle = document.getElementById('manual-order-header-toggle');
+const manualOrderToggleIcon = document.getElementById('manual-order-toggle-icon');
+
+function setManualOrderFormOpen(isOpen) {
+  if (!manualOrderForm) return;
+  manualOrderForm.style.display = isOpen ? 'flex' : 'none';
+  if (manualOrderToggleIcon) manualOrderToggleIcon.textContent = isOpen ? '▲' : '▼';
+}
+
+if (manualOrderHeaderToggle) {
+  manualOrderHeaderToggle.addEventListener('click', (e) => {
+    if (e.target.closest('#btn-reset-manual-order')) return;
+    const isHidden = !manualOrderForm || manualOrderForm.style.display === 'none';
+    setManualOrderFormOpen(isHidden);
+  });
+}
+
+if (btnMoAddItem) {
+  btnMoAddItem.addEventListener('click', () => {
+    addManualOrderItemRow();
+  });
+}
+
+if (moDeliveryFeeInput) {
+  moDeliveryFeeInput.addEventListener('input', recalculateManualOrderTotal);
+}
+
+if (btnResetManualOrder) {
+  btnResetManualOrder.addEventListener('click', () => {
+    resetManualOrderForm();
+    showToast('Manual order form cleared.');
+  });
+}
+
+if (customersSearchInput) {
+  customersSearchInput.addEventListener('input', renderCustomersDirectory);
+}
+
+if (btnRefreshCustomers) {
+  btnRefreshCustomers.addEventListener('click', async () => {
+    await loadAndRenderOrders();
+    showToast('Customers refreshed.');
+  });
+}
+
+if (customersListContainer) {
+  customersListContainer.addEventListener('click', (e) => {
+    const btn = e.target.closest('.btn-prefill-manual-order');
+    if (!btn) return;
+    const setVal = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.value = val || '';
+    };
+    setVal('mo-customer-name', btn.getAttribute('data-name'));
+    setVal('mo-customer-phone', btn.getAttribute('data-phone'));
+    setVal('mo-customer-email', btn.getAttribute('data-email'));
+    setVal('mo-customer-address', btn.getAttribute('data-address'));
+    setVal('mo-customer-city', btn.getAttribute('data-city'));
+
+    ensureManualOrderInitialRow();
+    setManualOrderFormOpen(true);
+    const card = document.getElementById('manual-order-card');
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    showToast(`Prefilled details for ${btn.getAttribute('data-name')}.`);
+  });
+}
+
+if (manualOrderForm) {
+  ensureManualOrderInitialRow();
+  manualOrderForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const submitBtn = document.getElementById('btn-submit-manual-order');
+    const name = (document.getElementById('mo-customer-name')?.value || '').trim();
+    const phone = (document.getElementById('mo-customer-phone')?.value || '').trim();
+    const email = (document.getElementById('mo-customer-email')?.value || '').trim();
+    const city = (document.getElementById('mo-customer-city')?.value || '').trim();
+    const address = (document.getElementById('mo-customer-address')?.value || '').trim();
+    const status = document.getElementById('mo-order-status')?.value || 'confirmed';
+    const deliveryFee = Math.max(0, Number(moDeliveryFeeInput?.value || 0));
+
+    if (!name || !phone) {
+      showToast('Please enter Customer Name and Phone Number.', false, 'warning');
+      return;
+    }
+
+    const items = [];
+    let itemsTotal = 0;
+    moItemsContainer?.querySelectorAll('.mo-item-row').forEach((row) => {
+      const sel = row.querySelector('.mo-item-select');
+      const title = (row.querySelector('.mo-item-title')?.value || '').trim();
+      const qty = Math.max(1, Number(row.querySelector('.mo-item-qty')?.value || 1));
+      const price = Math.max(0, Number(row.querySelector('.mo-item-price')?.value || 0));
+      if (title) {
+        items.push({
+          id: sel?.value && sel.value !== '__custom__' ? sel.value : 'manual-item',
+          title,
+          qty,
+          price
+        });
+        itemsTotal += qty * price;
+      }
+    });
+
+    if (items.length === 0) {
+      showToast('Please select or enter at least one item.', false, 'warning');
+      return;
+    }
+
+    const totalAmount = itemsTotal + deliveryFee;
+    const reference = `TTV-MAN-${Date.now().toString(36).toUpperCase()}`;
+    const orderPayload = {
+      reference,
+      customer_name: name,
+      customer_email: email,
+      phone,
+      address: address || 'Manual / DM Order',
+      city: city || 'Lagos',
+      items,
+      total_amount: totalAmount,
+      status,
+      created_at: new Date().toISOString()
+    };
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving...';
+    }
+
+    try {
+      let savedToCloud = false;
+      let cloudErrorMsg = '';
+      if (isSupabaseConfigured) {
+        const res = await recordSupabaseOrder(orderPayload);
+        savedToCloud = Boolean(res && res.success);
+        if (!savedToCloud) {
+          cloudErrorMsg = res?.error?.message || res?.reason || 'Supabase rejected insert';
+        }
+      } else {
+        cloudErrorMsg = 'Supabase not configured';
+      }
+      if (!savedToCloud) {
+        const local = JSON.parse(localStorage.getItem('ttv_local_orders') || '[]');
+        local.unshift(orderPayload);
+        localStorage.setItem('ttv_local_orders', JSON.stringify(local));
+      }
+
+      await loadAndRenderOrders();
+      resetManualOrderForm();
+      if (savedToCloud) {
+        showToast(`Manual order ${reference} saved to database & Orders!`);
+      } else {
+        showToast(`Saved locally only (${cloudErrorMsg})`, false, 'warning');
+      }
+    } catch (err) {
+      console.error('[Admin] Manual order save error:', err);
+      showToast(`Could not save order: ${err?.message || 'Unexpected error'}`, false, 'warning');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Save Manual Order';
+      }
+    }
+  });
+}
 
 // ================= LIVE ORDER PUSH NOTIFICATIONS & SOUND CHIME =================
 const btnTogglePush = document.getElementById('btn-toggle-push');
