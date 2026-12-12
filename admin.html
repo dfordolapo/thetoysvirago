@@ -1807,6 +1807,21 @@
       }
 
       /* Cards & Headers */
+      html, body {
+        overflow-x: hidden !important;
+        max-width: 100% !important;
+      }
+      .admin-main,
+      .admin-panel,
+      .admin-card,
+      .admin-order-card,
+      .form-row-2 {
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .admin-panel {
+        overflow-x: hidden !important;
+      }
       .admin-card {
         padding: 12px 10px !important;
         border-radius: 12px !important;
@@ -2367,6 +2382,93 @@
       color: #0f172a !important;
     }
 
+    /* Customers & Manual Orders Panel */
+    #customers-panel .mo-item-row .ttv-custom-select {
+      width: 100%;
+      min-width: 0;
+      display: block;
+    }
+    #customers-panel .mo-item-row .ttv-custom-select-trigger {
+      width: 100%;
+      min-width: 0;
+    }
+    #customers-panel .mo-item-row .mo-remove-item {
+      width: 38px !important;
+      height: 38px !important;
+      min-height: 38px !important;
+      padding: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 16px !important;
+      line-height: 1 !important;
+      flex-shrink: 0;
+    }
+    #customers-panel .mo-item-title-wrap {
+      position: relative;
+      min-width: 0;
+    }
+    #customers-panel .mo-item-suggestions {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 9999;
+      display: none;
+    }
+    #customers-panel .mo-item-suggestion-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    #customers-panel .mo-item-suggestion-btn:hover {
+      background: #fff1f2;
+      color: #9f1239;
+    }
+    @media (max-width: 640px) {
+      #customers-panel .mo-item-row {
+        grid-template-columns: 68px minmax(0, 1fr) 38px !important;
+      }
+      #customers-panel .mo-item-row .mo-item-select,
+      #customers-panel .mo-item-row .ttv-custom-select,
+      #customers-panel .mo-item-row .mo-item-title-wrap {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+      #customers-panel .mo-item-row .mo-remove-item {
+        grid-column: auto !important;
+        width: 38px !important;
+      }
+      #customers-panel input,
+      #customers-panel select {
+        font-size: 16px !important;
+      }
+      #customers-panel .ttv-custom-select-trigger {
+        font-size: 12.5px !important;
+        padding: 8px 10px !important;
+        min-height: 38px !important;
+        width: 100% !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+      }
+    }
+
     /* Article Hero Image Uploader & Preview (Base Desktop) */
     .article-hero-container {
       display: grid;
@@ -2522,6 +2624,7 @@
 </style>
 </head>
 <body class="admin-body">
+  <div id="ttv-initial-loader" aria-hidden="true" style="position:fixed;inset:0;background:#f8fafc;display:flex;align-items:center;justify-content:center;z-index:2147483645;transition:opacity 0.22s ease;"><style>@keyframes ttvInitSpin{to{transform:rotate(360deg);}}</style><div style="width:36px;height:36px;border-radius:50%;border:3px solid rgba(159,18,57,0.18);border-top-color:#9f1239;animation:ttvInitSpin 0.72s linear infinite;"></div></div><script>setTimeout(function(){var el=document.getElementById('ttv-initial-loader');if(el){el.style.opacity='0';el.style.pointerEvents='none';}},3500);</script>
 
   <!-- ================= AUTHENTICATION SECURITY GATE ================= -->
   <div id="admin-gate-modal" class="admin-gate-overlay" style="display: none;">
@@ -3139,92 +3242,6 @@
 
     <!-- ================= PANEL 3D: CUSTOMERS & MANUAL ORDERS ================= -->
     <div id="customers-panel" class="admin-panel">
-      <style>
-        #customers-panel .mo-item-row .ttv-custom-select {
-          width: 100%;
-          min-width: 0;
-          display: block;
-        }
-        #customers-panel .mo-item-row .ttv-custom-select-trigger {
-          width: 100%;
-          min-width: 0;
-        }
-        #customers-panel .mo-item-row .mo-remove-item {
-          width: 38px !important;
-          height: 38px !important;
-          min-height: 38px !important;
-          padding: 0 !important;
-          display: inline-flex !important;
-          align-items: center !important;
-          justify-content: center !important;
-          font-size: 16px !important;
-          line-height: 1 !important;
-          flex-shrink: 0;
-        }
-        @media (max-width: 640px) {
-          #customers-panel .mo-item-row {
-            grid-template-columns: 68px minmax(0, 1fr) 38px !important;
-          }
-          #customers-panel .mo-item-row .mo-item-select,
-          #customers-panel .mo-item-row .ttv-custom-select,
-          #customers-panel .mo-item-row .mo-item-title-wrap {
-            grid-column: 1 / -1 !important;
-            width: 100% !important;
-            min-width: 0 !important;
-          }
-          #customers-panel .mo-item-row .mo-remove-item {
-            grid-column: auto !important;
-            width: 38px !important;
-          }
-          #customers-panel input,
-          #customers-panel select {
-            font-size: 16px !important;
-          }
-          #customers-panel .ttv-custom-select-trigger {
-            font-size: 12.5px !important;
-            padding: 8px 10px !important;
-            min-height: 38px !important;
-            width: 100% !important;
-            display: flex !important;
-            justify-content: space-between !important;
-            align-items: center !important;
-          }
-        }
-        #customers-panel .mo-item-title-wrap {
-          position: relative;
-        }
-        #customers-panel .mo-item-suggestions {
-          position: absolute;
-          top: calc(100% + 4px);
-          left: 0;
-          right: 0;
-          background: #ffffff;
-          border-radius: 8px;
-          box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
-          max-height: 220px;
-          overflow-y: auto;
-          z-index: 9999;
-          display: none;
-        }
-        #customers-panel .mo-item-suggestion-btn {
-          width: 100%;
-          text-align: left;
-          background: transparent;
-          border: none;
-          padding: 9px 12px;
-          font-size: 12.5px;
-          color: #0f172a;
-          cursor: pointer;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 8px;
-        }
-        #customers-panel .mo-item-suggestion-btn:hover {
-          background: #fff1f2;
-          color: #9f1239;
-        }
-      </style>
       <!-- Manual Order Entry Card (Collapsible) -->
       <div class="admin-card" id="manual-order-card">
         <div class="article-editor-header" id="manual-order-header-toggle" style="cursor: pointer;" title="Click to expand/collapse manual order form">

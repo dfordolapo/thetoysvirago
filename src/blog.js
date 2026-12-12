@@ -3,6 +3,9 @@ import { initPullToRefresh } from './modules/pullToRefresh.js';
 import { BLOG_ARTICLES } from './data/articles.js';
 import { getSupabaseArticles, isSupabaseConfigured } from './supabase.js';
 import { resolveToastType, getToastIconSvg } from './modules/toastHelper.js';
+import { initPageLoader } from './modules/pageLoader.js';
+
+initPageLoader();
 
 function initCookieConsentBanner(){
   const key='ttv_cookie_consent'; const banner=document.getElementById('cookie-consent-banner');

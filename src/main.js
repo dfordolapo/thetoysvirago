@@ -7,6 +7,9 @@ import { openPaystackInline, isPaystackConfigured, PAYSTACK_PUBLIC_KEY } from '.
 import { resolveColorHex, isLightColor, formatColorName, isRecognizedColorName } from './modules/colorResolver.js';
 import { enhanceCustomSelect } from './modules/customSelect.js';
 import { resolveToastType, getToastIconSvg } from './modules/toastHelper.js';
+import { initPageLoader } from './modules/pageLoader.js';
+
+initPageLoader();
 
 /**
  * ROUGE NOIR - Haute Intimité & Sensual Wellness

@@ -34,6 +34,9 @@ import { enhanceCustomSelect } from './modules/customSelect.js';
 import { resolveToastType, getToastIconSvg } from './modules/toastHelper.js';
 import { resolveColorHex, isLightColor, formatColorName, isRecognizedColorName } from './modules/colorResolver.js';
 import { generateLocalProductCopy } from './modules/localCopy.js';
+import { initPageLoader } from './modules/pageLoader.js';
+
+initPageLoader();
 
 let serverGeminiConfigured = false;
 
