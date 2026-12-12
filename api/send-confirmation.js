@@ -392,7 +392,7 @@ export default async function handler(req, res) {
                 </tr>
               </table>` : ''}
               <p style="margin: 0 0 18px; font-size: 12.5px; line-height: 1.6; color: #475569;">
-                If you have already made a payment or have any questions, reply to this email or message us on WhatsApp and we will sort it out right away.
+                If you have already made a payment or have any questions, email <a href="mailto:thetoysvirago@gmail.com" style="color: #9f1239; font-weight: 600; text-decoration: none;">thetoysvirago@gmail.com</a> or message us on WhatsApp and we will sort it out right away.
               </p>
               <a href="https://www.thetoysvirago.shop" style="display: inline-block; background-color: #9f1239; color: #ffffff; text-decoration: none; font-size: 12.5px; font-weight: 700; padding: 10px 18px; border-radius: 8px;">
                 Visit Store
@@ -415,7 +415,7 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           from: fromEmail,
           to: [customerEmail],
-          reply_to: 'orders@thetoysvirago.shop',
+          reply_to: 'thetoysvirago@gmail.com',
           subject: `Order #${orderRef} Cancelled | TheToysVirago`,
           html: cancelledHtml
         })
