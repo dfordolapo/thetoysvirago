@@ -3071,6 +3071,7 @@
               <select id="ship-zone-type" class="form-select">
                 <option value="lagos">Lagos</option>
                 <option value="interstate">Interstate</option>
+                <option value="express">⚡ Express Delivery</option>
               </select>
             </div>
           </div>
@@ -3094,11 +3095,19 @@
         </form>
 
         <div style="margin-top: 22px; border-top: 1px solid #f1f5f9; padding-top: 16px;">
-          <div style="font-size: 12.5px; font-weight: 700; color: #0f172a; margin-bottom: 10px;">Custom Delivery Options (<span id="shipping-custom-count">0</span>)</div>
+          <div style="font-size: 12.5px; font-weight: 700; color: #0f172a; margin-bottom: 10px;">Standard Delivery Options (<span id="shipping-custom-count">0</span>)</div>
           <div id="shipping-empty-state" style="display: none; padding: 20px; text-align: center; color: #64748b; font-size: 12.5px; background: #f8fafc; border-radius: 8px;">
-            No custom delivery options added yet. Standard Lagos &amp; Interstate zones are active.
+            No custom standard delivery options added yet. Standard Lagos &amp; Interstate zones are active.
           </div>
           <div id="shipping-zones-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+
+        <div style="margin-top: 22px; border-top: 1px solid #f1f5f9; padding-top: 16px;">
+          <div style="font-size: 12.5px; font-weight: 700; color: #9f1239; margin-bottom: 10px;">⚡ Express Delivery Options (<span id="shipping-express-count">0</span>)</div>
+          <div id="shipping-express-empty" style="display: none; padding: 20px; text-align: center; color: #64748b; font-size: 12.5px; background: #fff1f2; border-radius: 8px;">
+            No express delivery options added yet. Expand the form above and choose "⚡ Express Delivery" under Region Type.
+          </div>
+          <div id="shipping-express-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
         </div>
       </div>
     </div>

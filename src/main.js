@@ -8089,6 +8089,7 @@ function syncCustomShippingZonesToCheckout(zones = []) {
 
   const lagosGroup = selectEl.querySelector('optgroup[label="Lagos"]');
   const interstateGroup = selectEl.querySelector('optgroup[label="Interstate"]');
+  const expressGroup = selectEl.querySelector('optgroup[label="Express Delivery"]');
 
   list.forEach((zone) => {
     if (!zone || !zone.id || !zone.name) return;
@@ -8096,7 +8097,13 @@ function syncCustomShippingZonesToCheckout(zones = []) {
     opt.value = zone.id;
     opt.dataset.customZone = 'true';
     const fee = Math.max(0, Number(zone.fee) || 0);
-    if (zone.type === 'interstate') {
+    if (zone.type === 'express') {
+      opt.dataset.type = 'express';
+      opt.dataset.fee = String(fee);
+      opt.textContent = `⚡ ${zone.name} - ₦${fee.toLocaleString()}`;
+      if (expressGroup) expressGroup.appendChild(opt);
+      else selectEl.appendChild(opt);
+    } else if (zone.type === 'interstate') {
       const door = Math.max(fee, Number(zone.doorstepFee) || fee);
       opt.dataset.type = 'interstate';
       opt.dataset.park = String(fee);
@@ -8112,24 +8119,15 @@ function syncCustomShippingZonesToCheckout(zones = []) {
       else selectEl.appendChild(opt);
     }
     const expressFee = Math.max(0, Number(zone.expressFee) || 0);
-    if (expressFee > 0) {
+    if (zone.type !== 'express' && expressFee > 0) {
       const expOpt = document.createElement('option');
       expOpt.value = `${zone.id}_express`;
       expOpt.dataset.customZone = 'true';
-      if (zone.type === 'interstate') {
-        expOpt.dataset.type = 'interstate';
-        expOpt.dataset.park = String(expressFee);
-        expOpt.dataset.door = String(expressFee);
-        expOpt.textContent = `⚡ ${zone.name} (Express) - ₦${expressFee.toLocaleString()}`;
-        if (interstateGroup) interstateGroup.appendChild(expOpt);
-        else selectEl.appendChild(expOpt);
-      } else {
-        expOpt.dataset.type = 'lagos';
-        expOpt.dataset.fee = String(expressFee);
-        expOpt.textContent = `⚡ ${zone.name} (Express) - ₦${expressFee.toLocaleString()}`;
-        if (lagosGroup) lagosGroup.appendChild(expOpt);
-        else selectEl.appendChild(expOpt);
-      }
+      expOpt.dataset.type = 'express';
+      expOpt.dataset.fee = String(expressFee);
+      expOpt.textContent = `⚡ ${zone.name} (Express) - ₦${expressFee.toLocaleString()}`;
+      if (expressGroup) expressGroup.appendChild(expOpt);
+      else selectEl.appendChild(expOpt);
     }
   });
 

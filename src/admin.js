@@ -2267,17 +2267,18 @@ function renderShippingZonesList() {
   const listEl = document.getElementById('shipping-zones-list');
   const emptyEl = document.getElementById('shipping-empty-state');
   const countEl = document.getElementById('shipping-custom-count');
-  if (countEl) countEl.textContent = String(customShippingZones.length);
-  if (!listEl) return;
+  const expListEl = document.getElementById('shipping-express-list');
+  const expEmptyEl = document.getElementById('shipping-express-empty');
+  const expCountEl = document.getElementById('shipping-express-count');
 
-  listEl.innerHTML = '';
-  if (!customShippingZones.length) {
-    if (emptyEl) emptyEl.style.display = 'block';
-    return;
-  }
-  if (emptyEl) emptyEl.style.display = 'none';
+  const standardZones = customShippingZones.filter(z => z && z.type !== 'express');
+  const expressZones = customShippingZones.filter(z => z && z.type === 'express');
 
-  customShippingZones.forEach((zone, idx) => {
+  if (countEl) countEl.textContent = String(standardZones.length);
+  if (expCountEl) expCountEl.textContent = String(expressZones.length);
+
+  const renderZoneCard = (zone) => {
+    const idx = customShippingZones.indexOf(zone);
     const card = document.createElement('div');
     card.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border:1px solid #e2e8f0;border-radius:8px;background:#ffffff;flex-wrap:wrap;';
 
@@ -2292,20 +2293,23 @@ function renderShippingZonesList() {
     const doorText = zone.type === 'interstate' && zone.doorstepFee && Number(zone.doorstepFee) !== Number(zone.fee)
       ? ` · Doorstep: ₦${Number(zone.doorstepFee).toLocaleString()}`
       : '';
-    const expText = Number(zone.expressFee) > 0
+    const expText = zone.type !== 'express' && Number(zone.expressFee) > 0
       ? ` · Express: ₦${Number(zone.expressFee).toLocaleString()}`
       : '';
-    meta.textContent = `${zone.type === 'interstate' ? 'Interstate' : 'Lagos'} · ${feeText}${doorText}${expText}`;
+    const typeLabel = zone.type === 'express'
+      ? '⚡ Express Delivery'
+      : (zone.type === 'interstate' ? 'Interstate' : 'Lagos');
+    meta.textContent = `${typeLabel} · ${feeText}${doorText}${expText}`;
     left.append(title, meta);
 
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'admin-btn admin-btn-outline';
-    delBtn.style.cssText = 'padding:5px 9px;font-size:12px;color:#e11d48;';
+    delBtn.style.cssText = 'padding:5px 9px;font-size:12px;color:#e11d48;border-radius:8px !important;';
     delBtn.title = 'Remove delivery option';
     delBtn.textContent = '×';
     delBtn.addEventListener('click', async () => {
-      customShippingZones.splice(idx, 1);
+      if (idx >= 0) customShippingZones.splice(idx, 1);
       const res = await saveCustomShippingZones(customShippingZones);
       renderShippingZonesList();
       if (res.success) showToast('Delivery option removed.');
@@ -2313,8 +2317,28 @@ function renderShippingZonesList() {
     });
 
     card.append(left, delBtn);
-    listEl.appendChild(card);
-  });
+    return card;
+  };
+
+  if (listEl) {
+    listEl.innerHTML = '';
+    if (!standardZones.length) {
+      if (emptyEl) emptyEl.style.display = 'block';
+    } else {
+      if (emptyEl) emptyEl.style.display = 'none';
+      standardZones.forEach(z => listEl.appendChild(renderZoneCard(z)));
+    }
+  }
+
+  if (expListEl) {
+    expListEl.innerHTML = '';
+    if (!expressZones.length) {
+      if (expEmptyEl) expEmptyEl.style.display = 'block';
+    } else {
+      if (expEmptyEl) expEmptyEl.style.display = 'none';
+      expressZones.forEach(z => expListEl.appendChild(renderZoneCard(z)));
+    }
+  }
 }
 
 async function initShippingSettingsPanel() {
@@ -2342,7 +2366,8 @@ async function initShippingSettingsPanel() {
       const btn = document.getElementById('btn-add-shipping-zone');
 
       const name = (nameEl?.value || '').trim();
-      const type = typeEl?.value === 'interstate' ? 'interstate' : 'lagos';
+      const rawType = typeEl?.value;
+      const type = rawType === 'express' ? 'express' : (rawType === 'interstate' ? 'interstate' : 'lagos');
       const fee = Math.max(0, Number(feeEl?.value) || 0);
       const doorVal = doorEl && doorEl.value.trim() ? Math.max(fee, Number(doorEl.value) || fee) : fee;
       const expressFee = expEl && expEl.value.trim() ? Math.max(0, Number(expEl.value) || 0) : 0;
