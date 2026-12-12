@@ -305,7 +305,11 @@
       border: 1px solid var(--admin-border);
       border-radius: 16px;
       padding: 26px;
+      margin-bottom: 18px;
       box-shadow: var(--admin-card-shadow);
+    }
+    .admin-card:last-child {
+      margin-bottom: 0;
     }
 
     .admin-card-head {
@@ -1015,11 +1019,13 @@
         display: none;
       }
 
-      /* Tab buttons: compact horizontal scrollable pill strip on mobile */
+      /* Tab buttons: compact single-row icon bar on mobile, text shown only on active tab */
       .admin-tabs-bar {
         display: flex !important;
         flex-direction: row !important;
         flex-wrap: nowrap !important;
+        justify-content: space-between !important;
+        align-items: center !important;
         overflow-x: auto !important;
         -webkit-overflow-scrolling: touch !important;
         gap: 6px !important;
@@ -1037,10 +1043,23 @@
         width: auto !important;
         flex: 0 0 auto !important;
         justify-content: center !important;
-        padding: 7px 12px !important;
+        padding: 8px 10px !important;
         border-radius: 8px !important;
-        font-size: 12px !important;
+        font-size: 11.5px !important;
         white-space: nowrap !important;
+      }
+
+      .admin-tab-btn > span {
+        display: none !important;
+      }
+
+      .admin-tab-btn.active {
+        flex: 1 1 auto !important;
+        padding: 8px 12px !important;
+      }
+
+      .admin-tab-btn.active > span {
+        display: inline !important;
       }
 
       .admin-tab-chevron {
@@ -1777,14 +1796,15 @@
         height: 14px !important;
       }
 
-      /* Scrollable Tabs Bar */
+      /* Compact Single-Row Tabs Bar (icons only unless active) */
       .admin-tabs-bar {
         display: flex !important;
         flex-wrap: nowrap !important;
+        justify-content: space-between !important;
         overflow-x: auto !important;
         -webkit-overflow-scrolling: touch !important;
-        gap: 6px !important;
-        padding-bottom: 8px !important;
+        gap: 5px !important;
+        padding-bottom: 6px !important;
         margin-bottom: 14px !important;
         scrollbar-width: none !important;
       }
@@ -1792,15 +1812,25 @@
         display: none !important;
       }
       .admin-tab-btn {
-        padding: 7px 12px !important;
+        padding: 8px 9px !important;
         font-size: 11.5px !important;
         white-space: nowrap !important;
-        flex-shrink: 0 !important;
+        flex: 0 0 auto !important;
         border-radius: 8px !important;
       }
+      .admin-tab-btn > span {
+        display: none !important;
+      }
+      .admin-tab-btn.active {
+        flex: 1 1 auto !important;
+        padding: 8px 11px !important;
+      }
+      .admin-tab-btn.active > span {
+        display: inline !important;
+      }
       .admin-tab-btn svg {
-        width: 13px !important;
-        height: 13px !important;
+        width: 14px !important;
+        height: 14px !important;
       }
       .admin-tab-chevron {
         display: none !important;
@@ -1824,7 +1854,11 @@
       }
       .admin-card {
         padding: 12px 10px !important;
+        margin-bottom: 14px !important;
         border-radius: 12px !important;
+      }
+      .admin-card:last-child {
+        margin-bottom: 0 !important;
       }
       .admin-card-head {
         margin-bottom: 12px !important;
@@ -2738,17 +2772,17 @@
     <div class="admin-tabs-bar">
       <button class="admin-tab-btn active" data-tab="upload-panel">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-        <span>Upload Product Studio</span>
+        <span>Upload Product</span>
         <svg class="admin-tab-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
       <button class="admin-tab-btn" data-tab="inventory-panel">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-        <span>Products Inventory (<span id="tab-inventory-count">80</span>)</span>
+        <span>Inventory (<span id="tab-inventory-count">80</span>)</span>
         <svg class="admin-tab-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
       <button class="admin-tab-btn" data-tab="orders-panel" id="tab-orders-btn">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-        <span>Orders Management (<span id="tab-orders-badge">0</span>)</span>
+        <span>Orders (<span id="tab-orders-badge">0</span>)</span>
         <svg class="admin-tab-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
       <button class="admin-tab-btn" data-tab="customers-panel" id="tab-customers-btn">
