@@ -8004,6 +8004,9 @@ function updateCheckoutTotalsDisplay() {
     if (coFreeBanner) coFreeBanner.style.display = 'none';
     if (coInterstateOptions) coInterstateOptions.style.display = 'none';
     if (badge && !userManuallySelectedZone) badge.style.display = 'none';
+  } else if (zone.type === 'express' && (zone.priceTbd || Number(zone.fee) <= 0)) {
+    if (coDeliveryFeeEl) coDeliveryFeeEl.textContent = 'Communicated via WhatsApp';
+    if (coFreeBanner) coFreeBanner.style.display = 'none';
   } else if (isEligibleForFree) {
     if (coDeliveryFeeEl) coDeliveryFeeEl.innerHTML = `<span class="green-txt">Free</span>`;
     if (coFreeBanner) coFreeBanner.style.display = 'block';
@@ -8100,7 +8103,12 @@ function syncCustomShippingZonesToCheckout(zones = []) {
     if (zone.type === 'express') {
       opt.dataset.type = 'express';
       opt.dataset.fee = String(fee);
-      opt.textContent = `⚡ ${zone.name} - ₦${fee.toLocaleString()}`;
+      if (fee > 0) {
+        opt.textContent = `⚡ ${zone.name} - ₦${fee.toLocaleString()}`;
+      } else {
+        opt.dataset.tbd = 'true';
+        opt.textContent = `⚡ ${zone.name} - Price will be communicated via WhatsApp`;
+      }
       if (expressGroup) expressGroup.appendChild(opt);
       else selectEl.appendChild(opt);
     } else if (zone.type === 'interstate') {

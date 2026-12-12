@@ -3049,11 +3049,12 @@
 
     <!-- ================= PANEL 3C: SHIPPING SETTINGS ================= -->
     <div id="shipping-panel" class="admin-panel">
+      <!-- Card 1: Standard Delivery Options -->
       <div class="admin-card">
-        <div class="article-editor-header" id="shipping-zone-header-toggle" style="cursor: pointer;" title="Click to expand/collapse delivery option form">
+        <div class="article-editor-header" id="shipping-zone-header-toggle" style="cursor: pointer;" title="Click to expand/collapse standard delivery form">
           <div class="article-editor-header-text">
-            <h3 class="admin-card-title">Shipping &amp; Delivery Options</h3>
-            <div class="admin-card-subtitle">Add custom Lagos or Interstate delivery zones manually. They appear immediately in checkout.</div>
+            <h3 class="admin-card-title">Standard Delivery Options</h3>
+            <div class="admin-card-subtitle">Add custom Lagos or Interstate areas with fixed delivery fees</div>
           </div>
           <div class="article-editor-header-actions">
             <span id="shipping-zone-toggle-icon" class="article-collapse-pill" title="Toggle form">▼</span>
@@ -3063,49 +3064,73 @@
         <form id="shipping-zone-form" style="display: none; margin-top: 14px; flex-direction: column; gap: 12px;">
           <div class="form-row-2">
             <div class="form-group" style="margin-bottom: 0;">
-              <label class="form-label">Delivery Area / Option Name *</label>
-              <input type="text" id="ship-zone-name" class="form-input" placeholder="e.g. Victoria Island Express or Owerri Doorstep" required />
+              <label class="form-label">Area / Location Name *</label>
+              <input type="text" id="ship-zone-name" class="form-input" placeholder="e.g. Victoria Island or Owerri" required />
             </div>
             <div class="form-group" style="margin-bottom: 0;">
-              <label class="form-label">Region Type *</label>
+              <label class="form-label">Region *</label>
               <select id="ship-zone-type" class="form-select">
                 <option value="lagos">Lagos</option>
                 <option value="interstate">Interstate</option>
-                <option value="express">⚡ Express Delivery</option>
               </select>
             </div>
           </div>
           <div class="form-row-2">
             <div class="form-group" style="margin-bottom: 0;">
-              <label class="form-label">Delivery Fee (₦) *</label>
+              <label class="form-label">Standard Delivery Fee (₦) *</label>
               <input type="number" id="ship-zone-fee" class="form-input" placeholder="e.g. 5000" min="0" required />
             </div>
-            <div class="form-group" style="margin-bottom: 0;">
-              <label class="form-label">Doorstep Fee (₦, Interstate optional)</label>
-              <input type="number" id="ship-zone-door-fee" class="form-input" placeholder="Same as above if blank" min="0" />
+            <div class="form-group" id="ship-zone-door-group" style="margin-bottom: 0; display: none;">
+              <label class="form-label">Doorstep Fee (₦, Interstate)</label>
+              <input type="number" id="ship-zone-door-fee" class="form-input" placeholder="Same as standard if blank" min="0" />
             </div>
           </div>
-          <div class="form-group" style="margin-bottom: 0;">
-            <label class="form-label">Express Delivery Fee (₦, Optional)</label>
-            <input type="number" id="ship-zone-express-fee" class="form-input" placeholder="Leave blank if no express option for this area" min="0" />
-          </div>
           <div>
-            <button type="submit" id="btn-add-shipping-zone" class="admin-btn admin-btn-ruby" style="border-radius: 8px !important;">+ Add Delivery Option</button>
+            <button type="submit" id="btn-add-shipping-zone" class="admin-btn admin-btn-ruby" style="border-radius: 8px !important;">+ Add Standard Option</button>
           </div>
         </form>
 
-        <div style="margin-top: 22px; border-top: 1px solid #f1f5f9; padding-top: 16px;">
-          <div style="font-size: 12.5px; font-weight: 700; color: #0f172a; margin-bottom: 10px;">Standard Delivery Options (<span id="shipping-custom-count">0</span>)</div>
-          <div id="shipping-empty-state" style="display: none; padding: 20px; text-align: center; color: #64748b; font-size: 12.5px; background: #f8fafc; border-radius: 8px;">
-            No custom standard delivery options added yet. Standard Lagos &amp; Interstate zones are active.
+        <div style="margin-top: 18px;">
+          <div style="font-size: 12.5px; font-weight: 700; color: #0f172a; margin-bottom: 10px;">Active Standard Options (<span id="shipping-custom-count">0</span>)</div>
+          <div id="shipping-empty-state" style="display: none; padding: 18px; text-align: center; color: #64748b; font-size: 12.5px; background: #f8fafc; border-radius: 8px;">
+            No custom standard delivery options added yet. Built-in Lagos &amp; Interstate zones are active.
           </div>
           <div id="shipping-zones-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
         </div>
+      </div>
 
-        <div style="margin-top: 22px; border-top: 1px solid #f1f5f9; padding-top: 16px;">
-          <div style="font-size: 12.5px; font-weight: 700; color: #9f1239; margin-bottom: 10px;">⚡ Express Delivery Options (<span id="shipping-express-count">0</span>)</div>
-          <div id="shipping-express-empty" style="display: none; padding: 20px; text-align: center; color: #64748b; font-size: 12.5px; background: #fff1f2; border-radius: 8px;">
-            No express delivery options added yet. Expand the form above and choose "⚡ Express Delivery" under Region Type.
+      <!-- Card 2: Express Delivery Options (Separate Form & List) -->
+      <div class="admin-card">
+        <div class="article-editor-header" id="express-zone-header-toggle" style="cursor: pointer;" title="Click to expand/collapse express delivery form">
+          <div class="article-editor-header-text">
+            <h3 class="admin-card-title">⚡ Express Delivery Options</h3>
+            <div class="admin-card-subtitle">Set fixed express rates per route, or leave fee blank to communicate price via WhatsApp</div>
+          </div>
+          <div class="article-editor-header-actions">
+            <span id="express-zone-toggle-icon" class="article-collapse-pill" title="Toggle express form">▼</span>
+          </div>
+        </div>
+
+        <form id="express-zone-form" style="display: none; margin-top: 14px; flex-direction: column; gap: 12px;">
+          <div class="form-row-2">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Express Route / Area *</label>
+              <input type="text" id="exp-zone-name" class="form-input" placeholder="e.g. Lekki / VI Same-Day or Abuja Air" required />
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Express Fee (₦, Optional)</label>
+              <input type="number" id="exp-zone-fee" class="form-input" placeholder="Leave blank for WhatsApp quote" min="0" />
+            </div>
+          </div>
+          <div>
+            <button type="submit" id="btn-add-express-zone" class="admin-btn admin-btn-ruby" style="border-radius: 8px !important;">+ Add Express Option</button>
+          </div>
+        </form>
+
+        <div style="margin-top: 18px;">
+          <div style="font-size: 12.5px; font-weight: 700; color: #9f1239; margin-bottom: 10px;">Active Express Options (<span id="shipping-express-count">0</span>)</div>
+          <div id="shipping-express-empty" style="display: none; padding: 18px; text-align: center; color: #64748b; font-size: 12.5px; background: #fff1f2; border-radius: 8px;">
+            No custom express routes added yet. Checkout shows "Express Delivery - Price will be communicated via WhatsApp" by default.
           </div>
           <div id="shipping-express-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
         </div>

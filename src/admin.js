@@ -2289,17 +2289,17 @@ function renderShippingZonesList() {
     title.textContent = zone.name;
     const meta = document.createElement('div');
     meta.style.cssText = 'font-size:11.5px;color:#64748b;margin-top:2px;';
-    const feeText = `₦${Number(zone.fee || 0).toLocaleString()}`;
-    const doorText = zone.type === 'interstate' && zone.doorstepFee && Number(zone.doorstepFee) !== Number(zone.fee)
+    const feeVal = Number(zone.fee || 0);
+    const feeText = zone.type === 'express' && feeVal <= 0
+      ? 'Price communicated via WhatsApp'
+      : `₦${feeVal.toLocaleString()}`;
+    const doorText = zone.type === 'interstate' && zone.doorstepFee && Number(zone.doorstepFee) !== feeVal
       ? ` · Doorstep: ₦${Number(zone.doorstepFee).toLocaleString()}`
       : '';
-    const expText = zone.type !== 'express' && Number(zone.expressFee) > 0
-      ? ` · Express: ₦${Number(zone.expressFee).toLocaleString()}`
-      : '';
     const typeLabel = zone.type === 'express'
-      ? '⚡ Express Delivery'
+      ? '⚡ Express'
       : (zone.type === 'interstate' ? 'Interstate' : 'Lagos');
-    meta.textContent = `${typeLabel} · ${feeText}${doorText}${expText}`;
+    meta.textContent = `${typeLabel} · ${feeText}${doorText}`;
     left.append(title, meta);
 
     const delBtn = document.createElement('button');
@@ -2348,6 +2348,17 @@ async function initShippingSettingsPanel() {
   const form = document.getElementById('shipping-zone-form');
   const shipHeaderToggle = document.getElementById('shipping-zone-header-toggle');
   const shipToggleIcon = document.getElementById('shipping-zone-toggle-icon');
+  const typeEl = document.getElementById('ship-zone-type');
+  const doorGroup = document.getElementById('ship-zone-door-group');
+
+  if (typeEl && doorGroup) {
+    const syncDoorVisibility = () => {
+      doorGroup.style.display = typeEl.value === 'interstate' ? 'block' : 'none';
+    };
+    typeEl.addEventListener('change', syncDoorVisibility);
+    syncDoorVisibility();
+  }
+
   if (shipHeaderToggle && form) {
     shipHeaderToggle.addEventListener('click', () => {
       const isHidden = form.style.display === 'none';
@@ -2359,18 +2370,16 @@ async function initShippingSettingsPanel() {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const nameEl = document.getElementById('ship-zone-name');
-      const typeEl = document.getElementById('ship-zone-type');
       const feeEl = document.getElementById('ship-zone-fee');
       const doorEl = document.getElementById('ship-zone-door-fee');
-      const expEl = document.getElementById('ship-zone-express-fee');
       const btn = document.getElementById('btn-add-shipping-zone');
 
       const name = (nameEl?.value || '').trim();
-      const rawType = typeEl?.value;
-      const type = rawType === 'express' ? 'express' : (rawType === 'interstate' ? 'interstate' : 'lagos');
+      const type = typeEl?.value === 'interstate' ? 'interstate' : 'lagos';
       const fee = Math.max(0, Number(feeEl?.value) || 0);
-      const doorVal = doorEl && doorEl.value.trim() ? Math.max(fee, Number(doorEl.value) || fee) : fee;
-      const expressFee = expEl && expEl.value.trim() ? Math.max(0, Number(expEl.value) || 0) : 0;
+      const doorVal = type === 'interstate' && doorEl && doorEl.value.trim()
+        ? Math.max(fee, Number(doorEl.value) || fee)
+        : fee;
       if (!name) {
         showToast('Please enter a delivery area or option name.', false, 'warning');
         return;
@@ -2383,8 +2392,7 @@ async function initShippingSettingsPanel() {
         name,
         type,
         fee,
-        doorstepFee: doorVal,
-        expressFee
+        doorstepFee: doorVal
       });
 
       if (btn) btn.disabled = true;
@@ -2394,6 +2402,51 @@ async function initShippingSettingsPanel() {
       form.reset();
       if (typeEl) typeEl.dispatchEvent(new Event('change'));
       if (res.success) showToast(`"${name}" added to checkout delivery options!`);
+      else showToast(`Saved locally (sync notice: ${res.error || 'check connection'})`, false, 'warning');
+    });
+  }
+
+  // Separate Express Delivery Form
+  const expForm = document.getElementById('express-zone-form');
+  const expHeaderToggle = document.getElementById('express-zone-header-toggle');
+  const expToggleIcon = document.getElementById('express-zone-toggle-icon');
+  if (expHeaderToggle && expForm) {
+    expHeaderToggle.addEventListener('click', () => {
+      const isHidden = expForm.style.display === 'none';
+      expForm.style.display = isHidden ? 'flex' : 'none';
+      if (expToggleIcon) expToggleIcon.textContent = isHidden ? '▲' : '▼';
+    });
+  }
+  if (expForm) {
+    expForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameEl = document.getElementById('exp-zone-name');
+      const feeEl = document.getElementById('exp-zone-fee');
+      const btn = document.getElementById('btn-add-express-zone');
+
+      const name = (nameEl?.value || '').trim();
+      const fee = feeEl && feeEl.value.trim() ? Math.max(0, Number(feeEl.value) || 0) : 0;
+      if (!name) {
+        showToast('Please enter an express route or area name.', false, 'warning');
+        return;
+      }
+
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 32);
+      const id = `custom_express_${slug || 'zone'}_${Date.now().toString().slice(-4)}`;
+      customShippingZones.push({
+        id,
+        name,
+        type: 'express',
+        fee,
+        doorstepFee: fee
+      });
+
+      if (btn) btn.disabled = true;
+      const res = await saveCustomShippingZones(customShippingZones);
+      if (btn) btn.disabled = false;
+      renderShippingZonesList();
+      expForm.reset();
+      if (res.success) showToast(`Express route "${name}" added!`);
       else showToast(`Saved locally (sync notice: ${res.error || 'check connection'})`, false, 'warning');
     });
   }

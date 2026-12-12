@@ -192,6 +192,16 @@ export const DELIVERY_ZONES = {
     officeFee: null,
     doorstepFee: 10000,
     keywords: ['bauchi', 'birnin kebbi', 'kebbi', 'bonny', 'damaturu', 'yobe', 'dutse', 'jigawa', 'gombe', 'gusau', 'zamfara', 'jalingo', 'taraba', 'jos', 'plateau', 'katsina', 'makurdi', 'benue', 'maiduguri', 'borno', 'minna', 'niger', 'nsukka', 'sokoto', 'suleja', 'yola', 'adamawa', 'zaria']
+  },
+  express_tbd: {
+    id: 'express_tbd',
+    name: 'Express Delivery',
+    shortName: 'Express Delivery',
+    type: 'express',
+    fee: 0,
+    priceTbd: true,
+    isExpress: true,
+    keywords: []
   }
 };
 
@@ -242,6 +252,7 @@ export function registerCustomDeliveryZones(customList = []) {
       officeAvailable: false,
       isCustom: true,
       isExpress,
+      priceTbd: isExpress && fee <= 0,
       keywords: isExpress ? [] : (Array.isArray(item.keywords) ? item.keywords : [item.name.toLowerCase()])
     };
     if (!isExpress && expressFee > 0) {
