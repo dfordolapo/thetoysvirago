@@ -8553,6 +8553,13 @@ if (storeBankOwnerEl) storeBankOwnerEl.textContent = STORE_BANK_OWNER;
 // 2-Phase Progressive Checkout Stepper
 let currentCheckoutStep = 1;
 
+function isValidCheckoutPhone(rawPhone) {
+  const digits = String(rawPhone || '').replace(/\D+/g, '');
+  if (digits.startsWith('0')) return digits.length === 11;
+  if (digits.startsWith('234')) return digits.length === 13;
+  return digits.length >= 10 && digits.length <= 15;
+}
+
 function validateCheckoutStep1() {
   const fields = [
     { el: inputFirstName, label: 'First Name' },
@@ -8577,6 +8584,15 @@ function validateCheckoutStep1() {
   if (inputEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inputEmail.value.trim())) {
     showToast('Please enter a valid email address.');
     inputEmail.focus();
+    return false;
+  }
+  if (!isValidCheckoutPhone(inputPhone?.value)) {
+    const addrSection = document.getElementById('address-input-section');
+    const selectedCard = document.getElementById('selected-address-card');
+    if (addrSection) addrSection.style.display = 'flex';
+    if (selectedCard) selectedCard.style.display = 'none';
+    showToast('Please enter a complete phone number (e.g. 11 digits like 0803 123 4567).');
+    if (inputPhone) inputPhone.focus();
     return false;
   }
   if (!currentDeliveryZoneId || !DELIVERY_ZONES[currentDeliveryZoneId]) {
@@ -8843,6 +8859,13 @@ if (checkoutForm) {
 
     if (!firstName || !lastName || !email || !phone || !address || !city) {
       showToast('Please fill in all required delivery details.');
+      return;
+    }
+
+    if (!isValidCheckoutPhone(phone)) {
+      setCheckoutStep(1);
+      showToast('Please enter a complete phone number (e.g. 11 digits like 0803 123 4567).');
+      if (inputPhone) inputPhone.focus();
       return;
     }
 
