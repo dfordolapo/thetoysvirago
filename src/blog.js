@@ -257,7 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ['rose-blossom', { id: 'rose-blossom', title: 'The Rose Sucker', price: 25000, img: '/assets/product-rose.webp' }],
       ['sceptre-wand', { id: 'sceptre-wand', title: 'The Mini Wand', price: 15000, img: '/assets/product-wand.webp' }],
       ['pulsating-rose', { id: 'pulsating-rose', title: 'Pulsating Rose (Sucker)', price: 25000, img: '/assets/product-rose.webp' }],
-      ['lipstick-vibe', { id: 'lipstick-vibe', title: 'The Lipstick Vibe', price: 22000, img: '/assets/hero-device.webp' }],
+      ['lipstick-vibe', { id: 'lipstick-vibe', title: 'Lipstick Vibe', price: 22000, img: '/assets/lipstick-vibe.webp' }],
       ['bdsm-kit-essentials', { id: 'bdsm-kit-essentials', title: 'Bondage Essentials Kit', price: 35000, img: '/assets/hero-collection.webp' }],
       ['kailin-water-lube', { id: 'kailin-water-lube', title: 'Pure Water-Based Lube (200ml)', price: 10000, img: '/assets/product-serum.webp' }]
     ]);
@@ -285,7 +285,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function renderRelatedProductsStrip(article, container) {
     if (!article || !container) return;
-    const relIds = Array.isArray(article.relatedProducts) ? article.relatedProducts.filter(Boolean) : [];
+    let relIds = Array.isArray(article.relatedProducts) ? article.relatedProducts.filter(Boolean) : [];
+    if (!relIds.length) {
+      const staticMatch = BLOG_ARTICLES.find((a) => a && a.slug === article.slug);
+      if (staticMatch && Array.isArray(staticMatch.relatedProducts)) {
+        relIds = staticMatch.relatedProducts.filter(Boolean);
+      }
+    }
     if (!relIds.length) return;
     const allProds = await loadStoreProductsForBlog();
     if (currentArticle?.slug !== article.slug) return;
@@ -628,7 +634,11 @@ document.addEventListener('DOMContentLoaded', () => {
             seoTitle: row.seo_title || row.seoTitle || row.title,
             metaDesc: row.meta_desc || row.metaDesc || row.excerpt,
             searchPhrase: row.search_phrase || row.searchPhrase || '',
-            relatedProducts: Array.isArray(row.related_products) ? row.related_products : (row.relatedProducts || []),
+            relatedProducts: (Array.isArray(row.related_products) && row.related_products.length > 0)
+              ? row.related_products
+              : ((Array.isArray(row.relatedProducts) && row.relatedProducts.length > 0)
+                ? row.relatedProducts
+                : (BLOG_ARTICLES.find(a => a.slug === row.slug)?.relatedProducts || [])),
             published: row.published !== false
           }));
 
