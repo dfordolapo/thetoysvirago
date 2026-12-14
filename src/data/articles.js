@@ -278,7 +278,7 @@ export const BLOG_ARTICLES = [
       </div>
       <p>Want to explore more honest guides to your body and bedroom wellness? Check out our <a href="/products.html?cat=wellness">Intimate Wellness &amp; Care line</a> or discover our discreet <a href="/products.html?cat=toys">Pleasure Pieces</a>.</p>
     `,
-    relatedProducts: ['lipstick-vibe', 'sceptre-wand', 'kailin-water-lube', 'sculpted-dildo']
+    relatedProducts: ['lipstick-vibe', 'sceptre-wand', 'kailin-water-lube']
   },
   {
     slug: 'how-discreet-delivery-works-nigeria',
@@ -323,7 +323,7 @@ export const BLOG_ARTICLES = [
       <p>Financial privacy matters just as much as physical packaging. When paying through Moniepoint MFB Direct Transfer or online via Paystack, the transaction descriptor on your banking application does not show explicit keywords. The payment records reflect neutral commerce billing, keeping your personal statements clean and unremarkable.</p>
       <p>If you need bedside storage pieces engineered specifically for silent home privacy, explore low-frequency devices like <a href="/products.html?product=sceptre-wand">The Mini Wand (₦15,000)</a> or browse our complete <a href="/products.html?cat=toys">Quiet Toys Collection</a>.</p>
     `,
-    relatedProducts: ['sceptre-wand', 'pulsating-rose']
+    relatedProducts: ['sceptre-wand']
   },
   {
     slug: 'first-vibrator-buyers-guide-nigeria',
@@ -552,7 +552,7 @@ export const BLOG_ARTICLES = [
         </div>
       </div>
     `,
-    relatedProducts: ['lipstick-vibe', 'sceptre-wand', 'satisfyer-pro-suction', 'pulsating-rose', 'pocket-bullet', 'sucking-rabbit', 'sculpted-dildo']
+    relatedProducts: ['lipstick-vibe', 'sceptre-wand', 'satisfyer-pro-suction', 'pulsating-rose']
   },
   {
     slug: 'water-based-lube-guide-nigeria',
@@ -648,7 +648,7 @@ export const BLOG_ARTICLES = [
       </div>
       <p>Ready to try couples play without performance pressure? Explore <a href="/products.html#abuja">The Siren App-Controlled Vibe</a> or browse our complete <a href="/products.html?cat=couples">Couples Collection</a>.</p>
     `,
-    relatedProducts: ['bdsm-kit-essentials']
+    relatedProducts: ['bdsm-kit-essentials', 'sexual-position-cards']
   },
   {
     slug: 'aftercare-post-orgasm-vulnerability-solo-and-partnered',
@@ -664,7 +664,7 @@ export const BLOG_ARTICLES = [
     heroImg: '/assets/hero-collection.webp',
     imgAlt: 'Soft boudoir linen and wellness ritual aftercare essentials',
     excerpt: 'Everyone talks about foreplay and climax, almost never about the 20 minutes right after. Here is the science behind post-orgasm drop and how intentional aftercare changes everything.',
-    relatedProducts: ['product-rose', 'product-serum', 'product-wand'],
+    relatedProducts: ['rose-blossom', 'sceptre-wand', 'fragrant-massage-oil'],
     content: `
       <p class="lead">Movies end the scene the second someone catches their breath. Real life starts five minutes later, when the sheets are cooling down, your heart rate drops, and an unexpected wave of sadness, irritation, or numbness hits you out of nowhere. We spend years learning how to get there, and almost zero time talking about how strange it can feel once you arrive.</p>
 

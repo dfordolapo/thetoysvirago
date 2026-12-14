@@ -1,7 +1,7 @@
 import { initWhatsAppWidget } from './modules/whatsappWidget.js';
 import { initPullToRefresh } from './modules/pullToRefresh.js';
 import { BLOG_ARTICLES } from './data/articles.js';
-import { getSupabaseArticles, isSupabaseConfigured } from './supabase.js';
+import { getSupabaseArticles, getSupabaseProducts, isSupabaseConfigured } from './supabase.js';
 import { resolveToastType, getToastIconSvg } from './modules/toastHelper.js';
 import { initPageLoader } from './modules/pageLoader.js';
 
@@ -250,6 +250,74 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  let cachedStoreProducts = null;
+  async function loadStoreProductsForBlog() {
+    if (Array.isArray(cachedStoreProducts)) return cachedStoreProducts;
+    const map = new Map([
+      ['rose-blossom', { id: 'rose-blossom', title: 'The Rose Sucker', price: 25000, img: '/assets/product-rose.webp' }],
+      ['sceptre-wand', { id: 'sceptre-wand', title: 'The Mini Wand', price: 15000, img: '/assets/product-wand.webp' }],
+      ['pulsating-rose', { id: 'pulsating-rose', title: 'Pulsating Rose (Sucker)', price: 25000, img: '/assets/product-rose.webp' }],
+      ['lipstick-vibe', { id: 'lipstick-vibe', title: 'The Lipstick Vibe', price: 22000, img: '/assets/hero-device.webp' }],
+      ['bdsm-kit-essentials', { id: 'bdsm-kit-essentials', title: 'Bondage Essentials Kit', price: 35000, img: '/assets/hero-collection.webp' }],
+      ['kailin-water-lube', { id: 'kailin-water-lube', title: 'Pure Water-Based Lube (200ml)', price: 10000, img: '/assets/product-serum.webp' }]
+    ]);
+    try {
+      const res = await fetch('/new-products-data.json');
+      if (res.ok) {
+        const list = await res.json();
+        (Array.isArray(list) ? list : []).forEach((p) => {
+          if (p && p.id) map.set(p.id, { id: p.id, title: p.title, price: Number(p.price) || 0, img: p.img || '/assets/product-rose.webp' });
+        });
+      }
+    } catch (_) {}
+    if (isSupabaseConfigured) {
+      try {
+        const cloud = await getSupabaseProducts('id,title,price,image,badge,in_stock');
+        (Array.isArray(cloud) ? cloud : []).forEach((p) => {
+          if (!p || !p.id || p.badge === '__DELETED__' || p.badge === '__CONFIG__') return;
+          map.set(p.id, { id: p.id, title: p.title, price: Number(p.price) || 0, img: p.image || '/assets/product-rose.webp' });
+        });
+      } catch (_) {}
+    }
+    cachedStoreProducts = Array.from(map.values());
+    return cachedStoreProducts;
+  }
+
+  async function renderRelatedProductsStrip(article, container) {
+    if (!article || !container) return;
+    const relIds = Array.isArray(article.relatedProducts) ? article.relatedProducts.filter(Boolean) : [];
+    if (!relIds.length) return;
+    const allProds = await loadStoreProductsForBlog();
+    if (currentArticle?.slug !== article.slug) return;
+    const matched = relIds
+      .map((id) => allProds.find((p) => p.id === id) || allProds.find((p) => p.id.includes(id.replace(/^product-/, ''))))
+      .filter(Boolean)
+      .slice(0, 3);
+    if (!matched.length) return;
+
+    const existing = container.querySelector('.article-related-strip');
+    if (existing) existing.remove();
+
+    const strip = document.createElement('div');
+    strip.className = 'article-related-strip';
+    strip.style.cssText = 'margin-top:32px;padding:18px;border-radius:10px;background:#141418;';
+    strip.innerHTML = `
+      <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#fda4af;margin-bottom:12px;">Mentioned in This Story</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">
+        ${matched.map((p) => `
+          <a href="/products/${encodeURIComponent(p.id)}" style="display:flex;align-items:center;gap:10px;background:#1d1d24;padding:10px;border-radius:8px;text-decoration:none;color:#f8fafc;">
+            <img src="${String(p.img || '/assets/product-rose.webp').replace(/"/g, '&quot;')}" alt="${String(p.title || '').replace(/"/g, '&quot;')}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;flex-shrink:0;" loading="lazy" />
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:12.5px;font-weight:700;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${String(p.title || '').replace(/</g, '&lt;')}</div>
+              <div style="font-size:11.5px;color:#fb7185;font-weight:700;margin-top:2px;">₦${Number(p.price || 0).toLocaleString()}</div>
+            </div>
+          </a>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(strip);
+  }
+
   // Open single article
   function openArticle(slug, pushState = true) {
     const article = activeArticles.find(a => a.slug === slug);
@@ -316,6 +384,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (readerContent) {
       readerContent.innerHTML = article.content;
+      renderRelatedProductsStrip(article, readerContent);
     }
 
     // Configure share links

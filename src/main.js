@@ -954,10 +954,23 @@ function applyProductFilter(category) {
   allBtns.forEach((b) => {
     b.classList.toggle('active', b.dataset.filter === category);
   });
+  if (document.getElementById('products-grid')) {
+    try { sessionStorage.setItem('ttv_products_active_cat', category || 'all'); } catch (_) {}
+  }
   if (typeof updateFilterBadgeAndClear === 'function') {
     updateFilterBadgeAndClear();
   }
   filterProducts(true);
+}
+
+// Restore saved category filter on products.html when returning from a product page
+if (document.getElementById('products-grid')) {
+  try {
+    const savedCat = sessionStorage.getItem('ttv_products_active_cat');
+    if (savedCat && savedCat !== 'all' && document.querySelector(`.filter-btn[data-filter="${savedCat}"]`)) {
+      requestAnimationFrame(() => applyProductFilter(savedCat));
+    }
+  } catch (_) {}
 }
 
 document.querySelectorAll('.filter-btn').forEach((btn) => {
@@ -7685,6 +7698,106 @@ function getCardVariantInfo(card, btn) {
   return { id, cartId: cartKey, title, price, img, finish, size: activeSize, color: activeColor, category };
 }
 
+function openOptionOrSizePicker(itemData, optionsList, { heading = 'Select Your Size', subtitle = 'Choose your size for', isSize = true } = {}) {
+  const existing = document.getElementById('ttv-size-picker-overlay');
+  if (existing) existing.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'ttv-size-picker-overlay';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(10,10,12,0.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2147483640;';
+  overlay.innerHTML = `
+    <div style="background:#ffffff;color:#0c0c0e;border-radius:12px;max-width:380px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h4 style="margin:0;font-size:15px;font-weight:700;color:#0c0c0e;">${heading}</h4>
+        <button type="button" class="ttv-size-close" style="background:#f1f5f9;color:#0c0c0e;border:none;border-radius:8px !important;padding:4px 10px;font-weight:700;cursor:pointer;">×</button>
+      </div>
+      <p style="margin:0 0 14px;font-size:12.5px;color:#475569;">${subtitle} <strong>${String(itemData.title || 'this item').replace(/</g, '&lt;')}</strong>:</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px;">
+        ${optionsList.map((opt) => {
+          const label = typeof opt === 'string' ? opt : opt.label;
+          const optPrice = typeof opt === 'object' && opt.price ? Number(opt.price) : 0;
+          const priceAttr = optPrice > 0 ? `data-price="${optPrice}"` : '';
+          const imgAttr = typeof opt === 'object' && opt.img ? `data-img="${String(opt.img).replace(/"/g, '&quot;')}"` : '';
+          const priceSub = optPrice > 0 ? `<div style="font-size:10.5px;font-weight:600;color:#fda4af;margin-top:2px;">₦${optPrice.toLocaleString()}</div>` : '';
+          return `<button type="button" class="ttv-size-pick-btn" data-option="${String(label).replace(/"/g, '&quot;')}" ${priceAttr} ${imgAttr} style="background:#121214;color:#ffffff;border:none;border-radius:8px !important;padding:10px 12px;font-size:12.5px;font-weight:700;cursor:pointer;text-align:center;">${String(label).replace(/</g, '&lt;')}${priceSub}</button>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+
+  const closePicker = () => overlay.remove();
+  overlay.querySelector('.ttv-size-close')?.addEventListener('click', closePicker);
+  overlay.addEventListener('click', (ev) => {
+    if (ev.target === overlay) closePicker();
+  });
+  overlay.querySelectorAll('.ttv-size-pick-btn').forEach((szBtn) => {
+    szBtn.addEventListener('click', () => {
+      const chosen = szBtn.getAttribute('data-option') || 'M';
+      const chosenPrice = Number(szBtn.getAttribute('data-price') || 0);
+      const chosenImg = szBtn.getAttribute('data-img') || '';
+      const labelText = isSize && !/^size\s+/i.test(chosen) ? `Size ${chosen}` : chosen;
+      const nextItem = {
+        ...itemData,
+        price: chosenPrice > 0 ? chosenPrice : itemData.price,
+        priceStr: chosenPrice > 0 ? `₦${chosenPrice.toLocaleString()}` : itemData.priceStr,
+        img: chosenImg || itemData.img,
+        finish: itemData.finish ? `${itemData.finish} · ${labelText}` : labelText
+      };
+      closePicker();
+      addToCart(nextItem);
+    });
+  });
+  document.body.appendChild(overlay);
+}
+
+function handleCardAddToCart(card, btn) {
+  const itemData = getCardVariantInfo(card, btn);
+  const sizePills = card ? Array.from(card.querySelectorAll('.size-pill')) : [];
+  const hasActivePill = sizePills.some(p => p.classList.contains('active'));
+
+  if (sizePills.length > 0 && !hasActivePill) {
+    const isVariantRow = Boolean(card.querySelector('.variant-options-row'));
+    const optionsList = sizePills.map((p) => ({
+      label: (p.dataset.size || p.textContent || '').trim(),
+      price: Number(p.dataset.price || 0) || 0,
+      img: p.dataset.img || ''
+    })).filter(o => o.label);
+
+    if (optionsList.length > 0) {
+      openOptionOrSizePicker(itemData, optionsList, {
+        heading: isVariantRow ? 'Choose an Option' : 'Select Your Size',
+        subtitle: isVariantRow ? 'Select a variant for' : 'Choose your size for',
+        isSize: !isVariantRow
+      });
+      return;
+    }
+  }
+
+  const isLingerieWithoutPills = Boolean(
+    card &&
+    !hasActivePill &&
+    sizePills.length === 0 &&
+    (
+      card.dataset.category === 'lingerie' ||
+      (card.classList.contains('bundle-card') && /seduct|lingerie|couple|midnight/i.test(`${itemData.title || ''} ${card.textContent || ''}`))
+    ) &&
+    !String(itemData.finish || '').toLowerCase().includes('size')
+  );
+
+  if (isLingerieWithoutPills) {
+    const rawSizes = card?.dataset?.sizes || btn?.dataset?.sizes || '';
+    const fallbackSizes = rawSizes ? rawSizes.split(',').map(s => s.trim()).filter(Boolean) : ['S', 'M', 'L', 'XL'];
+    openOptionOrSizePicker(itemData, fallbackSizes, {
+      heading: 'Select Your Size',
+      subtitle: 'Choose your size for',
+      isSize: true
+    });
+    return;
+  }
+
+  addToCart(itemData);
+}
+
 // Add to Cart from collection & gift buttons (Robust document-level delegation)
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('.btn-add-cart');
@@ -7692,8 +7805,7 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   e.stopPropagation();
   const card = btn.closest('.product-card, .gift-pick-card, .bundle-card');
-  const itemData = getCardVariantInfo(card, btn);
-  addToCart(itemData);
+  handleCardAddToCart(card, btn);
 });
 
 // Render Cart
@@ -7995,19 +8107,22 @@ function updateCheckoutTotalsDisplay() {
 
   const coDeliveryFeeEl = document.getElementById('co-delivery-fee');
   const coFreeBanner = document.getElementById('co-free-delivery-banner');
+  const coExpressNote = document.getElementById('co-express-quote-note');
   const coInterstateOptions = document.getElementById('co-interstate-options');
   const parkFeeLabel = document.getElementById('park-fee-label');
   const doorstepFeeLabel = document.getElementById('doorstep-fee-label');
   const badge = document.getElementById('co-zone-auto-badge');
 
   const isEligibleForFree = isFreeDeliveryPromoActive && hasQualifyingFreeDeliveryProduct();
+  const isExpressTbd = Boolean(zone && zone.type === 'express' && (zone.priceTbd || Number(zone.fee) <= 0));
+  if (coExpressNote) coExpressNote.style.display = isExpressTbd ? 'block' : 'none';
 
   if (!zone) {
     if (coDeliveryFeeEl) coDeliveryFeeEl.textContent = 'Calculated after address';
     if (coFreeBanner) coFreeBanner.style.display = 'none';
     if (coInterstateOptions) coInterstateOptions.style.display = 'none';
     if (badge && !userManuallySelectedZone) badge.style.display = 'none';
-  } else if (zone.type === 'express' && (zone.priceTbd || Number(zone.fee) <= 0)) {
+  } else if (isExpressTbd) {
     if (coDeliveryFeeEl) coDeliveryFeeEl.textContent = 'Communicated via WhatsApp';
     if (coFreeBanner) coFreeBanner.style.display = 'none';
   } else if (isEligibleForFree) {
@@ -8553,6 +8668,12 @@ if (storeBankOwnerEl) storeBankOwnerEl.textContent = STORE_BANK_OWNER;
 // 2-Phase Progressive Checkout Stepper
 let currentCheckoutStep = 1;
 
+function highlightInvalidCheckoutField(el) {
+  if (!el) return;
+  el.classList.add('co-input-invalid');
+  el.addEventListener('input', () => el.classList.remove('co-input-invalid'), { once: true });
+}
+
 function isValidCheckoutPhone(rawPhone) {
   const digits = String(rawPhone || '').replace(/\D+/g, '');
   if (digits.startsWith('0')) return digits.length === 11;
@@ -8576,12 +8697,14 @@ function validateCheckoutStep1() {
       const selectedCard = document.getElementById('selected-address-card');
       if (addrSection) addrSection.style.display = 'flex';
       if (selectedCard) selectedCard.style.display = 'none';
+      highlightInvalidCheckoutField(f.el);
       showToast(`Please enter your ${f.label.toLowerCase()}.`);
       if (f.el) f.el.focus();
       return false;
     }
   }
   if (inputEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inputEmail.value.trim())) {
+    highlightInvalidCheckoutField(inputEmail);
     showToast('Please enter a valid email address.');
     inputEmail.focus();
     return false;
@@ -8591,6 +8714,7 @@ function validateCheckoutStep1() {
     const selectedCard = document.getElementById('selected-address-card');
     if (addrSection) addrSection.style.display = 'flex';
     if (selectedCard) selectedCard.style.display = 'none';
+    highlightInvalidCheckoutField(inputPhone);
     showToast('Please enter a complete phone number (e.g. 11 digits like 0803 123 4567).');
     if (inputPhone) inputPhone.focus();
     return false;
@@ -9639,8 +9763,7 @@ function createStoreProductCard(prod, idx) {
   if (addBtn) {
     addBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const itemData = getCardVariantInfo(card, addBtn);
-      addToCart(itemData);
+      handleCardAddToCart(card, addBtn);
     });
   }
 
@@ -9735,6 +9858,9 @@ export function initCustomCatalogProducts() {
   const arrivalsSection = document.getElementById('new-arrivals-section');
   if (arrivalsSection) {
     arrivalsSection.style.display = 'block';
+  }
+  if (arrivalsGrid) {
+    arrivalsGrid.querySelectorAll('.ttv-skeleton-card').forEach(el => el.remove());
   }
 
   // Purged products completely removed from Lagos
@@ -10032,14 +10158,31 @@ export function initCustomCatalogProducts() {
       try {
         localStorage.setItem('thetoysvirago_custom_products', JSON.stringify(customProds));
       } catch (e) {}
+      if (arrivalsGrid) {
+        arrivalsGrid.querySelectorAll('.ttv-skeleton-card').forEach(el => el.remove());
+      }
       applyProducts(customProds);
       if (typeof filterProducts === 'function') {
         filterProducts(false);
       }
     }
   }).catch((e) => {
+    if (arrivalsGrid) {
+      arrivalsGrid.querySelectorAll('.ttv-skeleton-card').forEach(el => el.remove());
+    }
     console.info('[Supabase] Live sync notice:', e.message);
   });
+
+  if (arrivalsGrid && arrivalsGrid.children.length === 0) {
+    arrivalsGrid.innerHTML = Array.from({ length: 4 }, () => `
+      <div class="ttv-skeleton-card" aria-hidden="true">
+        <div class="ttv-skeleton-box" style="width:100%;aspect-ratio:4/5;"></div>
+        <div class="ttv-skeleton-box" style="width:72%;height:14px;"></div>
+        <div class="ttv-skeleton-box" style="width:45%;height:12px;"></div>
+        <div class="ttv-skeleton-box" style="width:100%;height:34px;"></div>
+      </div>
+    `).join('');
+  }
 }
 
 if (typeof window !== 'undefined') {
