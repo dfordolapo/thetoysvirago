@@ -258,7 +258,11 @@ document.addEventListener('DOMContentLoaded', () => {
       ['sceptre-wand', { id: 'sceptre-wand', title: 'The Mini Wand', price: 15000, img: '/assets/product-wand.webp' }],
       ['pulsating-rose', { id: 'pulsating-rose', title: 'Pulsating Rose (Sucker)', price: 25000, img: '/assets/product-rose.webp' }],
       ['lipstick-vibe', { id: 'lipstick-vibe', title: 'Lipstick Vibe', price: 22000, img: '/assets/lipstick-vibe.webp' }],
-      ['bdsm-kit-essentials', { id: 'bdsm-kit-essentials', title: 'Bondage Essentials Kit', price: 35000, img: '/assets/hero-collection.webp' }],
+      ['pocket-bullet', { id: 'pocket-bullet', title: 'Velvet Pocket Bullet', price: 15000, img: '/assets/bullet-vibe-all-colors.webp' }],
+      ['sucking-rabbit', { id: 'sucking-rabbit', title: 'The Sucking Rabbit', price: 35000, img: '/assets/sucking-rabbit.webp' }],
+      ['bdsm-kit-essentials', { id: 'bdsm-kit-essentials', title: 'Bondage Essentials Kit', price: 22000, img: '/assets/10pc-bdsm-1.webp' }],
+      ['sculpted-dildo', { id: 'sculpted-dildo', title: 'The Contour Shaft', price: 15000, img: '/assets/dildo-trio.webp' }],
+      ['c-curve-wearable-vibrator-5272', { id: 'c-curve-wearable-vibrator-5272', title: 'C-Curve Wearable Vibrator', price: 27000, img: '/product-image/c-curve-wearable-vibrator-5272' }],
       ['kailin-water-lube', { id: 'kailin-water-lube', title: 'Pure Water-Based Lube (200ml)', price: 10000, img: '/assets/product-serum.webp' }]
     ]);
     try {
@@ -298,7 +302,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const matched = relIds
       .map((id) => allProds.find((p) => p.id === id) || allProds.find((p) => p.id.includes(id.replace(/^product-/, ''))))
       .filter(Boolean)
-      .slice(0, 3);
+      .slice(0, 8);
     if (!matched.length) return;
 
     const existing = container.querySelector('.article-related-strip');
