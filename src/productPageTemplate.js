@@ -1090,6 +1090,14 @@ export function renderProductPage(product = {}, options = {}) {
       -webkit-overflow-scrolling: touch;
     }
     .promo-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    #promo-input { flex: 1; font-size: 12px !important; }
+    #promo-input::placeholder {
+      font-size: 11.5px !important;
+      color: #94a3b8;
+      opacity: 0.85;
+      font-weight: 400;
+      letter-spacing: normal;
+    }
     .input-field {
       width: 100%; background: var(--white); border: 1px solid var(--border);
       color: var(--ink); padding: 10px 14px; border-radius: var(--r-sm);

@@ -128,6 +128,7 @@ export async function recordSupabaseOrder(order) {
   const client = getSupabaseAdminClient() || supabase;
   if (!client) return { success: false, reason: 'unconfigured' };
   try {
+    const giftNote = (order.gift_note || '').trim();
     // Only include columns that exist in the Supabase 'orders' table
     const safePayload = {
       reference: order.reference,
@@ -141,10 +142,29 @@ export async function recordSupabaseOrder(order) {
       status: order.status || 'awaiting_confirmation'
     };
 
-    const { data, error } = await client
+    if (giftNote) {
+      safePayload.gift_note = giftNote;
+    }
+
+    let { data, error } = await client
       .from('orders')
       .insert([safePayload])
       .select();
+
+    // Fallback if `gift_note` column has not been added to Supabase `orders` yet
+    if (error && giftNote && /gift_note|schema cache|column/i.test(error.message || '')) {
+      const fallbackPayload = {
+        ...safePayload,
+        address: `${safePayload.address}\n[Gift Note: ${giftNote}]`.trim()
+      };
+      delete fallbackPayload.gift_note;
+      const retry = await client
+        .from('orders')
+        .insert([fallbackPayload])
+        .select();
+      data = retry.data;
+      error = retry.error;
+    }
 
     if (error) {
       console.warn('[Supabase] Error saving order:', error.message);

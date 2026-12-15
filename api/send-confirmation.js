@@ -318,6 +318,13 @@ export default async function handler(req, res) {
         <p style="margin: 0; font-size: 14px;"><strong>Delivery Address:</strong> ${order.address || 'Standard Delivery'}</p>
       </div>
 
+      ${(order.gift_note || '').trim() ? `
+      <div style="background: #fff1f2; padding: 12px 16px; margin-bottom: 20px; border-radius: 8px; color: #881337;">
+        <p style="margin: 0 0 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #9f1239;">✍️ Handwritten Gift Note</p>
+        <p style="margin: 0; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap;">"${String(order.gift_note).trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}"</p>
+      </div>
+      ` : ''}
+
       <h3 style="margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; color: #475569;">Items Ordered</h3>
       <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
         <thead>
