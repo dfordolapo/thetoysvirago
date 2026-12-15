@@ -2782,6 +2782,21 @@ function renderOrdersList() {
               <span class="admin-order-info-icon">📍</span>
               <span><strong>Delivery:</strong> ${(order.address || 'Address provided at checkout').replace(/\s*\(Email:[^)]*\)/gi, '').replace(/\s*\[Gift Note:\s*[^\]]+\]/gi, '').trim()}</span>
             </div>
+            ${(() => {
+              const addrNoteMatch = (order.address || '').match(/\[Gift Note:\s*([^\]]+)\]/i);
+              const resolvedGiftNote = (order.gift_note || (addrNoteMatch ? addrNoteMatch[1] : '') || '').trim();
+              if (!resolvedGiftNote) return '';
+              const safeNote = resolvedGiftNote
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+              return `
+                <div class="admin-order-info-item" style="grid-column: 1 / -1;">
+                  <span class="admin-order-info-icon">✍️</span>
+                  <span><strong>Gift Note:</strong> "${safeNote}"</span>
+                </div>
+              `;
+            })()}
           </div>
 
           <!-- Items Box -->
@@ -2793,22 +2808,6 @@ function renderOrdersList() {
               ${itemsListHtml}
             </div>
           </div>
-
-          ${(() => {
-            const addrNoteMatch = (order.address || '').match(/\[Gift Note:\s*([^\]]+)\]/i);
-            const resolvedGiftNote = (order.gift_note || (addrNoteMatch ? addrNoteMatch[1] : '') || '').trim();
-            if (!resolvedGiftNote) return '';
-            const safeNote = resolvedGiftNote
-              .replace(/&/g, '&amp;')
-              .replace(/</g, '&lt;')
-              .replace(/>/g, '&gt;');
-            return `
-              <div style="margin-top: 10px; background: #fff1f2; border-radius: 8px; padding: 10px 12px; color: #881337; font-size: 12.5px; line-height: 1.45;">
-                <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #9f1239; margin-bottom: 3px;">✍️ Handwritten Gift Note</div>
-                <div style="white-space: pre-wrap;">"${safeNote}"</div>
-              </div>
-            `;
-          })()}
         </div>
 
         <!-- Card Footer (Total on left, Action Button on right) -->
