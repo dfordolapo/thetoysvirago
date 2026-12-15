@@ -5977,7 +5977,7 @@ body.cart-open {
   #checkout-modal .zone-select,
   .co-form .input-field,
   .zone-select {
-    font-size: 16px !important;
+    font-size: 13px !important;
   }
 
   /* Compact & Refined Checkout Modal Form on Mobile */
@@ -5995,7 +5995,7 @@ body.cart-open {
   }
 
   .cart-gift-note-input-wrap textarea {
-    font-size: 16px !important;
+    font-size: 12.5px !important;
     padding: 8px 10px !important;
   }
 
@@ -6014,7 +6014,7 @@ body.cart-open {
   .zone-select {
     padding: 7px 8px !important;
     min-height: 38px !important;
-    font-size: 16px !important;
+    font-size: 13px !important;
   }
 
   #checkout-modal .zone-select option,
