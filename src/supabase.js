@@ -373,8 +373,8 @@ export async function upsertSupabaseProduct(product) {
       .upsert([payload], { onConflict: 'id' })
       .select();
 
-    const optionalColumns = ['media', 'sizes'];
-    const missingColumnPattern = /Could not find the '([^']+)' column|column "([^"]+)" does not exist/;
+    const optionalColumns = ['media', 'sizes', 'variants', 'specs', 'original_price', 'tagline', 'badge', 'updated_at', 'in_stock'];
+    const missingColumnPattern = /Could not find the '([^']+)' column|column "([^"]+)"(?: of relation "[^"]+")? does not exist/i;
 
     for (const _ of optionalColumns) {
       if (!error) break;

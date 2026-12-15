@@ -1427,6 +1427,8 @@ async function handleSaveProduct(shouldRedirectToShop = false) {
         const res = await upsertSupabaseProduct(productData);
         if (res.success) {
           liveUploaded = true;
+          const syncBox = document.getElementById('product-upload-sync-status');
+          if (syncBox) syncBox.remove();
           if (productData.inStock) {
             const notif = await notifyPendingRestockSubscribers(id, title);
             if (notif && notif.notifiedCount > 0) {
@@ -1436,11 +1438,17 @@ async function handleSaveProduct(shouldRedirectToShop = false) {
           showToast(`✓ "${title}" is now LIVE! <a href="/products/${encodeURIComponent(id)}" target="_blank" rel="noopener">View Product &rarr;</a>`, true);
         } else {
           console.warn('[Supabase] Sync notice:', res.error || res.reason);
-          showToast(`Saved locally. Supabase: ${res.error || res.reason || 'Check connection'}`, false, 'warning');
+          const errDetail = res.isRlsError
+            ? 'Supabase permission blocked (RLS). Open Admin Settings and paste your Supabase Service Role Key for this device.'
+            : (res.error || res.reason || 'Check connection');
+          showProductUploadSyncNotice(errDetail);
+          showToast(`Saved locally. Supabase: ${errDetail}`, false, 'warning');
         }
       } catch (err) {
         console.error('[Supabase] Unexpected upload error:', err);
-        showToast(`Saved locally. Supabase upload error: ${err?.message || 'Check connection'}`, false, 'warning');
+        const errDetail = err?.message || 'Check connection';
+        showProductUploadSyncNotice(errDetail);
+        showToast(`Saved locally. Supabase upload error: ${errDetail}`, false, 'warning');
       }
     } else {
       showToast(`Saved "${title}" to Catalog. <a href="/products/${encodeURIComponent(id)}" target="_blank" rel="noopener">View Product &rarr;</a>`, true);
@@ -2155,9 +2163,23 @@ function showToast(message, isHtml = false, type = null) {
   }
   toast.classList.add('show');
   clearTimeout(toastTimeout);
+  const duration = isHtml ? 6500 : (toastType === 'warning' || toastType === 'error' ? 7000 : 3400);
   toastTimeout = setTimeout(() => {
     toast.classList.remove('show');
-  }, isHtml ? 6500 : 3400);
+  }, duration);
+}
+
+function showProductUploadSyncNotice(detail) {
+  if (!productForm) return;
+  let box = document.getElementById('product-upload-sync-status');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'product-upload-sync-status';
+    box.style.cssText = 'margin-top: 12px; padding: 11px 14px; border-radius: 8px; background: #fff1f2; color: #881337; font-size: 12.5px; line-height: 1.45;';
+    productForm.appendChild(box);
+  }
+  const safeDetail = String(detail || 'Unknown error').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  box.innerHTML = `<strong style="color:#9f1239;">Saved locally only - Supabase sync failed:</strong> ${safeDetail}`;
 }
 
 function initCustomAdminSelects() {
