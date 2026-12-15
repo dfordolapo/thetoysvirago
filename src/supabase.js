@@ -344,8 +344,6 @@ export async function upsertSupabaseProduct(product) {
       }) : [],
       sizes: Array.isArray(product.sizes) ? product.sizes : [],
       media: Array.isArray(product.media) ? product.media : [{ type: 'image', src: product.img || product.image || '', label: product.title }],
-      region: product.region || (product.isAbuja ? 'abuja' : 'all'),
-      is_abuja: Boolean(product.isAbuja || product.region === 'abuja'),
       in_stock: product.inStock !== false,
       updated_at: new Date().toISOString()
     };
@@ -355,7 +353,7 @@ export async function upsertSupabaseProduct(product) {
       .upsert([payload], { onConflict: 'id' })
       .select();
 
-    const optionalColumns = ['media', 'sizes', 'region', 'is_abuja'];
+    const optionalColumns = ['media', 'sizes'];
     const missingColumnPattern = /Could not find the '([^']+)' column|column "([^"]+)" does not exist/;
 
     for (const _ of optionalColumns) {

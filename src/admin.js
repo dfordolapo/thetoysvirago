@@ -1325,8 +1325,13 @@ async function handleSaveProduct(shouldRedirectToShop = false) {
     ? [...currentMediaList]
     : [{ type: 'image', src: imgSrc, label: title }];
 
-  if (!title || price <= 0 || !desc) {
-    showToast('Please provide a product title, price, and description.');
+  const variantPricesForCheck = currentVariants
+    .filter(v => v.hasCustomPrice && typeof v.price === 'number' && !isNaN(v.price) && v.price > 0)
+    .map(v => v.price);
+  const checkPrice = (price === 0 && variantPricesForCheck.length > 0) ? Math.min(...variantPricesForCheck) : price;
+
+  if (!title || checkPrice <= 0 || !desc) {
+    showToast('Please provide a product title, price, and description.', false, 'warning');
     return;
   }
 
@@ -1430,12 +1435,12 @@ async function handleSaveProduct(shouldRedirectToShop = false) {
           }
           showToast(`✓ "${title}" is now LIVE! <a href="/products/${encodeURIComponent(id)}" target="_blank" rel="noopener">View Product &rarr;</a>`, true);
         } else {
-          console.warn('[Supabase] Sync notice:', res.error);
-          showToast(`Saved locally. Supabase: ${res.error || 'Check connection'}`);
+          console.warn('[Supabase] Sync notice:', res.error || res.reason);
+          showToast(`Saved locally. Supabase: ${res.error || res.reason || 'Check connection'}`, false, 'warning');
         }
       } catch (err) {
         console.error('[Supabase] Unexpected upload error:', err);
-        showToast(`Saved locally. Supabase upload error.`);
+        showToast(`Saved locally. Supabase upload error: ${err?.message || 'Check connection'}`, false, 'warning');
       }
     } else {
       showToast(`Saved "${title}" to Catalog. <a href="/products/${encodeURIComponent(id)}" target="_blank" rel="noopener">View Product &rarr;</a>`, true);
