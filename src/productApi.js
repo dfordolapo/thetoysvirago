@@ -65,7 +65,8 @@ export async function fetchSupabaseProduct(id) {
   if (!Array.isArray(rows) || !rows.length) return null;
 
   const product = rows[0];
-  if (!product || product.badge === '__DELETED__' || product.region === 'deleted') return null;
+  if (!product) return null;
+  if (product.badge === '__DELETED__' || product.region === 'deleted') return { __deleted: true };
   const mediaMeta = [];
   for (let index = 0; index < MEDIA_META_LIMIT; index++) {
     const label = product[`media${index}_label`];

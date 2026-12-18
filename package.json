@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/update-favicons.cjs",
+    "prebuild": "node scripts/update-favicons.cjs && node scripts/sync-base-catalog.cjs",
     "build": "vite build && node scripts/add-product-detail-links.cjs && node scripts/generate-blog-pages.cjs && node scripts/generate-og-cover.cjs && node scripts/generate-gift-og-cover.cjs && node scripts/generate-product-pages.cjs",
     "preview": "vite preview",
     "test": "node scripts/verify-site.mjs && node --test tests/*.test.js"

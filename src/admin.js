@@ -1669,7 +1669,13 @@ async function toggleProductStock(id, inStock) {
   }
   updateStats();
   if (isSupabaseConfigured) {
-    const res = await updateSupabaseProductStock(id, inStock);
+    let res = await updateSupabaseProductStock(id, inStock);
+    // If hardcoded product is not yet a row in Supabase, upsert it so stock status goes live
+    if (res.success && res.updatedCount === 0 && prod) {
+      const compacted = await ensureCompactProductPayload({ ...prod, inStock });
+      const upsertRes = await upsertSupabaseProduct(compacted);
+      res = upsertRes.success ? { success: true } : { success: false, reason: upsertRes.error || upsertRes.reason };
+    }
     if (res.success) {
       showToast(`${prod ? prod.title : id} marked ${inStock ? 'In Stock' : 'Unavailable'} on live store.`);
       if (inStock) {
@@ -1719,8 +1725,21 @@ async function loadProductIntoForm(prod) {
   if (!activeMedia && isSupabaseConfigured && prod.id) {
     try {
       const fullProd = await getSupabaseProductById(prod.id);
-      if (fullProd && Array.isArray(fullProd.media) && fullProd.media.length > 0) {
-        activeMedia = fullProd.media;
+      if (fullProd) {
+        if (Array.isArray(fullProd.media) && fullProd.media.length > 0) {
+          activeMedia = fullProd.media;
+        }
+        if (Array.isArray(fullProd.specs)) {
+          fullProd.specs.forEach((s) => {
+            const str = typeof s === 'string' ? s : `${s?.label || ''}: ${s?.value || ''}`;
+            const idx = str.indexOf(':');
+            if (idx === -1) return;
+            const k = str.slice(0, idx).trim().toLowerCase();
+            const v = str.slice(idx + 1).trim();
+            if (k === 'material' && materialInput && !materialInput.value && v) materialInput.value = v;
+            if ((k === 'sensation' || k === 'acoustics') && acousticsInput && !acousticsInput.value && v) acousticsInput.value = v;
+          });
+        }
       }
     } catch (e) {}
   }
@@ -1950,6 +1969,7 @@ async function refreshCatalogData(pinnedProduct = null) {
             region: rp.region || (rp.is_abuja ? 'abuja' : 'all'),
             isAbuja: rp.is_abuja === true || rp.region === 'abuja' || /abuja/i.test(rp.badge || ''),
             price: Number(rp.price) || 0,
+            originalPrice: rp.original_price ? Number(rp.original_price) : null,
             priceStr: `₦${Number(rp.price).toLocaleString()}`,
             img: rp.image || '/assets/category-lingerie.webp',
             desc: rp.description || '',
@@ -1966,32 +1986,56 @@ async function refreshCatalogData(pinnedProduct = null) {
     }
   }
 
-  // Load from static products list if present
-  try {
-    const res = await fetch('/new-products-data.json');
-    if (res.ok) {
+  // Load ALL hardcoded storefront products (bestsellers + shop catalog) plus legacy static JSON
+  baseStaticProductIds = new Set();
+  const staticSources = ['/base-catalog-data.json', '/new-products-data.json'];
+  for (const srcUrl of staticSources) {
+    try {
+      const res = await fetch(srcUrl);
+      if (!res.ok) continue;
       const baseProds = await res.json();
-      baseStaticProductIds = new Set(baseProds.map(bp => bp.id).filter(Boolean));
-      baseProds.filter(bp => bp.id !== 'crystal-glass-plugs' && bp.id !== 'crystal-dual-dildo' && !deletedIds.has(bp.id)).forEach(bp => {
+      if (!Array.isArray(baseProds)) continue;
+      baseProds.forEach(bp => {
+        if (!bp || !bp.id) return;
+        baseStaticProductIds.add(bp.id);
+        if (bp.id === 'crystal-glass-plugs' || bp.id === 'crystal-dual-dildo' || deletedIds.has(bp.id)) return;
         if (!mergedMap.has(bp.id)) {
           mergedMap.set(bp.id, {
             id: bp.id,
             title: bp.title,
             category: bp.category || 'toys',
-            sku: bp.sku || `TOYS · ${bp.id.slice(0, 4)}`,
+            sku: bp.sku || `${(bp.category || 'toys').toUpperCase()} · ${bp.id.slice(0, 4)}`,
             badge: bp.badge || '',
             tagline: bp.pun || bp.tagline || '',
+            region: bp.region || (bp.isAbuja ? 'abuja' : 'all'),
+            isAbuja: Boolean(bp.isAbuja || bp.region === 'abuja'),
+            isBestseller: Boolean(bp.isBestseller),
             price: Number(bp.price) || 0,
+            originalPrice: bp.originalPrice ? Number(bp.originalPrice) : null,
             priceStr: bp.priceStr || `₦${Number(bp.price).toLocaleString()}`,
             img: bp.img || '/assets/product-rose.webp',
             desc: bp.desc || '',
-            inStock: true
+            specs: Array.isArray(bp.specs) ? bp.specs : [],
+            variants: Array.isArray(bp.variants) ? bp.variants : [],
+            sizes: Array.isArray(bp.sizes) ? bp.sizes : (bp.category === 'lingerie' ? ['S', 'M', 'L'] : []),
+            media: Array.isArray(bp.media) && bp.media.length > 0 ? bp.media : (bp.img ? [{ type: 'image', src: bp.img, label: bp.title }] : []),
+            material: bp.material || '',
+            acoustics: bp.acoustics || '',
+            inStock: bp.inStock !== false
           });
+        } else {
+          // Enrich Supabase lightweight summary with hardcoded fallback material/acoustics/isBestseller
+          const existing = mergedMap.get(bp.id);
+          if (existing) {
+            if (!existing.material && bp.material) existing.material = bp.material;
+            if (!existing.acoustics && bp.acoustics) existing.acoustics = bp.acoustics;
+            if (bp.isBestseller) existing.isBestseller = true;
+          }
         }
       });
+    } catch (err) {
+      console.warn(`[Admin] Could not load static catalog ${srcUrl}:`, err);
     }
-  } catch (err) {
-    console.warn('[Admin] Could not load base catalog JSON:', err);
   }
 
   deletedIds.forEach(delId => mergedMap.delete(delId));

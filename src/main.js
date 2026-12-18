@@ -9937,6 +9937,79 @@ export function initCustomCatalogProducts() {
     }
   }
 
+  function syncLiveProductToStaticDomCard(card, prod) {
+    if (!card || !prod) return;
+    const available = prod.inStock !== false && prod.in_stock !== false;
+
+    if (prod.category) {
+      card.dataset.category = prod.category === 'lubes' ? 'wellness' : prod.category;
+    }
+
+    const nameEl = card.querySelector('.product-name');
+    if (nameEl && prod.title) {
+      const nameLink = nameEl.querySelector('a');
+      if (nameLink) nameLink.textContent = prod.title;
+      else nameEl.textContent = prod.title;
+    }
+
+    const imgEl = card.querySelector('.product-img');
+    if (imgEl) {
+      if (prod.img) imgEl.src = prod.img;
+      if (prod.title) imgEl.alt = prod.title;
+    }
+
+    const basePrice = Number(prod.price) || 0;
+    const origPrice = Number(prod.originalPrice || prod.original_price || 0);
+    const variantPrices = Array.isArray(prod.variants)
+      ? prod.variants.filter(v => v && v.hasCustomPrice && Number(v.price) > 0).map(v => Number(v.price))
+      : [];
+    const hasDiffVariantPrices = variantPrices.length > 1 && new Set(variantPrices).size > 1;
+    const displayPriceStr = hasDiffVariantPrices
+      ? `From ₦${Math.min(...variantPrices).toLocaleString()}`
+      : (prod.priceStr || `₦${basePrice.toLocaleString()}`);
+
+    const priceEl = card.querySelector('.product-price');
+    if (priceEl && basePrice > 0) {
+      if (origPrice > basePrice) {
+        priceEl.innerHTML = `<span class="price-was" style="text-decoration:line-through;opacity:0.55;font-size:0.82em;margin-right:6px;">₦${origPrice.toLocaleString()}</span>${displayPriceStr}`;
+      } else {
+        priceEl.textContent = displayPriceStr;
+      }
+    }
+
+    const badgeEl = card.querySelector('.product-badge');
+    if (badgeEl && prod.badge) {
+      badgeEl.dataset.origBadge = prod.badge;
+      if (available) badgeEl.textContent = prod.badge;
+    }
+
+    const addBtn = card.querySelector('.btn-add-cart');
+    if (addBtn) {
+      if (prod.title) {
+        addBtn.dataset.baseTitle = prod.title;
+        const activeSize = addBtn.dataset.selectedSize;
+        const activeColor = addBtn.dataset.selectedColor;
+        if (activeSize && activeColor && activeColor !== activeSize) {
+          addBtn.dataset.title = `${prod.title} (${activeSize} · ${activeColor})`;
+        } else if (activeSize) {
+          addBtn.dataset.title = `${prod.title} (${activeSize})`;
+        } else if (activeColor) {
+          addBtn.dataset.title = `${prod.title} (${activeColor})`;
+        } else {
+          addBtn.dataset.title = prod.title;
+        }
+      }
+      if (basePrice > 0) {
+        addBtn.dataset.price = String(basePrice);
+      }
+      if (prod.img) {
+        addBtn.dataset.img = prod.img;
+      }
+    }
+
+    applyStockStateToDomCard(card, available);
+  }
+
   function applyProducts(prods) {
     prods.forEach((prod) => {
       PRODUCT_DATABASE[prod.id] = {
@@ -9964,9 +10037,9 @@ export function initCustomCatalogProducts() {
           : [{ type: 'image', src: prod.img, label: prod.title }]
       };
 
-      // Sync live stock state onto any already-rendered static cards on the page
+      // Sync live title, price, badge, image, and stock state onto any already-rendered static cards (e.g. Homepage Bestsellers)
       document.querySelectorAll(`.product-card[data-id="${prod.id}"]`).forEach(existingCard => {
-        applyStockStateToDomCard(existingCard, prod.inStock !== false && prod.in_stock !== false);
+        syncLiveProductToStaticDomCard(existingCard, prod);
       });
 
       GENERAL_PRODUCT_TERMS[prod.id] = `${prod.title} ${prod.category} ${prod.tagline || ''} ${prod.desc || ''} lingerie underwear boudoir lace bra panties corset`;
@@ -10030,7 +10103,14 @@ export function initCustomCatalogProducts() {
     }
 
     if (arrivalsGrid) {
-      const freshFiltered = eligibleMain.filter(p => p && p.id !== 'couples-card-vault' && !/boudoir card vault|talk, flirt/i.test(p.title || ''));
+      const bestsellerIds = new Set(
+        Array.from(document.querySelectorAll('.bestsellers-grid .product-card[data-id]'))
+          .map(el => el.dataset.id)
+          .filter(Boolean)
+      );
+      const freshFiltered = eligibleMain.filter(
+        p => p && !bestsellerIds.has(p.id) && p.id !== 'couples-card-vault' && !/boudoir card vault|talk, flirt/i.test(p.title || '')
+      );
       if (freshFiltered.length > 0) {
         arrivalsGrid.innerHTML = '';
         const itemsToShow = freshFiltered.slice(0, 8);
@@ -10053,7 +10133,7 @@ export function initCustomCatalogProducts() {
   // 2. Background sync with Supabase without polluting main Lagos grid with purged or Abuja products
   // Use a lightweight column list (never bulk-select image/media data URLs) and serve product
   // images through the on-demand /product-image endpoint instead.
-  const supabaseImageUrl = (id) => '/product-image/' + encodeURIComponent(id);
+  const supabaseImageUrl = (id, version = '') => '/product-image/' + encodeURIComponent(id) + (version ? '?v=' + encodeURIComponent(version) : '');
   const catalogColumns = 'id, title, category, badge, tagline, price, original_price, description, specs, in_stock, variants, sizes, updated_at';
   getSupabaseProducts(catalogColumns)
     .then((remoteProds) => {
@@ -10108,7 +10188,7 @@ export function initCustomCatalogProducts() {
           price: Number(rp.price) || 0,
           priceStr: '₦' + Number(rp.price).toLocaleString(),
           originalPrice: rp.original_price ? Number(rp.original_price) : null,
-          img: supabaseImageUrl(rp.id),
+          img: supabaseImageUrl(rp.id, rp.updated_at || ''),
           desc: rp.description || '',
           specs: Array.isArray(rp.specs) ? rp.specs.map(s => {
             let lbl = '';
@@ -10144,7 +10224,7 @@ export function initCustomCatalogProducts() {
             };
           }) : [],
           sizes: Array.isArray(rp.sizes) ? rp.sizes : (rp.category === 'lingerie' ? ['S', 'M', 'L'] : []),
-          media: [{ type: 'image', src: supabaseImageUrl(rp.id), label: rp.title }],
+          media: [{ type: 'image', src: supabaseImageUrl(rp.id, rp.updated_at || ''), label: rp.title }],
           material: 'Body-Safe Luxury Materials',
           acoustics: 'Discreet Sensation',
           inStock: rp.in_stock !== false

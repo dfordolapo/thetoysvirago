@@ -69,59 +69,19 @@ async function loadProducts() {
 }
 
 async function generateProductPages() {
-  const { renderProductPage } = await import('../src/productPageTemplate.js');
-  const { buildImageList } = await import('../src/productMedia.js');
-
-  const { db, liveIds } = await loadProducts();
+  const { db } = await loadProducts();
   const distProductsDir = path.join(rootDir, 'dist', 'products');
-  fs.mkdirSync(distProductsDir, { recursive: true });
 
-  let generatedCount = 0;
-  let dynamicCount = 0;
-
-  for (const [key, rawProduct] of Object.entries(db)) {
-    if (!rawProduct || !rawProduct.title) continue;
-
-    const id = String(rawProduct.id || key);
-    if (!id || /[\\/]/.test(id)) continue;
-
-    // Supabase-backed products win at request time (Vercel filesystem
-    // precedence means a static file here would permanently shadow the API).
-    if (liveIds.has(id)) {
-      dynamicCount++;
-      continue;
-    }
-
-    const product = { ...rawProduct, id };
-    const localImages = [];
-
-    buildImageList(product).forEach((src, index) => {
-      if (typeof src !== 'string' || !src.trim()) return;
-      if (src.startsWith('data:image/')) {
-        const localPath = materializeDataImage(id, src, index);
-        if (localPath) localImages.push(localPath);
-        return;
-      }
-      localImages.push(src.trim());
-    });
-
-    const absoluteImages = localImages.map((src) =>
-      src.startsWith('http') ? src : `${BASE_URL}${src.startsWith('/') ? '' : '/'}${src}`
-    );
-
-    const html = renderProductPage(product, {
-      siteUrl: BASE_URL,
-      pageUrl: `${BASE_URL}/products/${encodeURIComponent(id)}`,
-      imageUrls: absoluteImages
-    });
-
-    fs.writeFileSync(path.join(distProductsDir, `${id}.html`), html, 'utf8');
-    generatedCount++;
+  // Remove any stale static product pages so Vercel always routes /products/:id
+  // through api/product-page.js (which serves live Supabase edits immediately and
+  // falls back to scripts/products-db.json for unedited hardcoded products).
+  if (fs.existsSync(distProductsDir)) {
+    fs.rmSync(distProductsDir, { recursive: true, force: true });
   }
 
+  const totalCount = Object.values(db).filter((p) => p && p.title).length;
   console.log(
-    `Generated ${generatedCount} static product pages in dist/products/ with Product schema + image tags. ` +
-    `${dynamicCount} live Supabase products are rendered on demand by api/product-page.js.`
+    `All ${totalCount} catalog products (hardcoded + Supabase) are served dynamically by api/product-page.js so Admin edits go live immediately.`
   );
 }
 

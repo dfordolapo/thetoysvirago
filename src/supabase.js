@@ -428,15 +428,27 @@ export async function updateSupabaseProductStock(id, inStock) {
   const client = getSupabaseAdminClient();
   if (!client || !id) return { success: false, reason: 'unconfigured' };
   try {
-    const { error } = await client
+    let activeClient = client;
+    let { data, error } = await activeClient
       .from('products')
       .update({ in_stock: Boolean(inStock), updated_at: new Date().toISOString() })
-      .eq('id', id);
+      .eq('id', id)
+      .select('id');
+    if (error && activeClient !== supabase && supabase && /invalid api key|jwt|unauthorized|401|signature/i.test(String(error.message || ''))) {
+      activeClient = supabase;
+      const retry = await activeClient
+        .from('products')
+        .update({ in_stock: Boolean(inStock), updated_at: new Date().toISOString() })
+        .eq('id', id)
+        .select('id');
+      data = retry.data;
+      error = retry.error;
+    }
     if (error) {
       console.warn('[Supabase] updateSupabaseProductStock failed:', error.message);
       return { success: false, reason: error.message };
     }
-    return { success: true };
+    return { success: true, updatedCount: Array.isArray(data) ? data.length : 0 };
   } catch (err) {
     return { success: false, reason: err.message };
   }
