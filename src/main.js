@@ -722,17 +722,16 @@ function getCardSoldAt(card) {
 
 function getCardUploadedAt(card) {
   const id = getCardId(card);
-  const dbEntry = typeof PRODUCT_DATABASE !== 'undefined' ? PRODUCT_DATABASE[id] : null;
-  const value = card.dataset.updatedAt || card.dataset.createdAt || dbEntry?.updatedAt || dbEntry?.createdAt || productActivity[id]?.updatedAt || 0;
+  const value = card.dataset.updatedAt || card.dataset.createdAt || productActivity[id]?.updatedAt || 0;
   const time = Date.parse(value);
   return Number.isFinite(time) ? time : 0;
 }
 
 function getCardDropRank(card) {
-  if (card.dataset.isRemote === 'true') return 3;
+  if (card.dataset.isRemote === 'true') return 10000;
   const badge = (card.querySelector('.product-badge')?.textContent || '').toLowerCase();
   const sku = (card.dataset.sku || card.querySelector('.product-sku')?.textContent || '').toLowerCase();
-  if (badge.includes('drop') || sku.includes('drop')) return 2;
+  if (badge.includes('drop') || sku.includes('drop')) return 5000;
   const skuNumber = parseInt(sku.match(/\d+/)?.[0] || '0', 10);
   return skuNumber > 0 ? skuNumber : 0;
 }
@@ -9947,6 +9946,10 @@ export function initCustomCatalogProducts() {
   function syncLiveProductToStaticDomCard(card, prod) {
     if (!card || !prod) return;
     const available = prod.inStock !== false && prod.in_stock !== false;
+    if (prod.isRemote === true) card.dataset.isRemote = 'true';
+    const liveUploadedAt = prod.updatedAt || prod.updated_at || prod.createdAt || prod.created_at || '';
+    const parsedLiveAt = Date.parse(liveUploadedAt);
+    if (Number.isFinite(parsedLiveAt)) card.dataset.updatedAt = new Date(parsedLiveAt).toISOString();
 
     if (prod.category) {
       card.dataset.category = prod.category === 'lubes' ? 'wellness' : prod.category;
@@ -10012,6 +10015,106 @@ export function initCustomCatalogProducts() {
       if (prod.img) {
         addBtn.dataset.img = prod.img;
       }
+    }
+
+    const variants = Array.isArray(prod.variants) ? prod.variants.filter(v => v && v.name) : [];
+    const sizes = Array.isArray(prod.sizes) ? prod.sizes.filter(Boolean) : [];
+    const bodyEl = card.querySelector('.product-body');
+    if (bodyEl && (variants.length > 0 || sizes.length > 0)) {
+      const isColorVar = (v) => {
+        const name = String(v.name || '').trim();
+        if (!name || /\(.*\)|\bpack\b|\bpiece\b|\bsize\b|\bthrust|\brotat/i.test(name)) return false;
+        return isRecognizedColorName(name);
+      };
+      const allColors = variants.length > 0 && variants.every(isColorVar);
+      const vPrices = variants.map(v => Number(v.price) || 0).filter(p => p > 0);
+      const diffVPrices = new Set(vPrices).size > 1;
+      const useOptionPills = variants.length > 0 && !allColors && variants.some(v => !isColorVar(v) || diffVPrices);
+
+      // Remove existing swatch / pill rows before rendering live variants
+      bodyEl.querySelectorAll('.color-row, .size-row').forEach(el => el.remove());
+
+      const insertBeforeEl = addBtn || null;
+
+      if (useOptionPills) {
+        const pillRow = document.createElement('div');
+        pillRow.className = 'color-row size-row variant-options-row';
+        pillRow.innerHTML = variants.map((v) => {
+          const isCol = isColorVar(v);
+          const hasSpecificPrice = !isCol && Number(v.price) > 0;
+          const vPrice = hasSpecificPrice ? Number(v.price) : basePrice;
+          const vPriceStr = hasSpecificPrice ? (v.priceStr || `₦${vPrice.toLocaleString()}`) : '';
+          const priceAttrs = hasSpecificPrice ? `data-price="${vPrice}" data-pricestr="${vPriceStr}"` : '';
+          return `<button type="button" class="size-pill" data-size="${v.name}" ${priceAttrs} ${v.img ? `data-img="${v.img}"` : ''}>${v.name}</button>`;
+        }).join('') + '<span class="color-name"></span>';
+        bodyEl.insertBefore(pillRow, insertBeforeEl);
+      } else if (variants.length > 0) {
+        const colorRow = document.createElement('div');
+        colorRow.className = 'color-row';
+        colorRow.innerHTML = variants.map((v) => {
+          const hex = resolveColorHex(v.color, v.name);
+          const borderStyle = isLightColor(hex) ? 'border: 1px solid #cbd5e1;' : '';
+          return `<button type="button" class="color-dot" data-color="${v.name}" ${v.img ? `data-img="${v.img}"` : ''} title="${v.name}" style="background:${hex}; ${borderStyle}"></button>`;
+        }).join('') + '<span class="color-name"></span>';
+        bodyEl.insertBefore(colorRow, insertBeforeEl);
+      }
+
+      if (!useOptionPills && sizes.length > 0) {
+        const sizeRow = document.createElement('div');
+        sizeRow.className = 'size-row';
+        sizeRow.innerHTML = sizes.map((s) => `<button type="button" class="size-pill" data-size="${s}">${s}</button>`).join('');
+        bodyEl.insertBefore(sizeRow, insertBeforeEl);
+      }
+
+      // Wire newly rendered color dots
+      bodyEl.querySelectorAll('.color-dot').forEach((dot) => {
+        dot.addEventListener('click', (e) => {
+          e.stopPropagation();
+          bodyEl.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+          dot.classList.add('active');
+          const lbl = bodyEl.querySelector('.color-name');
+          if (lbl) lbl.textContent = dot.dataset.color || '';
+          if (dot.dataset.img && imgEl) {
+            imgEl.src = dot.dataset.img;
+            if (addBtn) addBtn.dataset.img = dot.dataset.img;
+          }
+          if (addBtn) {
+            addBtn.dataset.selectedColor = dot.dataset.color || '';
+            const baseT = (addBtn.dataset.baseTitle || prod.title || '').replace(/\s*\([^)]*\)$/, '').trim();
+            const actSize = addBtn.dataset.selectedSize;
+            addBtn.dataset.title = actSize ? `${baseT} (${actSize} · ${dot.dataset.color})` : `${baseT} (${dot.dataset.color})`;
+          }
+        });
+      });
+
+      // Wire newly rendered size / option pills
+      bodyEl.querySelectorAll('.size-pill').forEach((pill) => {
+        pill.addEventListener('click', (e) => {
+          e.stopPropagation();
+          bodyEl.querySelectorAll('.size-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          const chosen = pill.dataset.size || pill.textContent.trim();
+          if (pill.dataset.img && imgEl) {
+            imgEl.src = pill.dataset.img;
+            if (addBtn) addBtn.dataset.img = pill.dataset.img;
+          }
+          if (pill.dataset.price) {
+            const pVal = parseFloat(pill.dataset.price);
+            const pStr = pill.dataset.pricestr || `₦${pVal.toLocaleString()}`;
+            if (priceEl) priceEl.textContent = pStr;
+            if (addBtn) {
+              addBtn.dataset.price = String(pVal);
+              addBtn.dataset.pricestr = pStr;
+            }
+          }
+          if (addBtn) {
+            addBtn.dataset.selectedSize = chosen;
+            const baseT = (addBtn.dataset.baseTitle || prod.title || '').replace(/\s*\([^)]*\)$/, '').trim();
+            const actCol = addBtn.dataset.selectedColor;
+            addBtn.dataset.title = (actCol && actCol !== chosen) ? `${baseT} (${chosen} · ${actCol})` : `${baseT} (${chosen})`;
+          }
+        });
+      });
     }
 
     applyStockStateToDomCard(card, available);
