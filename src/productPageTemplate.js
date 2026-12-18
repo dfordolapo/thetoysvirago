@@ -2202,12 +2202,12 @@ export function renderProductPage(product = {}, options = {}) {
       stroke-width: 2px;
     }
 
-    /* ── MAIN SITE FOOTER ── */
+    /* ── MAIN SITE FOOTER (MATCHES HOMEPAGE) ── */
     .footer {
       background: #ffffff !important;
       padding: 64px 0 36px;
-      color: var(--ink) !important;
-      border-top: none;
+      color: #0c0c0e !important;
+      border-top: 1px solid rgba(0, 0, 0, 0.06) !important;
       overflow: hidden;
       width: 100%;
     }
@@ -2230,9 +2230,13 @@ export function renderProductPage(product = {}, options = {}) {
       max-width: 360px;
       width: 100%;
     }
+    .footer-right {
+      width: 100%;
+      max-width: 360px;
+    }
     .footer-right h5, .footer-left h5 {
       font-family: var(--serif, 'Cormorant Garamond', Georgia, serif);
-      font-size: 19px;
+      font-size: 18px;
       margin-bottom: 14px;
       color: var(--ink);
       letter-spacing: -0.01em;
@@ -2258,23 +2262,94 @@ export function renderProductPage(product = {}, options = {}) {
       cursor: pointer;
       font-size: 11px;
     }
-    .footer-right ul {
+    .footer-accordions {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      width: 100%;
+    }
+    .footer-accordion {
+      border-bottom: 1px solid rgba(12, 12, 14, 0.1);
+    }
+    .footer-accordion-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      font-family: var(--serif, 'Cormorant Garamond', Georgia, serif);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      cursor: pointer;
       list-style: none;
-      padding: 0;
+      user-select: none;
+      transition: color 0.15s ease;
+    }
+    .footer-accordion-trigger::-webkit-details-marker {
+      display: none;
+    }
+    .footer-accordion-trigger:hover {
+      color: var(--ruby);
+    }
+    .footer-accordion-chevron {
+      flex-shrink: 0;
+      color: var(--muted);
+      transition: transform 0.22s ease, color 0.15s ease;
+    }
+    .footer-accordion[open] .footer-accordion-chevron {
+      transform: rotate(180deg);
+      color: var(--ruby);
+    }
+    .footer-right ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 24px;
+      list-style: none;
+      padding: 2px 0 14px;
       margin: 0;
     }
-    .footer-right ul a {
+    .footer-right ul a,
+    .footer-right ul .policy-legal-link {
       font-size: 13.5px;
       color: var(--muted);
       font-weight: 500;
       text-decoration: none;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
       transition: color 0.15s ease;
     }
-    .footer-right ul a:hover {
+    .footer-right ul a:hover,
+    .footer-right ul .policy-legal-link:hover {
       color: var(--ruby);
+    }
+    .footer .btn.btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--ink);
+      border: 1.5px solid var(--border-d, rgba(0, 0, 0, 0.16));
+      border-radius: 8px !important;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .footer .btn.btn-outline:hover {
+      border-color: var(--ruby);
+      color: var(--ruby);
+      transform: translateY(-1px);
     }
     .footer-massive-logo {
       font-family: var(--serif, 'Cormorant Garamond', Georgia, serif);
@@ -2303,14 +2378,15 @@ export function renderProductPage(product = {}, options = {}) {
     }
     .footer-bottom {
       display: flex;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
       border-top: 1px solid var(--border);
-      padding-top: 24px;
+      padding-top: 22px;
       font-size: 13px;
       color: var(--muted);
       flex-wrap: wrap;
       gap: 14px;
+      text-align: center;
     }
     .footer-legal {
       display: flex;
@@ -2677,31 +2753,39 @@ export function renderProductPage(product = {}, options = {}) {
 
     @media (max-width: 640px) {
       .footer {
-        padding: 44px 0 28px !important;
+        padding: 28px 0 32px !important;
+      }
+      .footer .section-inner {
+        padding: 0 20px !important;
       }
       .footer-top {
         flex-direction: column !important;
-        gap: 28px !important;
+        gap: 24px !important;
         margin-bottom: 36px !important;
       }
-      .footer-right h5, .footer-left h5 {
-        font-size: 17px !important;
-        margin-bottom: 10px !important;
+      .footer-right {
+        max-width: 100% !important;
+      }
+      .footer-right h5,
+      .footer-accordion-trigger {
+        font-size: 16px !important;
+      }
+      .footer-accordion-trigger {
+        padding: 11px 0 !important;
       }
       .footer-right ul {
-        gap: 9px !important;
+        gap: 10px 18px !important;
       }
-      .footer-right ul a {
+      .footer-right ul a,
+      .footer-right ul .policy-legal-link {
         font-size: 13px !important;
       }
       .footer-bottom {
-        flex-direction: column !important;
-        align-items: flex-start !important;
-        gap: 12px !important;
         padding-top: 20px !important;
+        gap: 12px !important;
       }
       .footer-legal {
-        gap: 8px 10px !important;
+        gap: 10px 12px !important;
       }
       .policy-modal-card {
         max-height: 92vh !important;
@@ -3111,8 +3195,8 @@ export function renderProductPage(product = {}, options = {}) {
     </svg>
   </div>
 
-  <!-- ===== MAIN SITE FOOTER ===== -->
-  <footer class="footer" style="background: #ffffff !important; color: var(--ink) !important;">
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer" style="background: #ffffff !important; color: #0c0c0e !important;">
     <div class="section-inner">
       <div class="footer-top">
         <div class="footer-left">
@@ -3124,15 +3208,34 @@ export function renderProductPage(product = {}, options = {}) {
         </div>
 
         <div class="footer-right">
-          <h5>Holla At Us</h5>
-          <ul>
-            <li><a href="https://wa.me/2348036514814" target="_blank" rel="noopener">WhatsApp (08036514814)</a></li>
-            <li><a href="https://x.com/thetoysvirago" target="_blank" rel="noopener">X (@thetoysvirago)</a></li>
-            <li><a href="/products.html">Shop All Products</a></li>
-            <li><a href="/blog">The Pleasure Journal</a></li>
-            <li><a href="/index.html#faq">FAQ</a></li>
-            <li><a href="/admin.html" style="color: rgba(12, 12, 14, 0.45); font-size: 13px;">Admin Vault</a></li>
-          </ul>
+          <div class="footer-accordions">
+            <details class="footer-accordion">
+              <summary class="footer-accordion-trigger">
+                <span>Holla At Us</span>
+                <svg class="footer-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <ul>
+                <li><a href="https://wa.me/2348036514814" target="_blank" rel="noopener">WhatsApp</a></li>
+                <li><a href="https://x.com/thetoysvirago" target="_blank" rel="noopener">X</a></li>
+                <li><a href="/blog">The Pleasure Journal</a></li>
+                <li><a href="/index.html#faq">FAQ</a></li>
+              </ul>
+            </details>
+
+            <details class="footer-accordion">
+              <summary class="footer-accordion-trigger">
+                <span>Terms &amp; Conditions</span>
+                <svg class="footer-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <ul>
+                <li><button type="button" class="policy-legal-link" data-policy="terms">Terms</button></li>
+                <li><button type="button" class="policy-legal-link" data-policy="shipping">Shipping</button></li>
+                <li><button type="button" class="policy-legal-link" data-policy="returns">Returns</button></li>
+                <li><button type="button" class="policy-legal-link" data-policy="refunds">Refunds</button></li>
+              </ul>
+            </details>
+          </div>
+          <button type="button" class="btn btn-outline btn-install-trigger" style="margin-top: 16px; border-radius: 8px !important; padding: 8px 16px; font-size: 12px; font-weight: 600;">Install App</button>
         </div>
       </div>
 
@@ -3146,16 +3249,6 @@ export function renderProductPage(product = {}, options = {}) {
 
       <div class="footer-bottom">
         <p>&copy; ${new Date().getFullYear()} TheToysVirago.</p>
-        <div class="footer-legal">
-          <button type="button" class="policy-legal-link" data-policy="terms">Terms</button>
-          <span class="legal-dot">&bull;</span>
-          <button type="button" class="policy-legal-link" data-policy="shipping">Shipping</button>
-          <span class="legal-dot">&bull;</span>
-          <button type="button" class="policy-legal-link" data-policy="returns">Returns</button>
-          <span class="legal-dot">&bull;</span>
-          <button type="button" class="policy-legal-link" data-policy="refunds">Refunds</button>
-          <span class="age-pill">18+ Only</span>
-        </div>
       </div>
     </div>
   </footer>
@@ -4115,6 +4208,34 @@ export function renderProductPage(product = {}, options = {}) {
         if(accept) accept.addEventListener('click', function(){ close('accepted'); });
         if(decline) decline.addEventListener('click', function(){ close('declined'); });
       })();
+
+      // PWA Install App trigger (footer + nav dropdown)
+      var deferredInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+      document.querySelectorAll('.btn-install-trigger').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            deferredInstallPrompt.userChoice.finally(function () {
+              deferredInstallPrompt = null;
+            });
+          } else {
+            var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+            var msg = isIos ? 'Tap Share, then Add to Home Screen' : 'Open browser menu and tap Install App';
+            var existingHint = document.getElementById('pdp-install-toast');
+            if (existingHint) existingHint.remove();
+            var hint = document.createElement('div');
+            hint.id = 'pdp-install-toast';
+            hint.textContent = msg;
+            hint.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0c0c0e;color:#ffffff;padding:10px 16px;border-radius:8px;font-size:12.5px;font-weight:600;z-index:99999;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,0.28);';
+            document.body.appendChild(hint);
+            setTimeout(function () { if (hint.parentNode) hint.remove(); }, 3200);
+          }
+        });
+      });
 
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
