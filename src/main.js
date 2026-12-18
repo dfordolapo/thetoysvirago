@@ -510,14 +510,19 @@ function updateCatalogPage(page, smoothScroll = false) {
     grid.classList.add('page-transitioning');
   }
 
-  // Show only matching cards within the current page window
+  // Show only matching cards within the current page window AND reorder DOM to match active sort
+  const pageFragment = grid ? document.createDocumentFragment() : null;
   currentMatchingCatalogCards.forEach((card, index) => {
     if (index >= startIdx && index < endIdx) {
       card.style.display = 'flex';
+      if (pageFragment) pageFragment.appendChild(card);
     } else {
       card.style.display = 'none';
     }
   });
+  if (grid && pageFragment) {
+    grid.prepend(pageFragment);
+  }
 
   setTimeout(() => {
     if (grid) grid.classList.remove('page-transitioning');
@@ -717,16 +722,17 @@ function getCardSoldAt(card) {
 
 function getCardUploadedAt(card) {
   const id = getCardId(card);
-  const value = card.dataset.updatedAt || card.dataset.createdAt || productActivity[id]?.updatedAt || 0;
+  const dbEntry = typeof PRODUCT_DATABASE !== 'undefined' ? PRODUCT_DATABASE[id] : null;
+  const value = card.dataset.updatedAt || card.dataset.createdAt || dbEntry?.updatedAt || dbEntry?.createdAt || productActivity[id]?.updatedAt || 0;
   const time = Date.parse(value);
   return Number.isFinite(time) ? time : 0;
 }
 
 function getCardDropRank(card) {
+  if (card.dataset.isRemote === 'true') return 3;
   const badge = (card.querySelector('.product-badge')?.textContent || '').toLowerCase();
   const sku = (card.dataset.sku || card.querySelector('.product-sku')?.textContent || '').toLowerCase();
   if (badge.includes('drop') || sku.includes('drop')) return 2;
-  if (card.dataset.isRemote === 'true') return 1;
   const skuNumber = parseInt(sku.match(/\d+/)?.[0] || '0', 10);
   return skuNumber > 0 ? skuNumber : 0;
 }
@@ -830,7 +836,7 @@ function filterProducts(resetPage = true) {
   let visibleAbujaCount = 0;
 
   catalogCards.forEach((card) => {
-    const cardCat = card.dataset.category || '';
+    const cardCat = (card.dataset.category || '').trim().toLowerCase();
     const cardId = card.dataset.id || '';
     if (cardId === 'crystal-glass-plugs' || cardId === 'crystal-glass-bubble-plugs' || cardId === 'crystal-dual-dildo' || cardId === 'sweet-hammer-vibe' || cardId === 'escapade-expert-dildo' || cardId === 'dual-rose-stem-vibe' || cardId === 'motorized-dual-cock-ring') {
       card.remove();
@@ -848,6 +854,7 @@ function filterProducts(resetPage = true) {
     const matchesCat = (
       activeCategory === 'all' || !activeCategory ||
       cardCat === activeCategory ||
+      (activeCategory === 'lubes' && (cardCat === 'lubes' || cardCat === 'wellness')) ||
       (activeCategory === 'abuja' && (card.dataset.region === 'abuja' || (card.dataset.keywords || '').includes('abuja'))) ||
       (activeCategory === 'games' && (cardCat === 'games' || cardCat === 'couples'))
     );
@@ -1137,7 +1144,7 @@ function initCollectionToolbar() {
         }
 
         closeAllDropdowns();
-        filterProducts(false);
+        filterProducts(true);
       });
     });
   }
@@ -10108,9 +10115,13 @@ export function initCustomCatalogProducts() {
           .map(el => el.dataset.id)
           .filter(Boolean)
       );
-      const freshFiltered = eligibleMain.filter(
-        p => p && !bestsellerIds.has(p.id) && p.id !== 'couples-card-vault' && !/boudoir card vault|talk, flirt/i.test(p.title || '')
-      );
+      const freshFiltered = eligibleMain
+        .filter(p => p && !bestsellerIds.has(p.id) && p.id !== 'couples-card-vault' && !/boudoir card vault|talk, flirt/i.test(p.title || ''))
+        .sort((a, b) => {
+          const timeB = Date.parse(b.updatedAt || b.updated_at || b.createdAt || b.created_at || 0) || 0;
+          const timeA = Date.parse(a.updatedAt || a.updated_at || a.createdAt || a.created_at || 0) || 0;
+          return timeB - timeA;
+        });
       if (freshFiltered.length > 0) {
         arrivalsGrid.innerHTML = '';
         const itemsToShow = freshFiltered.slice(0, 8);
@@ -10170,17 +10181,26 @@ export function initCustomCatalogProducts() {
           localStorage.setItem('thetoysvirago_custom_products', JSON.stringify(customProds));
         } catch (_) {}
       }
-      // Prepend newest remote products to front of customProds
-      cleanRemote.forEach(rp => {
-        const existingIdx = customProds.findIndex(p => p.id === rp.id);
+      // Build newest-first list directly from Supabase order (never unshift, which reversed newest to last!)
+      const localById = new Map(customProds.map(p => [p.id, p]));
+      const isLocalHost = typeof window !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+      const mappedRemote = cleanRemote.map(rp => {
+        const localPrev = localById.get(rp.id);
+        const normalizedCategory = String(rp.category || 'toys').trim().toLowerCase();
         const isAbuja = Boolean(rp.region === 'abuja' || rp.isAbuja === true || rp.is_abuja === true || /abuja/i.test(rp.badge || '') || /abuja/i.test(rp.tagline || ''));
-        const mapped = {
+        const resolvedImg = (isLocalHost && localPrev?.img && localPrev.img.startsWith('data:'))
+          ? localPrev.img
+          : supabaseImageUrl(rp.id, rp.updated_at || '');
+        const resolvedMedia = (isLocalHost && Array.isArray(localPrev?.media) && localPrev.media.length > 0)
+          ? localPrev.media
+          : [{ type: 'image', src: resolvedImg, label: rp.title }];
+        return {
           id: rp.id,
           isRemote: true,
           updatedAt: rp.updated_at || '',
           title: rp.title,
-          category: rp.category || 'toys',
-          sku: rp.category ? `${rp.category.toUpperCase()} · ${rp.id.slice(0, 4)}` : 'VAULT · 01',
+          category: normalizedCategory,
+          sku: normalizedCategory ? `${normalizedCategory.toUpperCase()} · ${rp.id.slice(0, 4)}` : 'VAULT · 01',
           badge: rp.badge || (isAbuja ? 'ABUJA EXCLUSIVE' : 'STORE DROP'),
           tagline: rp.tagline || '',
           region: isAbuja ? 'abuja' : (rp.region || 'all'),
@@ -10188,7 +10208,7 @@ export function initCustomCatalogProducts() {
           price: Number(rp.price) || 0,
           priceStr: '₦' + Number(rp.price).toLocaleString(),
           originalPrice: rp.original_price ? Number(rp.original_price) : null,
-          img: supabaseImageUrl(rp.id, rp.updated_at || ''),
+          img: resolvedImg,
           desc: rp.description || '',
           specs: Array.isArray(rp.specs) ? rp.specs.map(s => {
             let lbl = '';
@@ -10223,18 +10243,15 @@ export function initCustomCatalogProducts() {
               img: v.img || ''
             };
           }) : [],
-          sizes: Array.isArray(rp.sizes) ? rp.sizes : (rp.category === 'lingerie' ? ['S', 'M', 'L'] : []),
-          media: [{ type: 'image', src: supabaseImageUrl(rp.id, rp.updated_at || ''), label: rp.title }],
+          sizes: Array.isArray(rp.sizes) ? rp.sizes : (normalizedCategory === 'lingerie' ? ['S', 'M', 'L'] : []),
+          media: resolvedMedia,
           material: 'Body-Safe Luxury Materials',
           acoustics: 'Discreet Sensation',
           inStock: rp.in_stock !== false
         };
-        if (existingIdx >= 0) {
-          customProds[existingIdx] = mapped;
-        } else {
-          customProds.unshift(mapped);
-        }
       });
+      mappedRemote.sort((a, b) => (Date.parse(b.updatedAt || 0) || 0) - (Date.parse(a.updatedAt || 0) || 0));
+      customProds = mappedRemote;
       try {
         localStorage.setItem('thetoysvirago_custom_products', JSON.stringify(customProds));
       } catch (e) {}
