@@ -272,7 +272,19 @@ function saveCustomProducts(products) {
       }));
       localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(compact));
     } catch (e2) {
-      console.error('LocalStorage completely full:', e2);
+      console.warn('LocalStorage still full, storing lightweight metadata only:', e2);
+      try {
+        const metaOnly = products.slice(0, 60).map((p, idx) => ({
+          ...p,
+          img: (idx < 3 || !String(p.img || '').startsWith('data:'))
+            ? p.img
+            : `/product-image/${encodeURIComponent(p.id)}?w=240&q=70`,
+          media: []
+        }));
+        localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(metaOnly));
+      } catch (e3) {
+        console.error('LocalStorage completely full:', e3);
+      }
     }
   }
 }
@@ -1546,6 +1558,7 @@ async function handleSaveProduct(shouldRedirectToShop = false) {
     switchTab('inventory-panel');
   } finally {
     if (submitBtn) submitBtn.disabled = false;
+    if (viewBtn) viewBtn.disabled = false;
   }
 }
 
@@ -1562,13 +1575,17 @@ function renderInventoryTable() {
   const searchVal = (inventorySearchInput ? inventorySearchInput.value : '').trim().toLowerCase();
 
   const filtered = allInventoryProducts.filter(p => {
+    if (!p || !p.id) return false;
+    const cat = String(p.category || 'toys').trim().toLowerCase();
+    const titleStr = String(p.title || '').toLowerCase();
     const isAbuja = Boolean(p.region === 'abuja' || p.isAbuja === true || p.is_abuja === true || /abuja/i.test(p.badge || '') || /abuja/i.test(p.tagline || ''));
     const matchesCat = activeInventoryFilter === 'all'
-      || (activeInventoryFilter === 'abuja' ? isAbuja : p.category === activeInventoryFilter);
+      || (activeInventoryFilter === 'abuja' ? isAbuja : cat === activeInventoryFilter);
     const matchesSearch = !searchVal ||
-      p.title.toLowerCase().includes(searchVal) ||
-      (p.sku && p.sku.toLowerCase().includes(searchVal)) ||
-      (p.category && p.category.toLowerCase().includes(searchVal)) ||
+      titleStr.includes(searchVal) ||
+      String(p.id).toLowerCase().includes(searchVal) ||
+      (p.sku && String(p.sku).toLowerCase().includes(searchVal)) ||
+      cat.includes(searchVal) ||
       (isAbuja && 'abuja'.includes(searchVal));
     return matchesCat && matchesSearch;
   });
@@ -1728,6 +1745,8 @@ async function loadProductIntoForm(prod) {
       if (fullProd) {
         if (Array.isArray(fullProd.media) && fullProd.media.length > 0) {
           activeMedia = fullProd.media;
+        } else if (fullProd.image) {
+          activeMedia = [{ type: 'image', src: fullProd.image, label: fullProd.title || prod.title || 'Product Image' }];
         }
         if (Array.isArray(fullProd.specs)) {
           fullProd.specs.forEach((s) => {
@@ -1946,36 +1965,46 @@ async function refreshCatalogData(pinnedProduct = null) {
 
   const deletedIds = getDeletedProductIds();
 
-  // Sync with Supabase cloud if connected (LIGHTWEIGHT QUERY - skips heavy media payloads)
+  // Sync with Supabase cloud if connected (ULTRA-LIGHTWEIGHT QUERY - NEVER bulk-select base64 image/media columns!)
   if (isSupabaseConfigured) {
     try {
-      const summaryColumns = 'id, title, category, badge, tagline, price, original_price, image, description, in_stock, variants, sizes, updated_at';
+      const summaryColumns = 'id, title, category, badge, tagline, price, original_price, description, in_stock, variants, sizes, updated_at';
       const remote = await getSupabaseProducts(summaryColumns);
+      const isLocalHost = typeof window !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
       if (remote && Array.isArray(remote)) {
         remote.forEach(rp => {
-          if (rp.badge === '__DELETED__' || rp.badge === '__CONFIG__' || rp.region === 'deleted') {
+          if (!rp || !rp.id) return;
+          if (rp.id === '__shipping_config__' || rp.badge === '__DELETED__' || rp.badge === '__CONFIG__' || rp.region === 'deleted') {
             if (rp.badge === '__DELETED__' || rp.region === 'deleted') deletedIds.add(rp.id);
             mergedMap.delete(rp.id);
             return;
           }
           if (deletedIds.has(rp.id)) return;
+          const prevLocal = mergedMap.get(rp.id);
+          const normCat = String(rp.category || 'toys').trim().toLowerCase();
+          const versionParam = rp.updated_at ? `&v=${encodeURIComponent(rp.updated_at)}` : '';
+          const thumbUrl = (isLocalHost && prevLocal?.img && prevLocal.img.startsWith('data:'))
+            ? prevLocal.img
+            : `/product-image/${encodeURIComponent(rp.id)}?w=180&q=70${versionParam}`;
           const mapped = {
             id: rp.id,
-            title: rp.title,
-            category: rp.category || 'toys',
-            sku: rp.category ? `${rp.category.toUpperCase()} · ${rp.id.slice(0, 4)}` : 'VAULT · 01',
+            title: rp.title || 'Untitled Product',
+            category: normCat,
+            sku: normCat ? `${normCat.toUpperCase()} · ${rp.id.slice(0, 4)}` : 'VAULT · 01',
             badge: rp.badge || '',
             tagline: rp.tagline || '',
             region: rp.region || (rp.is_abuja ? 'abuja' : 'all'),
             isAbuja: rp.is_abuja === true || rp.region === 'abuja' || /abuja/i.test(rp.badge || ''),
             price: Number(rp.price) || 0,
             originalPrice: rp.original_price ? Number(rp.original_price) : null,
-            priceStr: `₦${Number(rp.price).toLocaleString()}`,
-            img: rp.image || '/assets/category-lingerie.webp',
+            priceStr: `₦${Number(rp.price || 0).toLocaleString()}`,
+            img: thumbUrl,
             desc: rp.description || '',
             inStock: rp.in_stock !== false,
             variants: Array.isArray(rp.variants) ? rp.variants : [],
             sizes: Array.isArray(rp.sizes) ? rp.sizes : [],
+            updatedAt: rp.updated_at || '',
+            isRemote: true,
             media: []
           };
           mergedMap.set(rp.id, mapped);
@@ -2040,7 +2069,14 @@ async function refreshCatalogData(pinnedProduct = null) {
 
   deletedIds.forEach(delId => mergedMap.delete(delId));
 
-  allInventoryProducts = Array.from(mergedMap.values());
+  allInventoryProducts = Array.from(mergedMap.values()).sort((a, b) => {
+    if (pinnedProduct && a.id === pinnedProduct.id) return -1;
+    if (pinnedProduct && b.id === pinnedProduct.id) return 1;
+    const timeB = Date.parse(b.updatedAt || b.updated_at || b.createdAt || b.created_at || 0) || 0;
+    const timeA = Date.parse(a.updatedAt || a.updated_at || a.createdAt || a.created_at || 0) || 0;
+    if (timeB !== timeA) return timeB - timeA;
+    return Number(Boolean(b.isBestseller)) - Number(Boolean(a.isBestseller));
+  });
   if (pinnedProduct && pinnedProduct.id && !allInventoryProducts.some(p => p.id === pinnedProduct.id)) {
     allInventoryProducts.unshift(pinnedProduct);
   }
