@@ -420,7 +420,7 @@ function handleMultipleFiles(files) {
       } else {
         compressImageFile(dataUrl, (compressedUrl, ctx, w, h) => {
           // If first image, extract canvas color palette
-          if (currentMediaList.length === 0 || !currentMediaList.some(m => m.type === 'image')) {
+          if (ctx && (currentMediaList.length === 0 || !currentMediaList.some(m => m.type === 'image'))) {
             extractPaletteFromCanvas(ctx, w, h);
           }
           currentMediaList.push({
@@ -559,6 +559,32 @@ function autoRecognizeProductFromFileName(fileName) {
   autoCopyPending = true;
 }
 
+let _supportsCanvasWebp = null;
+function supportsCanvasWebp() {
+  if (_supportsCanvasWebp !== null) return _supportsCanvasWebp;
+  try {
+    const c = document.createElement('canvas');
+    c.width = 2;
+    c.height = 2;
+    _supportsCanvasWebp = c.toDataURL('image/webp').startsWith('data:image/webp');
+  } catch {
+    _supportsCanvasWebp = false;
+  }
+  return _supportsCanvasWebp;
+}
+
+function encodeCanvasCompact(canvas, initialQuality = 0.76) {
+  const mime = supportsCanvasWebp() ? 'image/webp' : 'image/jpeg';
+  let out = canvas.toDataURL(mime, initialQuality);
+  if (!out || (!out.startsWith('data:image/webp') && !out.startsWith('data:image/jpeg'))) {
+    out = canvas.toDataURL('image/jpeg', initialQuality);
+  }
+  const activeMime = out.startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
+  if (out.length > 180000) out = canvas.toDataURL(activeMime, 0.65);
+  if (out.length > 180000) out = canvas.toDataURL(activeMime, 0.54);
+  return out;
+}
+
 function compressImageFile(dataUrl, callback) {
   const img = new Image();
   img.onload = () => {
@@ -580,16 +606,69 @@ function compressImageFile(dataUrl, callback) {
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d');
+    if (!supportsCanvasWebp()) {
+      // Prevent transparent areas turning black when Safari falls back to JPEG
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+    }
     // Enable high quality image smoothing
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, 0, 0, width, height);
 
-    // Compress to efficient WebP at 75% quality for ultra-crisp display under 50KB
-    const compressed = canvas.toDataURL('image/webp', 0.75);
+    // Compress to compact WebP (or JPEG on Safari/iOS where WebP encoding falls back to huge PNG)
+    const compressed = encodeCanvasCompact(canvas, 0.76);
     if (callback) callback(compressed, ctx, width, height);
   };
+  img.onerror = () => {
+    if (callback) callback(dataUrl, null, 0, 0);
+  };
   img.src = dataUrl;
+}
+
+function ensureCompactImageDataUrl(src) {
+  if (typeof src !== 'string' || !src.startsWith('data:image/')) {
+    return Promise.resolve(src);
+  }
+  const isUncompressedPng = src.startsWith('data:image/png');
+  if (!isUncompressedPng && src.length <= 200000) {
+    return Promise.resolve(src);
+  }
+  return new Promise((resolve) => {
+    compressImageFile(src, (compressedUrl) => {
+      resolve(compressedUrl || src);
+    });
+  });
+}
+
+async function ensureCompactProductPayload(product) {
+  if (!product || typeof product !== 'object') return product;
+  const origImg = product.img || product.image || '';
+  const compactedMap = new Map();
+
+  const compactOnce = async (src) => {
+    if (typeof src !== 'string' || !src.startsWith('data:image/')) return src;
+    if (compactedMap.has(src)) return compactedMap.get(src);
+    const out = await ensureCompactImageDataUrl(src);
+    compactedMap.set(src, out);
+    return out;
+  };
+
+  const nextImg = await compactOnce(origImg);
+  const nextMedia = Array.isArray(product.media)
+    ? await Promise.all(product.media.map(async (m) => {
+        if (m && m.type !== 'video' && typeof m.src === 'string' && m.src.startsWith('data:image/')) {
+          return { ...m, src: await compactOnce(m.src) };
+        }
+        return m;
+      }))
+    : product.media;
+
+  return {
+    ...product,
+    img: nextImg,
+    media: nextMedia
+  };
 }
 
 function displayPreviewImage(src) {
@@ -1368,7 +1447,7 @@ async function handleSaveProduct(shouldRedirectToShop = false) {
     const existingProduct = currentCustomProducts.find(p => p.id === id);
     const nowIso = new Date().toISOString();
 
-    const productData = {
+    const rawProductData = {
       id,
       createdAt: existingProduct?.createdAt || existingProduct?.created_at || nowIso,
       updatedAt: nowIso,
@@ -1408,6 +1487,8 @@ async function handleSaveProduct(shouldRedirectToShop = false) {
       acoustics,
       inStock
     };
+
+    const productData = await ensureCompactProductPayload(rawProductData);
 
     // Upsert into local storage list
     const existingIdx = currentCustomProducts.findIndex(p => p.id === id);
@@ -2032,11 +2113,14 @@ if (btnSyncSupabaseNow) {
     let successCount = 0;
     let failCount = 0;
 
-    for (const prod of currentCustomProducts) {
-      const res = await upsertSupabaseProduct(prod);
+    for (let i = 0; i < currentCustomProducts.length; i++) {
+      const compactedProd = await ensureCompactProductPayload(currentCustomProducts[i]);
+      currentCustomProducts[i] = compactedProd;
+      const res = await upsertSupabaseProduct(compactedProd);
       if (res.success) successCount++;
       else failCount++;
     }
+    saveCustomProducts(currentCustomProducts);
 
     if (supabaseSyncLog) {
       supabaseSyncLog.innerHTML = `<span style="color: #22c55e;">✓ Synced ${successCount} products to Supabase successfully. (${failCount} errors)</span>`;

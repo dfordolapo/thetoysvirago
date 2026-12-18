@@ -368,10 +368,23 @@ export async function upsertSupabaseProduct(product) {
       updated_at: new Date().toISOString()
     };
 
-    let { data, error } = await client
+    let activeClient = client;
+    let { data, error } = await activeClient
       .from('products')
       .upsert([payload], { onConflict: 'id' })
-      .select();
+      .select('id, title, updated_at');
+
+    // If a stale/invalid custom service key in localStorage caused an auth error, retry with the built-in client
+    if (error && activeClient !== supabase && supabase && /invalid api key|jwt|unauthorized|401|signature/i.test(String(error.message || ''))) {
+      console.warn('[Supabase] Custom service key failed auth. Retrying with default client...');
+      activeClient = supabase;
+      const fallbackAuth = await activeClient
+        .from('products')
+        .upsert([payload], { onConflict: 'id' })
+        .select('id, title, updated_at');
+      data = fallbackAuth.data;
+      error = fallbackAuth.error;
+    }
 
     const optionalColumns = ['media', 'sizes', 'variants', 'specs', 'original_price', 'tagline', 'badge', 'updated_at', 'in_stock'];
     const missingColumnPattern = /Could not find the '([^']+)' column|column "([^"]+)"(?: of relation "[^"]+")? does not exist/i;
@@ -383,10 +396,10 @@ export async function upsertSupabaseProduct(product) {
       if (!missing || !optionalColumns.includes(missing) || !(missing in payload)) break;
       console.warn(`[Supabase] Missing optional column "${missing}". Retrying without it...`);
       delete payload[missing];
-      const retry = await client
+      const retry = await activeClient
         .from('products')
         .upsert([payload], { onConflict: 'id' })
-        .select();
+        .select('id, title');
       data = retry.data;
       error = retry.error;
     }
@@ -394,7 +407,12 @@ export async function upsertSupabaseProduct(product) {
     if (error) {
       console.warn('[Supabase] Error upserting product:', error.message);
       const isRls = error.message.includes('row-level security') || error.code === '42501';
-      return { success: false, error: error.message, isRlsError: isRls, code: error.code };
+      const approxBytes = JSON.stringify(payload).length;
+      const isPayloadHeavy = approxBytes > 3.5 * 1024 * 1024;
+      const friendlyError = isPayloadHeavy && /timeout|fetch|413|too large/i.test(error.message || '')
+        ? `Upload payload too large (${(approxBytes / (1024 * 1024)).toFixed(1)} MB). Try fewer photos or a shorter video.`
+        : error.message;
+      return { success: false, error: friendlyError, isRlsError: isRls, code: error.code };
     }
     return { success: true, data };
   } catch (err) {

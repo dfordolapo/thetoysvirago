@@ -3373,6 +3373,11 @@ export function renderProductPage(product = {}, options = {}) {
             <h5>4. Return Inspection</h5>
             <p>Returned parcels are inspected at our hub upon arrival. Items that show signs of opening, broken seals, or missing accessories will not qualify for return or exchange.</p>
           </div>
+
+          <div class="policy-item">
+            <h5>5. Return Shipping Costs</h5>
+            <p>All return shipping, dispatch, and courier costs are the responsibility of the client. Return delivery fees are non-refundable and must be covered by the customer when sending an approved item back to our hub.</p>
+          </div>
         </div>
 
         <!-- Panel 4: Refund Policy -->
@@ -3398,8 +3403,8 @@ export function renderProductPage(product = {}, options = {}) {
           </div>
 
           <div class="policy-item">
-            <h5>4. Delivery Fees</h5>
-            <p>Delivery charges are paid directly to third-party couriers and transport stations, and are non-refundable once an order has been dispatched from our vault.</p>
+            <h5>4. Delivery &amp; Return Fees</h5>
+            <p>Delivery charges are paid directly to third-party couriers and transport stations, and are non-refundable once an order has been dispatched from our vault. Any return shipping or courier costs are also borne by the client.</p>
           </div>
         </div>
       </div>
