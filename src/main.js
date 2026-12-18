@@ -736,8 +736,34 @@ function getCardDropRank(card) {
   return skuNumber > 0 ? skuNumber : 0;
 }
 
-function sortCards(cards, sortKey) {
+const initialShuffleRank = new Map();
+const initialCategoryRank = new Map();
+
+function getCardShuffleRank(card) {
+  const id = getCardId(card) || String(card.dataset.origIdx || '');
+  if (!initialShuffleRank.has(id)) {
+    initialShuffleRank.set(id, Math.random());
+  }
+  return initialShuffleRank.get(id);
+}
+
+function getNormalizedBrowseCategory(card) {
+  const raw = (card.dataset.category || '').trim().toLowerCase();
+  if (raw === 'wellness') return 'lubes';
+  if (raw === 'couples') return 'games';
+  return raw || 'other';
+}
+
+function getCategoryShuffleRank(cat) {
+  if (!initialCategoryRank.has(cat)) {
+    initialCategoryRank.set(cat, Math.random());
+  }
+  return initialCategoryRank.get(cat);
+}
+
+function sortCards(cards, sortKey, options = {}) {
   const originalIndex = (card) => Number(card.dataset.origIdx) || 0;
+  const { shuffleAllCategories = false } = options;
 
   if (sortKey === 'price-low-high') {
     cards.sort((a, b) => (getCardPrice(a) - getCardPrice(b)) || (originalIndex(a) - originalIndex(b)));
@@ -751,6 +777,31 @@ function sortCards(cards, sortKey) {
       if (dropDiff !== 0) return dropDiff;
       return originalIndex(b) - originalIndex(a);
     });
+  } else if (shuffleAllCategories) {
+    // Stable per-page-load random shuffle that guarantees Page 1 mixes all categories at random
+    const byCat = new Map();
+    cards.forEach((card) => {
+      const cat = getNormalizedBrowseCategory(card);
+      if (!byCat.has(cat)) byCat.set(cat, []);
+      byCat.get(cat).push(card);
+    });
+    const orderedCats = Array.from(byCat.keys()).sort((a, b) => getCategoryShuffleRank(a) - getCategoryShuffleRank(b));
+    orderedCats.forEach((cat) => {
+      byCat.get(cat).sort((a, b) => getCardShuffleRank(a) - getCardShuffleRank(b));
+    });
+
+    const featuredFirstWave = [];
+    const remaining = [];
+    orderedCats.forEach((cat) => {
+      const list = byCat.get(cat);
+      if (list.length > 0) featuredFirstWave.push(list[0]);
+      for (let i = 1; i < list.length; i++) remaining.push(list[i]);
+    });
+    remaining.sort((a, b) => getCardShuffleRank(a) - getCardShuffleRank(b));
+
+    const combined = [...featuredFirstWave, ...remaining];
+    cards.length = 0;
+    cards.push(...combined);
   } else {
     cards.sort((a, b) => {
       const soldDiff = getCardSoldAt(b) - getCardSoldAt(a);
@@ -877,8 +928,15 @@ function filterProducts(resetPage = true) {
     }
   });
 
-  // Sort matching cards
-  sortCards(currentMatchingCatalogCards, currentFilters.sort);
+  // Sort matching cards (shuffle all categories at random on initial unfiltered Shop load)
+  const isUnfilteredAllCategories = (!activeCategory || activeCategory === 'all')
+    && !query
+    && currentFilters.type === 'all'
+    && currentFilters.color === 'all'
+    && currentFilters.price === 'all';
+  sortCards(currentMatchingCatalogCards, currentFilters.sort, {
+    shuffleAllCategories: isUnfilteredAllCategories && currentFilters.sort === 'featured'
+  });
 
   // Filter cards in Abuja carousel track
   abujaCards.forEach((card) => {
@@ -969,10 +1027,14 @@ function applyProductFilter(category) {
   filterProducts(true);
 }
 
-// Restore saved category filter on products.html when returning from a product page
+// Restore saved category filter on products.html ONLY when returning directly from a product detail page
 if (document.getElementById('products-grid')) {
   try {
-    const savedCat = sessionStorage.getItem('ttv_products_active_cat');
+    const cameFromProductDetail = /\/products\/[^/?#]+/i.test(document.referrer || '');
+    const savedCat = cameFromProductDetail ? sessionStorage.getItem('ttv_products_active_cat') : null;
+    if (!cameFromProductDetail) {
+      sessionStorage.removeItem('ttv_products_active_cat');
+    }
     if (savedCat && savedCat !== 'all' && document.querySelector(`.filter-btn[data-filter="${savedCat}"]`)) {
       requestAnimationFrame(() => applyProductFilter(savedCat));
     }
