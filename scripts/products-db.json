@@ -1183,7 +1183,7 @@
   "blush-halter": {
     "id": "blush-halter",
     "title": "Blush Halter",
-    "badge": "HALTER MINI",
+    "badge": "OUT OF STOCK",
     "sku": "LINGERIE · 22",
     "price": 12000,
     "priceStr": "₦12,000",
@@ -1223,7 +1223,7 @@
         "label": "Backless View"
       }
     ],
-    "inStock": true,
+    "inStock": false,
     "variants": [],
     "sizes": [
       "One Size"

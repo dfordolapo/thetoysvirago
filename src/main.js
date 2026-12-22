@@ -1478,7 +1478,10 @@ function initCollectionToolbar() {
     closeAllDropdowns();
     updateFilterBadgeAndClear();
     if (clearSearch && searchInput) searchInput.value = '';
-    if (clearSearch && searchInput) searchInput.closest('.collection-search-wrap')?.classList.remove('is-mobile-open');
+    if (clearSearch && searchInput) {
+      searchInput.closest('.collection-search-wrap')?.classList.remove('is-mobile-open');
+      clearSearchQueryFromUrl();
+    }
     filterProducts(true);
   }
 
@@ -1493,14 +1496,29 @@ function initCollectionToolbar() {
   }
 }
 
+function clearSearchQueryFromUrl() {
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('q') || url.searchParams.has('search')) {
+      url.searchParams.delete('q');
+      url.searchParams.delete('search');
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    }
+  } catch (_) {}
+}
+
 if (searchInput) {
-  searchInput.addEventListener('input', filterProducts);
+  searchInput.addEventListener('input', () => {
+    if (!searchInput.value.trim()) clearSearchQueryFromUrl();
+    filterProducts();
+  });
 }
 if (searchClearBtn) {
   searchClearBtn.addEventListener('click', () => {
     if (searchInput) searchInput.value = '';
     const searchWrap = searchInput?.closest('.collection-search-wrap');
     if (searchWrap) searchWrap.classList.remove('is-mobile-open');
+    clearSearchQueryFromUrl();
     filterProducts();
   });
 }
@@ -1510,6 +1528,7 @@ if (btnResetSearch) {
       window.resetAllCatalogFilters(true);
     } else {
       if (searchInput) searchInput.value = '';
+      clearSearchQueryFromUrl();
       document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
       try { sessionStorage.removeItem('ttv_products_active_cat'); } catch (_) {}
       filterProducts();
@@ -1524,6 +1543,13 @@ if (initialQuery && searchInput) {
   searchInput.value = initialQuery;
   const searchWrap = searchInput.closest('.collection-search-wrap');
   if (searchWrap) searchWrap.classList.add('is-mobile-open');
+  // Consume ?q= once so refreshing the Shop page resets cleanly instead of sticking on the old query
+  clearSearchQueryFromUrl();
+} else if (searchInput) {
+  // Prevent browser form-state restoration from leaving an old query in the field on refresh
+  searchInput.value = '';
+  const searchWrap = searchInput.closest('.collection-search-wrap');
+  if (searchWrap) searchWrap.classList.remove('is-mobile-open');
 }
 if (urlParams.get('search') === 'open' && searchInput) {
   setTimeout(() => {
@@ -3158,7 +3184,7 @@ const PRODUCT_DATABASE = {
   'blush-halter': {
     id: 'blush-halter',
     title: 'Blush Halter',
-    badge: 'HALTER MINI',
+    badge: 'OUT OF STOCK',
     sku: 'LINGERIE · 22',
     price: 12000,
     priceStr: '₦12,000',
@@ -3198,7 +3224,7 @@ const PRODUCT_DATABASE = {
             "label": "Backless View"
       }
 ],
-    inStock: true,
+    inStock: false,
     variants: [
         {
                 "name": "One Size",

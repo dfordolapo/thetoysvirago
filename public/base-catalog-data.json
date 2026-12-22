@@ -1709,7 +1709,7 @@
     "title": "Blush Halter",
     "category": "lingerie",
     "sku": "LINGERIE · blus",
-    "badge": "HALTER MINI",
+    "badge": "OUT OF STOCK",
     "tagline": "",
     "region": "all",
     "isAbuja": false,
@@ -1755,7 +1755,7 @@
     ],
     "material": "Premium Boudoir Lace & Sheer Microfiber",
     "acoustics": "Whisper Soft Intimate Comfort",
-    "inStock": true
+    "inStock": false
   },
   {
     "id": "ribbon-teddy",
