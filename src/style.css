@@ -556,20 +556,52 @@ body.cart-open .main-header,
   color: var(--ruby);
   padding-left: 28px;
 }
-.dropdown-link.active {
-  color: var(--ruby) !important;
-  background: rgba(159, 18, 57, 0.06) !important;
+.dropdown-link.active,
+.dropdown-link[aria-current="page"] {
+  color: #ffffff !important;
+  background: #121214 !important;
   border: none !important;
   border-left: none !important;
   border-right: none !important;
   border-top: none !important;
-  border-bottom: 1px solid #f0f0f4 !important;
+  border-bottom: 1px solid #121214 !important;
   padding-left: 24px !important;
   font-weight: 700 !important;
   outline: none !important;
   box-shadow: none !important;
 }
-.dropdown-link.active:last-child {
+.dropdown-link.active:hover,
+.dropdown-link[aria-current="page"]:hover {
+  background: #1c1c20 !important;
+  color: #ffffff !important;
+  padding-left: 24px !important;
+}
+.dropdown-link.active:not(.nav-saved-link)::after,
+.dropdown-link[aria-current="page"]:not(.nav-saved-link)::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+.dropdown-link[aria-current="page"] .nav-saved-heart {
+  color: #ffffff;
+}
+.dropdown-link[aria-current="page"].has-items .nav-saved-heart {
+  color: #ffffff;
+  fill: #ffffff;
+}
+.dropdown-link[aria-current="page"] .nav-saved-badge {
+  background: #ffffff;
+  color: #121214;
+}
+.dropdown-link[aria-current="page"] .nav-saved-badge.is-empty {
+  background: rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.85);
+}
+.dropdown-link.active:last-child,
+.dropdown-link[aria-current="page"]:last-child {
   border-bottom: none !important;
 }
 .btn-cart-dropdown {
@@ -2452,6 +2484,69 @@ body.cart-open .main-header,
 /* Compact Checkout Input Sizing */
 .co-form .input-field {
   padding: 8px 11px; font-size: 12px; border-radius: 6px;
+}
+
+/* Multiple Delivery Phone Numbers */
+.co-extra-phones-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.co-extra-phones-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.co-extra-phones-list:empty {
+  display: none;
+}
+.co-extra-phone-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.co-extra-phone-row .input-field {
+  flex: 1;
+  min-width: 0;
+}
+.co-remove-phone-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 8px !important;
+  background: #f1f5f9;
+  color: #475569;
+  border: none;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.co-remove-phone-btn:hover {
+  background: #fee2e2;
+  color: #9f1239;
+}
+.co-add-phone-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  border-radius: 8px !important;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.co-add-phone-btn:hover {
+  color: var(--ruby);
 }
 @media (max-width: 640px) {
   .co-form .input-field { padding: 7px 10px; font-size: 11.5px; }
@@ -6166,6 +6261,395 @@ body.cart-open {
   cursor: pointer;
   flex-shrink: 0;
 }
+
+/* ── UX UPGRADES: IN-STOCK TOGGLE, SAVED FAVORITES, LUBE UPSELL, SIZE GUIDE, SEARCH & ORDER TRACKER ── */
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-instock-toggle.active,
+.btn-saved-filter.active {
+  background: var(--ink) !important;
+  color: #ffffff !important;
+  border-color: var(--ink) !important;
+}
+.btn-saved-filter svg {
+  color: var(--ruby);
+}
+.btn-saved-filter.active svg {
+  color: #fda4af;
+}
+.saved-filter-count {
+  font-weight: 700;
+  font-size: 11px;
+}
+.saved-filter-count.is-zero {
+  opacity: 0.55;
+  font-weight: 600;
+}
+
+/* Top Nav Saved Items Row */
+.nav-saved-link {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.nav-saved-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav-saved-heart {
+  flex-shrink: 0;
+  transition: color 0.15s ease, fill 0.15s ease;
+}
+.nav-saved-link.has-items .nav-saved-heart {
+  color: var(--ruby);
+  fill: var(--ruby);
+}
+.nav-saved-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+  background: var(--ruby);
+  color: #ffffff;
+}
+.nav-saved-badge.is-empty {
+  background: rgba(148, 163, 184, 0.16);
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+/* Value-adding Out of Stock Badge */
+.product-badge.badge-out-of-stock {
+  background: rgba(15, 23, 42, 0.86) !important;
+  color: #f8fafc !important;
+}
+
+/* Standalone Notify Me Action on Out-of-Stock Product Cards (no Unavailable button) */
+.btn-card-waitlist {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: auto;
+  min-height: 36px;
+  padding: 8px 10px;
+  background: #fff1f2;
+  border: none !important;
+  border-radius: 8px !important;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ruby);
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.btn-card-waitlist:hover {
+  background: #ffe4e6;
+}
+.abuja-carousel-track .btn-card-waitlist,
+.dark-surface .btn-card-waitlist {
+  background: rgba(225, 29, 72, 0.16);
+  color: #fda4af;
+}
+.abuja-carousel-track .btn-card-waitlist:hover,
+.dark-surface .btn-card-waitlist:hover {
+  background: rgba(225, 29, 72, 0.26);
+}
+
+/* Clean Empty State SVG Icon & Dedicated Saved Items Page */
+.empty-icon-svg {
+  color: #94a3b8;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 64px !important;
+  height: 64px !important;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.05) !important;
+  margin-bottom: 16px !important;
+}
+.saved-secondary-cta {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+  border: none !important;
+  border-radius: 8px !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+.saved-secondary-cta:hover {
+  background: #cbd5e1 !important;
+}
+.saved-page-section {
+  min-height: 64vh;
+  padding-top: 110px;
+  padding-bottom: 72px;
+}
+.saved-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.saved-privacy-note {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #64748b;
+}
+.saved-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.saved-page-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+}
+.saved-empty-box {
+  margin-top: 24px !important;
+}
+@media (max-width: 640px) {
+  .btn-card-waitlist {
+    font-size: 11px;
+    padding: 7px 8px;
+    min-height: 34px;
+  }
+  .saved-page-section {
+    padding-top: 96px;
+  }
+}
+
+/* Private Wishlist Heart on Product Cards */
+.btn-wishlist-heart {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+.btn-wishlist-heart:hover {
+  transform: scale(1.06);
+  color: var(--ruby);
+}
+.btn-wishlist-heart.is-saved {
+  background: #fff1f2;
+  color: var(--ruby);
+}
+.btn-wishlist-heart.is-saved svg {
+  fill: var(--ruby);
+}
+
+/* Cart Drawer Smart Water-Based Lube Upsell (Borderless Soft Tint) */
+.cart-lube-upsell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff1f2;
+  border: none !important;
+  border-radius: 8px;
+  padding: 9px 10px;
+  margin-bottom: 12px;
+}
+.cart-upsell-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.cart-upsell-info {
+  flex: 1;
+  min-width: 0;
+}
+.cart-upsell-kicker {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ruby);
+}
+.cart-upsell-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+}
+.cart-upsell-price {
+  font-size: 11px;
+  color: var(--ink-2);
+  margin-top: 1px;
+}
+.cart-upsell-btn {
+  padding: 7px 11px !important;
+  font-size: 11px !important;
+  min-height: 32px !important;
+  border-radius: 8px !important;
+  flex-shrink: 0;
+}
+
+/* Quick View Lingerie Size Guide (Borderless Soft Tint) */
+.size-guide-details {
+  margin-top: 10px;
+  background: #f8fafc;
+  border: none !important;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.size-guide-summary {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ruby);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.size-guide-summary::-webkit-details-marker { display: none; }
+.size-guide-summary::after { content: '+'; font-size: 14px; font-weight: 700; }
+.size-guide-details[open] .size-guide-summary::after { content: '-'; }
+.size-guide-body {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.size-guide-row {
+  display: grid;
+  grid-template-columns: 32px 68px 1fr;
+  gap: 6px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(12, 12, 14, 0.06);
+}
+.size-guide-note {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--ink-3);
+  line-height: 1.45;
+}
+
+/* Quick Search Modal */
+#quick-search-modal {
+  z-index: 3100 !important;
+}
+.ux-mini-modal-card {
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: 14px;
+  width: 100%;
+  max-width: 460px;
+  padding: 20px 22px 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+  box-sizing: border-box;
+}
+.ux-mini-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.ux-mini-modal-head h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 22px;
+  color: var(--ink);
+}
+.ux-mini-eyebrow {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ruby);
+  margin-bottom: 2px;
+}
+.ux-mini-modal-close {
+  background: #f1f5f9;
+  color: var(--ink);
+  border: none;
+  border-radius: 8px !important;
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.ux-mini-sub {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+  line-height: 1.45;
+}
+.qs-form-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.qs-form-row .input-field {
+  flex: 1;
+  min-width: 0;
+}
+.qs-quick-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.qs-tag-btn {
+  background: #f8fafc;
+  color: var(--ink-2);
+  border: none;
+  border-radius: 8px !important;
+  padding: 6px 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.qs-tag-btn:hover {
+  background: #fff1f2;
+  color: var(--ruby);
+}
+
+/* Active Page Indicator in Nav Dropdown (handled in monochrome above) */
 
 .qv-card,
 .co-card,

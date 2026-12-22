@@ -693,7 +693,7 @@ document.addEventListener('DOMContentLoaded', () => {
     })();
   }
 
-  // Navigation menu toggle
+  // Navigation menu toggle + active state + Saved count + Quick Search
   const menuBtn = document.getElementById('btn-mobile-menu');
   const dropdown = document.getElementById('nav-dropdown');
   if (menuBtn && dropdown) {
@@ -702,7 +702,64 @@ document.addEventListener('DOMContentLoaded', () => {
       dropdown.style.display = isHidden ? 'flex' : 'none';
       dropdown.hidden = !isHidden;
     });
+    dropdown.querySelectorAll('a.dropdown-link').forEach((link) => {
+      const href = (link.getAttribute('href') || '').toLowerCase();
+      if (href === '/blog') link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
   }
+  try {
+    const savedRaw = JSON.parse(localStorage.getItem('ttv_wishlist_ids') || '[]');
+    const savedCount = Array.isArray(savedRaw) ? savedRaw.filter(Boolean).length : 0;
+    const navSavedCount = document.getElementById('nav-saved-count');
+    const navSavedLink = document.getElementById('nav-saved-link');
+    if (navSavedCount) {
+      navSavedCount.textContent = String(savedCount);
+      navSavedCount.classList.toggle('is-empty', savedCount === 0);
+    }
+    if (navSavedLink) navSavedLink.classList.toggle('has-items', savedCount > 0);
+  } catch (_) {}
+
+  const btnSearchNav = document.getElementById('btn-search-nav');
+  const quickSearchModal = document.getElementById('quick-search-modal');
+  const btnCloseQuickSearch = document.getElementById('btn-close-quick-search');
+  const quickSearchForm = document.getElementById('quick-search-form');
+  const quickSearchInput = document.getElementById('quick-search-input');
+  if (btnSearchNav) {
+    btnSearchNav.addEventListener('click', () => {
+      if (!quickSearchModal) { window.location.href = '/products.html?search=open'; return; }
+      if (dropdown) { dropdown.hidden = true; dropdown.style.display = 'none'; }
+      quickSearchModal.removeAttribute('hidden');
+      quickSearchModal.style.display = 'flex';
+      setTimeout(() => { if (quickSearchInput) quickSearchInput.focus(); }, 60);
+    });
+  }
+  if (btnCloseQuickSearch && quickSearchModal) {
+    btnCloseQuickSearch.addEventListener('click', () => {
+      quickSearchModal.setAttribute('hidden', '');
+      quickSearchModal.style.display = 'none';
+    });
+  }
+  if (quickSearchModal) {
+    quickSearchModal.addEventListener('click', (e) => {
+      if (e.target === quickSearchModal) {
+        quickSearchModal.setAttribute('hidden', '');
+        quickSearchModal.style.display = 'none';
+      }
+    });
+  }
+  if (quickSearchForm) {
+    quickSearchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = (quickSearchInput?.value || '').trim();
+      window.location.href = q ? `/products.html?q=${encodeURIComponent(q)}` : '/products.html';
+    });
+  }
+  document.querySelectorAll('.qs-tag-btn').forEach((tag) => {
+    tag.addEventListener('click', () => {
+      window.location.href = `/products.html?q=${encodeURIComponent(tag.dataset.q || '')}`;
+    });
+  });
 
   // Stealth mode trigger
   const stealthBtn = document.getElementById('btn-stealth-nav');

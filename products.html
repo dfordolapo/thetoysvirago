@@ -201,6 +201,14 @@
                 <span>Filters</span>
                 <span class="filter-active-count" id="filter-active-count" style="display: none;">0</span>
               </button>
+              <button type="button" class="toolbar-btn btn-instock-toggle" id="btn-instock-toggle" aria-pressed="false" style="border-radius: 8px !important;">
+                <span>In Stock</span>
+              </button>
+              <button type="button" class="toolbar-btn btn-saved-filter" id="btn-saved-filter" aria-pressed="false" style="border-radius: 8px !important;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <span>Saved</span>
+                <span class="saved-filter-count" id="saved-filter-count">0</span>
+              </button>
             </div>
 
             <div class="toolbar-right">
@@ -293,11 +301,12 @@
 
           <!-- No Results Fallback -->
           <div id="search-no-results" class="search-no-results empty-box" hidden>
-            <div class="empty-icon-badge">🔍</div>
+            <div class="empty-icon-badge empty-icon-svg" id="no-results-icon" aria-hidden="true"></div>
             <h3 id="no-results-title" class="empty-box-title">Patience is a virtue (and a kink).</h3>
             <p id="no-results-desc" class="empty-box-desc">We're stocking this vault right now. Check back shortly or
               browse our active collection.</p>
             <div class="empty-box-actions">
+              <button type="button" id="btn-empty-smart-action" class="btn btn-black btn-md" hidden style="display: none; border-radius: 8px !important;"></button>
               <button id="btn-reset-search" class="btn btn-black btn-md" style="border-radius: 8px !important;">Browse
                 All Products</button>
             </div>
@@ -306,10 +315,9 @@
           <div class="products-grid" id="products-grid">
             <!-- === LINGERIE CATALOG START === -->
             <!-- Lingerie 0: Bluey Set (Latest Store Drop) -->
-            <article class="product-card" data-category="lingerie" data-id="bluey-set-3297"
+            <article data-store-drop="true" class="product-card" data-category="lingerie" data-id="bluey-set-3297"
               data-keywords="bluey set lingerie boudoir lace sheer teddy chemise gown slip babydoll corset S M L">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">STORE DROP</span>
                 <img src="/assets/uploads/bluey-set-3297.webp" alt="Bluey Set" class="product-img" loading="eager"
                   decoding="async" />
                 <div class="product-overlay">
@@ -340,7 +348,6 @@
             <article class="product-card" data-category="lingerie" data-id="boudoir-pasties"
               data-keywords="boudoir pasties satin & velvet lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">SATIN & VELVET</span>
                 <img src="/assets/lingerie-catalog/boudoir-pasties-hero.webp" alt="Boudoir Pasties" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -370,7 +377,6 @@
             <article class="product-card" data-category="lingerie" data-id="zebra-set"
               data-keywords="zebra set 3-piece set lingerie boudoir lace sheer teddy chemise gown slip babydoll corset S M L XL">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">3-PIECE SET</span>
                 <img src="/assets/lingerie-catalog/zebra-set-hero.webp" alt="Zebra Set" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -403,7 +409,6 @@
             <article class="product-card" data-category="lingerie" data-id="lilac-bodystocking"
               data-keywords="lilac bodystocking seamless knit lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">SEAMLESS KNIT</span>
                 <img src="/assets/lingerie-catalog/lilac-bodystocking-hero.webp" alt="Lilac Bodystocking"
                   class="product-img" loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -433,7 +438,6 @@
             <article class="product-card" data-category="lingerie" data-id="cyan-coord"
               data-keywords="cyan co-ord 2-piece set lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">2-PIECE SET</span>
                 <img src="/assets/lingerie-catalog/cyan-coord-hero.webp" alt="Cyan Co-ord" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -462,7 +466,6 @@
             <article class="product-card" data-category="lingerie" data-id="heart-teddy"
               data-keywords="heart teddy heart cutout lingerie boudoir lace sheer teddy chemise gown slip babydoll corset S M L">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">HEART CUTOUT</span>
                 <img src="/assets/lingerie-catalog/heart-teddy-hero.webp" alt="Heart Teddy" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -493,7 +496,6 @@
             <article class="product-card" data-category="lingerie" data-id="noir-slip"
               data-keywords="noir slip maxi sheer lingerie boudoir lace sheer teddy chemise gown slip babydoll corset S M L">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">MAXI SHEER</span>
                 <img src="/assets/lingerie-catalog/noir-slip-hero.webp" alt="Noir Slip" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -524,7 +526,6 @@
             <article class="product-card" data-category="lingerie" data-id="scarlet-corset"
               data-keywords="scarlet corset lace-up back lingerie boudoir lace sheer teddy chemise gown slip babydoll corset S M L">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">LACE-UP BACK</span>
                 <img src="/assets/lingerie-catalog/scarlet-corset-hero.webp" alt="Scarlet Corset" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -553,10 +554,10 @@
             </article>
 
             <!-- Lingerie 8: Heart Mini -->
-            <article class="product-card" data-category="lingerie" data-id="heart-mini"
+            <article data-in-stock="false" class="product-card" data-category="lingerie" data-id="heart-mini"
               data-keywords="heart mini unavailable lingerie boudoir lace sheer teddy chemise gown slip babydoll corset S M L XL">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">UNAVAILABLE</span>
+                <span class="product-badge ruby-badge badge-out-of-stock">OUT OF STOCK</span>
                 <img src="/assets/lingerie-catalog/heart-mini-hero.webp" alt="Heart Mini" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -574,7 +575,7 @@
                   <button type="button" class="size-pill" data-size="L">L</button>
                   <button type="button" class="size-pill" data-size="XL">XL</button>
                 </div>
-                <button class="btn btn-black btn-block btn-add-cart btn-unavailable" disabled>Unavailable</button>
+                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me when back in stock</span></button>
               </div>
             </article>
 
@@ -582,7 +583,6 @@
             <article class="product-card" data-category="lingerie" data-id="royal-slip"
               data-keywords="royal slip cobalt lace lingerie boudoir lace sheer teddy chemise gown slip babydoll corset L XL">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">COBALT LACE</span>
                 <img src="/assets/lingerie-catalog/royal-slip-hero.webp" alt="Royal Slip" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -612,7 +612,6 @@
             <article class="product-card" data-category="lingerie" data-id="thigh-stockings"
               data-keywords="thigh stockings stay-up silicone lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">STAY-UP SILICONE</span>
                 <img src="/assets/lingerie-catalog/thigh-stockings-hero.webp" alt="Thigh Stockings" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -642,7 +641,6 @@
             <article class="product-card" data-category="lingerie" data-id="ruby-corset"
               data-keywords="ruby corset satin bustier lingerie boudoir lace sheer teddy chemise gown slip babydoll corset S M L XL">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">SATIN BUSTIER</span>
                 <img src="/assets/lingerie-catalog/ruby-corset-hero.webp" alt="Ruby Corset" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -674,7 +672,6 @@
             <article class="product-card" data-category="lingerie" data-id="white-bodystocking"
               data-keywords="white bodystocking diamond cutout lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">DIAMOND CUTOUT</span>
                 <img src="/assets/lingerie-catalog/white-bodystocking-hero.webp" alt="White Bodystocking"
                   class="product-img" loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -701,10 +698,10 @@
             </article>
 
             <!-- Lingerie 13: Schoolgirl Set -->
-            <article class="product-card" data-category="lingerie" data-id="schoolgirl-set"
+            <article data-in-stock="false" class="product-card" data-category="lingerie" data-id="schoolgirl-set"
               data-keywords="schoolgirl set unavailable lingerie boudoir lace sheer teddy chemise gown slip babydoll corset S M L XL">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">UNAVAILABLE</span>
+                <span class="product-badge ruby-badge badge-out-of-stock">OUT OF STOCK</span>
                 <img src="/assets/lingerie-catalog/schoolgirl-set-hero.webp" alt="Schoolgirl Set" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -722,7 +719,7 @@
                   <button type="button" class="size-pill" data-size="L">L</button>
                   <button type="button" class="size-pill" data-size="XL">XL</button>
                 </div>
-                <button class="btn btn-black btn-block btn-add-cart btn-unavailable" disabled>Unavailable</button>
+                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me when back in stock</span></button>
               </div>
             </article>
 
@@ -730,7 +727,6 @@
             <article class="product-card" data-category="lingerie" data-id="floral-gown"
               data-keywords="floral gown maxi slit lingerie boudoir lace sheer teddy chemise gown slip babydoll corset M L XL XXL">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">MAXI SLIT</span>
                 <img src="/assets/lingerie-catalog/floral-gown-hero.webp" alt="Floral Gown" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -768,7 +764,6 @@
             <article class="product-card" data-category="lingerie" data-id="scarlet-gown"
               data-keywords="scarlet gown belted satin lingerie boudoir lace sheer teddy chemise gown slip babydoll corset S M L XL">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">BELTED SATIN</span>
                 <img src="/assets/lingerie-catalog/scarlet-gown-hero.webp" alt="Scarlet Gown" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -800,7 +795,6 @@
             <article class="product-card" data-category="lingerie" data-id="crochet-set"
               data-keywords="crochet set 2-piece set lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">2-PIECE SET</span>
                 <img src="/assets/lingerie-catalog/crochet-set-hero.webp" alt="Crochet Set" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -829,7 +823,6 @@
             <article class="product-card" data-category="lingerie" data-id="feather-teddy"
               data-keywords="feather teddy plume accent lingerie boudoir lace sheer teddy chemise gown slip babydoll corset S M L">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">PLUME ACCENT</span>
                 <img src="/assets/lingerie-catalog/feather-teddy-hero.webp" alt="Feather Teddy" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -858,10 +851,10 @@
             </article>
 
             <!-- Lingerie 18: Corset Babydoll -->
-            <article class="product-card" data-category="lingerie" data-id="corset-babydoll"
+            <article data-in-stock="false" class="product-card" data-category="lingerie" data-id="corset-babydoll"
               data-keywords="corset babydoll unavailable lingerie boudoir lace sheer teddy chemise gown slip babydoll corset S M L XL">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">UNAVAILABLE</span>
+                <span class="product-badge ruby-badge badge-out-of-stock">OUT OF STOCK</span>
                 <img src="/assets/lingerie-catalog/corset-babydoll-hero.webp" alt="Corset Babydoll" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -879,7 +872,7 @@
                   <button type="button" class="size-pill" data-size="L">L</button>
                   <button type="button" class="size-pill" data-size="XL">XL</button>
                 </div>
-                <button class="btn btn-black btn-block btn-add-cart btn-unavailable" disabled>Unavailable</button>
+                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me when back in stock</span></button>
               </div>
             </article>
 
@@ -887,7 +880,6 @@
             <article class="product-card" data-category="lingerie" data-id="ombre-mini"
               data-keywords="ombre mini gradient net lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">GRADIENT NET</span>
                 <img src="/assets/lingerie-catalog/ombre-mini-hero.webp" alt="Ombre Mini" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -916,7 +908,6 @@
             <article class="product-card" data-category="lingerie" data-id="pearl-mini"
               data-keywords="pearl mini ring cutout lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">RING CUTOUT</span>
                 <img src="/assets/lingerie-catalog/pearl-mini-hero.webp" alt="Pearl Mini" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -945,7 +936,6 @@
             <article class="product-card" data-category="lingerie" data-id="ruby-net"
               data-keywords="ruby net seamless mini lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">SEAMLESS MINI</span>
                 <img src="/assets/lingerie-catalog/ruby-net-hero.webp" alt="Ruby Net" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -974,7 +964,6 @@
             <article class="product-card" data-category="lingerie" data-id="blush-halter"
               data-keywords="blush halter halter mini lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">HALTER MINI</span>
                 <img src="/assets/lingerie-catalog/blush-halter-hero.webp" alt="Blush Halter" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -1003,7 +992,6 @@
             <article class="product-card" data-category="lingerie" data-id="ribbon-teddy"
               data-keywords="ribbon teddy satin bows lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">SATIN BOWS</span>
                 <img src="/assets/lingerie-catalog/ribbon-teddy-hero.webp" alt="Ribbon Teddy" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -1032,7 +1020,6 @@
             <article class="product-card" data-category="lingerie" data-id="heart-romper"
               data-keywords="heart romper pastel co-ord lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">PASTEL CO-ORD</span>
                 <img src="/assets/lingerie-catalog/heart-romper-hero.webp" alt="Heart Romper" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -1061,7 +1048,6 @@
             <article class="product-card" data-category="lingerie" data-id="lattice-gown"
               data-keywords="lattice gown wine lace lingerie boudoir lace sheer teddy chemise gown slip babydoll corset S M L XL">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">WINE LACE</span>
                 <img src="/assets/lingerie-catalog/lattice-gown-hero.webp" alt="Lattice Gown" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -1093,7 +1079,6 @@
             <article class="product-card" data-category="lingerie" data-id="teal-mini"
               data-keywords="teal mini aqua net lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">AQUA NET</span>
                 <img src="/assets/lingerie-catalog/teal-mini-hero.webp" alt="Teal Mini" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -1122,7 +1107,6 @@
             <article class="product-card" data-category="lingerie" data-id="maroon-babydoll"
               data-keywords="maroon babydoll ruffle corset lingerie boudoir lace sheer teddy chemise gown slip babydoll corset S M L XL">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">RUFFLE CORSET</span>
                 <img src="/assets/lingerie-catalog/maroon-babydoll-hero.webp" alt="Maroon Babydoll" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -1155,7 +1139,6 @@
             <article class="product-card" data-category="lingerie" data-id="kiss-chemise"
               data-keywords="kiss chemise embroidered lips lingerie boudoir lace sheer teddy chemise gown slip babydoll corset S M L XL">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">EMBROIDERED LIPS</span>
                 <img src="/assets/lingerie-catalog/kiss-chemise-hero.webp" alt="Kiss Chemise" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -1187,7 +1170,6 @@
             <article class="product-card" data-category="lingerie" data-id="floral-slip"
               data-keywords="floral slip sheer slip lace slip floral lace lingerie boudoir lace sheer teddy chemise gown slip babydoll S M L XL">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">FLORAL LACE</span>
                 <img src="/assets/lingerie-catalog/floral-corset-hero.webp" alt="Floral Slip" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -1220,7 +1202,6 @@
             <article class="product-card" data-category="lingerie" data-id="nurse-set"
               data-keywords="nurse set roleplay costume lingerie boudoir lace sheer teddy chemise gown slip babydoll corset S M L XL">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">ROLEPLAY COSTUME</span>
                 <img src="/assets/lingerie-catalog/nurse-set-hero.webp" alt="Nurse Set" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -1252,7 +1233,6 @@
             <article class="product-card" data-category="lingerie" data-id="mermaid-set"
               data-keywords="mermaid set maxi 2-piece lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">MAXI 2-PIECE</span>
                 <img src="/assets/lingerie-catalog/mermaid-set-hero.webp" alt="Mermaid Set" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -1281,7 +1261,6 @@
             <article class="product-card" data-category="lingerie" data-id="noir-chemise"
               data-keywords="noir chemise fan embroidery lingerie boudoir lace sheer teddy chemise gown slip babydoll corset S M L XL">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">FAN EMBROIDERY</span>
                 <img src="/assets/lingerie-catalog/noir-chemise-hero.webp" alt="Noir Chemise" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -1313,7 +1292,6 @@
             <article class="product-card" data-category="lingerie" data-id="lace-romper"
               data-keywords="lace romper floral playsuit lingerie boudoir lace sheer teddy chemise gown slip babydoll corset M L XL">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">FLORAL PLAYSUIT</span>
                 <img src="/assets/lingerie-catalog/lace-romper-hero.webp" alt="Lace Romper" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -1341,10 +1319,10 @@
             </article>
 
             <!-- Lingerie 34: Cutout Mini -->
-            <article class="product-card" data-category="lingerie" data-id="cutout-mini"
+            <article data-in-stock="false" class="product-card" data-category="lingerie" data-id="cutout-mini"
               data-keywords="cutout mini o-ring detail lingerie boudoir lace sheer teddy chemise gown slip babydoll corset S M L XL unavailable unavailable">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">UNAVAILABLE</span>
+                <span class="product-badge ruby-badge badge-out-of-stock">OUT OF STOCK</span>
                 <img src="/assets/lingerie-catalog/cutout-mini-hero.webp" alt="Cutout Mini" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -1362,15 +1340,15 @@
                   <button type="button" class="size-pill" data-size="L">L</button>
                   <button type="button" class="size-pill" data-size="XL">XL</button>
                 </div>
-                <button class="btn btn-black btn-block btn-add-cart btn-unavailable" disabled>Unavailable</button>
+                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me when back in stock</span></button>
               </div>
             </article>
 
             <!-- Lingerie 35: Leopard Bodysuit -->
-            <article class="product-card" data-category="lingerie" data-id="leopard-bodysuit"
+            <article data-in-stock="false" class="product-card" data-category="lingerie" data-id="leopard-bodysuit"
               data-keywords="leopard bodysuit sleeve set lingerie boudoir lace sheer teddy chemise gown slip babydoll corset S M L XL">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">SLEEVE SET</span>
+                <span class="product-badge ruby-badge badge-out-of-stock">OUT OF STOCK</span>
                 <img src="/assets/lingerie-catalog/leopard-bodysuit-hero.webp" alt="Leopard Bodysuit"
                   class="product-img" loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -1388,7 +1366,7 @@
                   <button type="button" class="size-pill" data-size="L">L</button>
                   <button type="button" class="size-pill" data-size="XL">XL</button>
                 </div>
-                <button class="btn btn-black btn-block btn-add-cart btn-unavailable" disabled>Unavailable</button>
+                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me when back in stock</span></button>
               </div>
             </article>
 
@@ -1396,7 +1374,6 @@
             <article class="product-card" data-category="lingerie" data-id="chain-teddy"
               data-keywords="chain teddy chain harness lingerie boudoir lace sheer teddy chemise gown slip babydoll corset M L XL">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">CHAIN HARNESS</span>
                 <img src="/assets/lingerie-catalog/chain-teddy-hero.webp" alt="Chain Teddy" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -1464,7 +1441,6 @@
             <article class="product-card" data-category="toys" data-id="pulsating-rose"
               data-keywords="pulsating rose sucker licker suction air pulse vibrator oral tongue clit clitoral vibe sex toy duo">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">NEW ARRIVAL</span>
                 <img src="/assets/rose-pair-duo.webp" alt="Pulsating Rose" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -1496,7 +1472,6 @@
             <article class="product-card" data-category="toys" data-id="sceptre-wand"
               data-keywords="mini wand magic wand massager pocket vibrator rumble vibe sex toy">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">POPULAR</span>
                 <img src="/assets/product-wand.webp" alt="The Mini Wand" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -1533,7 +1508,6 @@
             <article class="product-card" data-category="toys" data-id="lipstick-vibe"
               data-keywords="lipstick vibe vibrator bullet discreet stealth hidden pocket secret travel sex toy">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">STEALTH LUXE</span>
                 <img src="/assets/lipstick-hand.webp" alt="Lipstick Vibe" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -1564,7 +1538,6 @@
             <article class="product-card" data-category="toys" data-id="sculpted-dildo"
               data-keywords="contour shaft dildo silicone suction base realistic sculpted toy sex toy">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">DUAL SIZE</span>
                 <img src="/assets/dildo-trio.webp" alt="The Contour Shaft" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -1605,7 +1578,6 @@
             <article class="product-card" data-category="toys" data-id="thrusting-dildo"
               data-keywords="kinetic thrusting shaft remote controlled motorized reciprocating dildo suction sex toy">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">REMOTE</span>
                 <img src="/assets/thrusting-dildo-duo.webp" alt="Kinetic Thrusting Shaft" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -1640,7 +1612,6 @@
             <article class="product-card" data-category="toys" data-id="sucking-rabbit"
               data-keywords="sucking rabbit vibrator rabbit vibe clitoral suction air pulse dual stimulation g spot">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">SUCTION</span>
                 <img src="/assets/sucking-rabbit.webp" alt="The Sucking Rabbit" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -1671,7 +1642,6 @@
             <article class="product-card" data-category="toys" data-id="non-vibrating-plugs"
               data-keywords="contour crystal plugs anal butt plug jeweled silicone small medium large">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">JEWELED SILICONE</span>
                 <img src="/assets/plugs-vault-chest.webp" alt="Contour Crystal Plugs" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -1705,7 +1675,6 @@
             <article class="product-card" data-category="toys" data-id="rabbit-cock-ring"
               data-keywords="rabbit cock ring rechargeable vibrating ring penis stamina clitoral teaser">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">RECHARGEABLE</span>
                 <img src="/assets/rabbit-cock-ring.webp" alt="Rabbit Cock Ring" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -1736,7 +1705,6 @@
             <article class="product-card" data-category="toys" data-id="creature-cock-ring"
               data-keywords="creature cock ring non vibrating silicone cock ring stamina delay penis ring">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">STAMINA LOCK</span>
                 <img src="/assets/creature-cock-ring.webp" alt="Creature Cock Ring" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -1767,7 +1735,6 @@
             <article class="product-card" data-category="toys" data-id="pocket-bullet"
               data-keywords="velvet pocket bullet mini vibe travel clitoral stimulation small fuchsia black pink purple chrome">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">POCKET POWER</span>
                 <img src="/assets/bullet-vibe-all-colors.webp" alt="Velvet Pocket Bullet" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -1806,7 +1773,6 @@
             <article class="product-card" data-category="toys" data-id="contour-bullet-6inch"
               data-keywords="heart bullet 6 inch vibrator heart crown bullet slim wand long vibe purple black fuchsia">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">6 INCHES</span>
                 <img src="/assets/bullet-6inch-in-hand.webp" alt="Heart Bullet 6&quot;" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -1841,7 +1807,6 @@
             <article class="product-card" data-category="toys" data-id="sleek-bullet-7inch"
               data-keywords="sleek bullet 7 inch vibrator magnetic charger pin charger flat top slim wand metallic silver chrome gold">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">7 INCHES</span>
                 <img src="/assets/bullet-7inch-metallic-pair.webp" alt="Sleek Bullet 7&quot;" class="product-img"
                   loading="lazy" decoding="async" />
                 <div class="product-overlay">
@@ -1874,7 +1839,6 @@
             <article class="product-card" data-category="toys" data-id="rose-jump-egg"
               data-keywords="rose jump egg app controlled egg vibrator wireless bluetooth remote panty vibe kegel clit stimulator pink">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">APP CONNECT</span>
                 <img src="/assets/rose-jump-egg-kit.webp" alt="Rose Jump Egg" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -1905,7 +1869,6 @@
             <article class="product-card" data-category="lubes" data-id="african-brute"
               data-keywords="african brute tonic herbal tincture stamina endurance libido nafdac wellness liquid">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">STAMINA</span>
                 <img src="/assets/african-brute.webp" alt="African Brute Tonic" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -1934,7 +1897,6 @@
             <article class="product-card" data-category="bdsm" data-id="emerald-snakeskin-bdsm-trunk"
               data-keywords="emerald bondage trunk bdsm 10-piece vault collector chest + 8 deluxe restraints emerald snakeskin leather & ruby velvet heavy duty reinforced gold-tone alloy plush padded neoprene inner lining">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">10-PIECE</span>
                 <img src="/assets/IMG_8501.webp" alt="Emerald Bondage Trunk" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -1965,7 +1927,6 @@
             <article class="product-card" data-category="bdsm" data-id="leather-bondage-chest"
               data-keywords="noir boudoir chest bdsm luxury bdsm vault cat mask, heart paddle, cuffs, collar & leash black crocodile embossed lockable trunk high-contrast red edge-stitching quick-release swivel alloy clasps">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">LUXURY VAULT</span>
                 <img src="/assets/IMG_8618.webp" alt="Noir Boudoir Chest" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -1996,7 +1957,6 @@
             <article class="product-card" data-category="bdsm" data-id="love-is-a-gamble-kit"
               data-keywords="gamble intimacy kit bdsm couples starter fur cuffs, satin blindfold, tickler, glow dice ultra-soft faux fur with safety release keys sensory deprivation & feather tease">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">COUPLES STARTER</span>
                 <img src="/assets/IMG_1284.webp" alt="Gamble Intimacy Kit" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2022,7 +1982,6 @@
             <article class="product-card" data-category="bdsm" data-id="fluffy-bunny-tail-plugs"
               data-keywords="bunny tail plug bdsm faux fur tail hypoallergenic ultra-soft faux fur pom-pom medical silicone / mirror stainless steel ergonomic flared anchor with embedded crystal">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">FAUX FUR TAIL</span>
                 <img src="/assets/IMG_0283.webp" alt="Bunny Tail Plug" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2060,7 +2019,6 @@
             <article class="product-card" data-category="bdsm" data-id="shibari-bondage-rope"
               data-keywords="braided shibari rope bdsm japanese shibari 10 meters (32.8 feet) 8mm skin-safe twisted weave silky soft fibers, zero rug burn">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">JAPANESE SHIBARI</span>
                 <img src="/assets/IMG_5209.webp" alt="BDSM Rope" class="product-img" loading="lazy" decoding="async" />
                 <div class="product-overlay">
                   <button class="btn-quick-view" data-product="shibari-bondage-rope">Quick Look</button>
@@ -2092,7 +2050,6 @@
             <article class="product-card" data-category="bdsm" data-id="luxury-leather-cuffs"
               data-keywords="sovereign leather cuffs bdsm leather restraints ultra-soft fleece padding high-tensile polished gold-tone steel universal buckle fit (wrists & ankles)">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">LEATHER RESTRAINTS</span>
                 <img src="/assets/IMG_7072.webp" alt="Sovereign Leather Cuffs" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2118,7 +2075,6 @@
             <article class="product-card" data-category="bdsm" data-id="hogtie-set"
               data-keywords="hogtie set bdsm restraint black durable reinforced wrist ankle submission 10000">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">BDSM RESTRAINT</span>
                 <img src="/assets/category-bdsm.webp" alt="Hogtie Set" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2179,7 +2135,6 @@
             <article class="product-card" data-category="bdsm" data-id="strap-on-vegan-harness"
               data-keywords="vegan strap-on harness bdsm universal harness 3 sizes (chrome alloy & high-elastic rubber) wide comfort stretch elastic (waist 26-48) triple-riveted leather shield">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">UNIVERSAL HARNESS</span>
                 <img src="/assets/IMG_9851.webp" alt="Strap-On Harness" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2210,7 +2165,6 @@
             <article class="product-card" data-category="bdsm" data-id="hemp-bondage-harness"
               data-keywords="hemp shibari harness bdsm natural fiber push-button spring loaded quick sliders natural braided hemp fibers thigh spreaders, wrist cuffs & ankle binds">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">NATURAL FIBER</span>
                 <img src="/assets/IMG_6900.webp" alt="Hemp Shibari Harness" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2244,7 +2198,6 @@
             <article class="product-card" data-category="games" data-id="sexual-position-cards"
               data-keywords="52 position cards games weekly inspiration 52 illustrated position cards + rules pleasure ratings & stimulation tips gloss laminated splash-resistant cardstock">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">WEEKLY INSPIRATION</span>
                 <img src="/assets/IMG_5106.webp" alt="A Year of Sex" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2270,7 +2223,6 @@
             <article class="product-card" data-category="lubes" data-id="kailin-water-lube"
               data-keywords="kailin pure lube lubes water-based 200ml 200ml (6.76 fl oz) dispenser bottle pure water-soluble, ph-balanced, glycerin safe condom & 100% silicone toy compatible">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">WATER-BASED</span>
                 <img src="/assets/IMG_3632.webp" alt="Kailin Pure Lube" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2307,7 +2259,6 @@
             <article class="product-card" data-category="toys" data-id="stealth-brush-vibe"
               data-keywords="velvet brush vibe toys stealth disguise authentic makeup powder brush silhouette 10 whisper-quiet escalating frequencies integrated direct usb plug (no cables needed) < 30 db (complete privacy)">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">STEALTH DISGUISE</span>
                 <img src="/assets/IMG_0360.webp" alt="Velvet Brush Vibe" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2342,7 +2293,6 @@
             <article class="product-card" data-category="toys" data-id="satisfyer-pro-suction"
               data-keywords="satisfyer pro 2 toys air-pulse suction patented air-pulse wave technology 11 air-pressure wave settings ipx7 submersible (bath & shower safe) magnetic usb fast rechargeable">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">AIR-PULSE</span>
                 <img src="/assets/IMG_4334.webp" alt="Satisfyer Pro 2" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2373,7 +2323,6 @@
             <article class="product-card" data-category="toys" data-id="empress-magic-wand"
               data-keywords="empress magic wand toys heavy-duty rumble high-torque deep-rumble heavy motor 3-button intuitive speed & rhythm switcher flexible 360° cushioned silicone head rechargeable high-capacity lithium-ion">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">HEAVY-DUTY RUMBLE</span>
                 <img src="/assets/IMG_6459.webp" alt="Empress Magic Wand" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2410,7 +2359,6 @@
             <article class="product-card" data-category="toys" data-id="cherry-blossom-wand"
               data-keywords="sakura petal wand toys flexible head sakura petal crown & pearlescent stem 10 vibration speeds & pulsing waves usb dc pin fast rechargeable">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">FLEXIBLE HEAD</span>
                 <img src="/assets/IMG_4705.webp" alt="Sakura Petal Wand" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2436,7 +2384,6 @@
             <article class="product-card" data-category="toys" data-id="chrome-pocket-wand"
               data-keywords="luxe pocket wand toys mirror chrome smooth variable speed slider dial ribbed flexible silicone nodding neck compact travel & handbag scale">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">MIRROR CHROME</span>
                 <img src="/assets/IMG_4697.webp" alt="Luxe Pocket Wand" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2469,7 +2416,6 @@
             <article class="product-card" data-category="toys" data-id="tulip-dual-stem-vibe"
               data-keywords="tulip blossom vibe toys dual-end stim aerodynamic tulip sucker + ribbed wand 360° fully flexible silicone connecting neck independent dual power motors">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">DUAL-END STIM</span>
                 <img src="/assets/IMG_6732.webp" alt="Tulip Blossom Vibe" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2502,7 +2448,6 @@
             <article class="product-card" data-category="toys" data-id="foxshow-kegel-egg"
               data-keywords="fox smart egg toys app-controlled global partner control + music sync magnetic wireless clamshell charging pod < 28 db (virtually undetectable in public)">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">APP-CONTROLLED</span>
                 <img src="/assets/IMG_8112.webp" alt="Fox Smart Egg" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2528,7 +2473,6 @@
             <article class="product-card" data-category="toys" data-id="wearable-panty-vibe"
               data-keywords="fly panty vibe toys wireless remote concealed curved wearable butterfly wings bluetooth smartphone app + ergonomic remote ipx7 waterproof & submersible pink purple">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">REMOTE</span>
                 <img src="/assets/IMG_3791.webp" alt="Fly Panty Vibe" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2561,7 +2505,6 @@
             <article class="product-card" data-category="toys" data-id="c-shape-sucking-vibe"
               data-keywords="c-shape panty vibe toys hands-free suction targeted suction mouth + insertable shaft velvet travel pouch & usb fast pin cord 100% waterproof">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">HANDS-FREE SUCTION</span>
                 <img src="/assets/IMG_7047.webp" alt="C-Shape Panty Vibe" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2587,7 +2530,6 @@
             <article class="product-card" data-category="toys" data-id="palm-sphere-sucker"
               data-keywords="palm sphere sucker toys ergonomic palm ergonomic palm-grip round silhouette 10 pulse frequencies magnetic usb fast rechargeable">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">ERGONOMIC PALM</span>
                 <img src="/assets/IMG_7509.webp" alt="Lemon Sucker" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2613,7 +2555,6 @@
             <article class="product-card" data-category="toys" data-id="winged-rabbit-sucker"
               data-keywords="winged empress rabbit toys air-pulse rabbit air-wave suction wings + g-spot internal ribs independent dual motor controls (10x10 modes) liquid silicone & rose gold metal trim">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">AIR-PULSE RABBIT</span>
                 <img src="/assets/IMG_0530.webp" alt="Winged Empress Rabbit" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2641,7 +2582,6 @@
             <article class="product-card" data-category="toys" data-id="crystal-beaded-rabbit"
               data-keywords="crystal beaded rabbit toys rotating beads motorized bi-directional 360° rotating beads high-frequency rabbit ears ergonomic chrome grip with tactile controls">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">ROTATING BEADS</span>
                 <img src="/assets/IMG_0474.webp" alt="Classy Rabbit" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2672,7 +2612,6 @@
             <article class="product-card" data-category="toys" data-id="dual-rabbit-tongue-vibe"
               data-keywords="licking rabbit vibe toys flickering tongue parallel contoured penetrating stems motorized rhythmic licking tongue velvety soft liquid silicone & gold rings">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">FLICKERING TONGUE</span>
                 <img src="/assets/IMG_4494.webp" alt="Licking Rabbit Vibe" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2700,7 +2639,6 @@
             <article class="product-card" data-category="toys" data-id="curved-gspot-bullet"
               data-keywords="curved g-spot bullet toys retrieval tail angled g-spot anatomical pressure head hooked tail for retrieval & clitoral flutter usb dc fast rechargeable">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">RETRIEVAL TAIL</span>
                 <img src="/assets/IMG_5141.webp" alt="Finger Vibrator" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2738,7 +2676,6 @@
             <article class="product-card" data-category="toys" data-id="finger-vibe-ring"
               data-keywords="sensual ring vibe toys finger wearable elastic flexible ring fits all finger sizes textured nodule teaser tip micro usb rechargeable">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">FINGER WEARABLE</span>
                 <img src="/assets/IMG_5568.webp" alt="Sensual Ring Vibe" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2775,7 +2712,6 @@
             <article class="product-card" data-category="toys" data-id="strap-on-dildo-kit"
               data-keywords="vibrating harness kit toys complete suite adjustable harness, vibrating dildo & wearer bullet 6.5-inch lifelike veined shaft with suction base multi-speed bullet insert included">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">COMPLETE SUITE</span>
                 <img src="/assets/IMG_0094.webp" alt="Vibrating Harness Kit" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2803,7 +2739,6 @@
             <article class="product-card" data-category="toys" data-id="expansion-remote-dildo"
               data-keywords="wireless remote shaft toys remote suction 7.5 inches anatomical silhouette wireless ergonomic remote control heavy duty suction mount base">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">REMOTE SUCTION</span>
                 <img src="/assets/IMG_3675.webp" alt="Wireless Remote Shaft" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2826,10 +2761,10 @@
             </article>
 
             <!-- 64. TOYS: Veined Suction Shaft -->
-            <article class="product-card" data-category="toys" data-id="veined-suction-dildo"
+            <article data-in-stock="false" class="product-card" data-category="toys" data-id="veined-suction-dildo"
               data-keywords="veined suction shaft toys hands-free base dual-density soft skin with firm core hands-free suction base & harness compatible 7.0 inches (178mm)">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">UNAVAILABLE</span>
+                <span class="product-badge ruby-badge badge-out-of-stock">OUT OF STOCK</span>
                 <img src="/assets/IMG_1280.webp" alt="Veined Suction Shaft" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2848,10 +2783,7 @@
                     title="Chocolate" data-img="/assets/IMG_1281.webp"></button>
                   <span class="color-name"></span>
                 </div>
-                <button class="btn btn-black btn-block btn-add-cart btn-unavailable" data-id="veined-suction-dildo"
-                  data-title="Veined Suction Shaft" data-price="20000" data-img="/assets/IMG_1280.webp"
-                  style="opacity:0.6;cursor:not-allowed;pointer-events:none;border-radius:8px !important;"
-                  disabled>Unavailable</button>
+                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me when back in stock</span></button>
               </div>
             </article>
 
@@ -2859,7 +2791,6 @@
             <article class="product-card" data-category="toys" data-id="spiral-swirl-dildo"
               data-keywords="spiral swirl shaft toys spiral ribs continuous 360° corkscrew spiral ridges wide vacuum suction base 7.2 inches (183mm) black sky blue tan">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">SPIRAL RIBS</span>
                 <img src="/assets/IMG_3943.webp" alt="Spiral Swirl Shaft" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2894,7 +2825,6 @@
             <article class="product-card" data-category="toys" data-id="dual-prong-dildo"
               data-keywords="double trouble shaft toys v-dildo duo dual flexible shafts (vaginal + anal) semi-rigid flexible silicone core suction cup base for hands-free play">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">V-DILDO DUO</span>
                 <img src="/assets/IMG_2516.webp" alt="Double Trouble Shaft" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2923,7 +2853,6 @@
             <article class="product-card" data-category="toys" data-id="dual-rabbit-suction-dildo"
               data-keywords="dual-action rabbit shaft toys rabbit suction veined penetrating shaft + clitoral nudge arm airtight vacuum suction cup harness ready & shower tile mounting">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">RABBIT SUCTION</span>
                 <img src="/assets/IMG_8745.webp" alt="Dual-Action Rabbit Shaft" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2956,7 +2885,6 @@
             <article class="product-card" data-category="toys" data-id="martha-pussy-pump"
               data-keywords="automatic vacuum pump toys rechargeable pump automatic electric micro-vacuum motor instant one-touch pressure relief valve clear measurement scale & cushioned rim">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">RECHARGEABLE PUMP</span>
                 <img src="/assets/IMG_1091.webp" alt="Automatic Vacuum Pump" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2979,10 +2907,10 @@
             </article>
 
             <!-- 72. TOYS: Ribbed Extension Sleeves -->
-            <article class="product-card" data-category="toys" data-id="textured-penis-sleeves"
+            <article data-in-stock="false" class="product-card" data-category="toys" data-id="textured-penis-sleeves"
               data-keywords="ribbed extension sleeves toys 3-pack sleeves deep external nodules & internal ribs high-elasticity stretches to fit all sizes easy wash, reusable & condom safe">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">UNAVAILABLE</span>
+                <span class="product-badge ruby-badge badge-out-of-stock">OUT OF STOCK</span>
                 <img src="/assets/IMG_1208.webp" alt="Ribbed Extension Sleeves" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -2994,9 +2922,7 @@
                 <div class="product-top">
                   <span class="product-price">₦15,000</span>
                 </div>
-                <button class="btn btn-black btn-block btn-add-cart btn-unavailable" data-price="15000"
-                  style="opacity:0.6;cursor:not-allowed;pointer-events:none;border-radius:8px !important;"
-                  disabled>Unavailable</button>
+                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me when back in stock</span></button>
               </div>
             </article>
 
@@ -3004,7 +2930,6 @@
             <article class="product-card" data-category="toys" data-id="cyclone-stroker"
               data-keywords="gawk gawk 3000 cyclone 360 stroker toys thrusting ordinary male masturbator rotating cup">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">360 ROTATING · THRUSTING</span>
                 <img src="/assets/IMG_2385.webp" alt="Gawk Gawk 3000" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -3037,7 +2962,6 @@
             <article class="product-card" data-category="toys" data-id="champion-suction-stroker"
               data-keywords="champion cup stroker toys suction stand hands-free 360° articulating suction base 10 powerful rhythmic pulses realistic textured lip & inner tunnel">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">NON-VIBRATING</span>
                 <img src="/assets/IMG_5375.webp" alt="Champion Cup Stroker" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -3069,7 +2993,6 @@
             <article class="product-card" data-category="toys" data-id="beer-cup-stroker"
               data-keywords="stealth can stroker toys disguise can authentic beverage can exterior design ultra-soft textured ribbed tpe air-release vacuum valve on bottom">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">DISGUISE CAN</span>
                 <img src="/assets/IMG_0702.webp" alt="Beer Cup Stroker" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -3092,10 +3015,10 @@
             </article>
 
             <!-- 76. TOYS: Dual Pocket Stroker -->
-            <article class="product-card" data-category="toys" data-id="dual-ended-pocket-stroker"
+            <article data-in-stock="false" class="product-card" data-category="toys" data-id="dual-ended-pocket-stroker"
               data-keywords="dual pocket stroker toys oral & vaginal realistic mouth entry + textured vaginal tunnel super-elastic soft tpe with natural suction pocket scale travel friendly">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">UNAVAILABLE</span>
+                <span class="product-badge ruby-badge badge-out-of-stock">OUT OF STOCK</span>
                 <img src="/assets/IMG_1906.webp" alt="Dual Pocket Stroker" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -3107,9 +3030,7 @@
                 <div class="product-top">
                   <span class="product-price">₦22,000</span>
                 </div>
-                <button class="btn btn-black btn-block btn-add-cart btn-unavailable" data-price="22000"
-                  style="opacity:0.6;cursor:not-allowed;pointer-events:none;border-radius:8px !important;"
-                  disabled>Unavailable</button>
+                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me when back in stock</span></button>
               </div>
             </article>
 
@@ -3117,7 +3038,6 @@
             <article class="product-card" data-category="toys" data-id="stamina-lip-stroker"
               data-keywords="stamina lips stroker toys vibrating lips sculpted oral lips + vibrating bullet motor multi-pattern rechargeable bullet contoured non-slip casing">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">VIBRATING LIPS</span>
                 <img src="/assets/IMG_4289.webp" alt="Stamina Lips Stroker" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -3140,10 +3060,10 @@
             </article>
 
             <!-- 78. TOYS: Aphrodite Torso Doll -->
-            <article class="product-card" data-category="toys" data-id="full-torso-doll"
+            <article data-in-stock="false" class="product-card" data-category="toys" data-id="full-torso-doll"
               data-keywords="aphrodite torso doll toys dual channel tpe life-sized realistic female torso (approx. 7–9kg) dual channel (vaginal & anal textured tunnels) medical-grade hyper-realistic soft tpe">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">DUAL CHANNEL TPE</span>
+                <span class="product-badge ruby-badge badge-out-of-stock">OUT OF STOCK</span>
                 <img src="/assets/IMG_7267.webp" alt="Aphrodite Torso Doll" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -3162,7 +3082,7 @@
                     title="Caramel" data-img="/assets/IMG_7321.webp"></button>
                   <span class="color-name"></span>
                 </div>
-                <button class="btn btn-black btn-block btn-add-cart btn-unavailable" disabled>Unavailable</button>
+                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me when back in stock</span></button>
               </div>
             </article>
 
@@ -3260,10 +3180,10 @@
                 </button>
               </div>
             </article>
-            <article class="product-card" data-region="abuja" data-category="lubes" data-id="rhino-choco-vip"
+            <article data-in-stock="false" class="product-card" data-region="abuja" data-category="lubes" data-id="rhino-choco-vip"
               data-keywords="rhino vip chocolate lubes stamina chocolate gourmet herbal dark chocolate bar maca, tongkat ali, horny goat weed take 30–45 minutes prior to action">
               <div class="product-img-wrap">
-                <span class="product-badge ruby-badge">UNAVAILABLE</span>
+                <span class="product-badge ruby-badge badge-out-of-stock">OUT OF STOCK</span>
                 <img src="/assets/IMG_7934.webp" alt="Rhino VIP Chocolate" class="product-img" loading="lazy"
                   decoding="async" />
                 <div class="product-overlay">
@@ -3275,9 +3195,7 @@
                 <div class="product-top">
                   <span class="product-price">₦15,000</span>
                 </div>
-                <button class="btn btn-black btn-block btn-add-cart btn-unavailable" data-price="15000"
-                  style="opacity:0.6;cursor:not-allowed;pointer-events:none;border-radius:8px !important;"
-                  disabled>Unavailable</button>
+                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me when back in stock</span></button>
               </div>
             </article>
             <article class="product-card" data-region="abuja" data-category="lubes" data-id="hygiene-anal-douche"

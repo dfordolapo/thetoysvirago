@@ -92,10 +92,53 @@ export default async function handler(req, res) {
       .map((src) => (/^https?:\/\//i.test(src) ? src : `${origin}${src.startsWith('/') ? '' : '/'}${src}`));
   }
 
+  const EXCLUDED_RELATED = new Set([
+    id,
+    'product-rose',
+    'crystal-glass-plugs',
+    'crystal-glass-bubble-plugs',
+    'crystal-dual-dildo',
+    'couples-card-vault',
+    'sweet-hammer-vibe',
+    'escapade-expert-dildo',
+    'dual-rose-stem-vibe',
+    'motorized-dual-cock-ring',
+    'noir-chantilly-teddy',
+    'scarlet-silk-chemise',
+    'heart-print-chemise-3267'
+  ]);
+  const staticDb = getStaticProductsDb();
+  const targetCat = String(product.category || '').toLowerCase();
+  const allCandidates = Object.entries(staticDb || {})
+    .map(([k, v]) => (v && typeof v === 'object' ? { ...v, id: String(v.id || k) } : null))
+    .filter((p) => p && p.title && p.id && !EXCLUDED_RELATED.has(p.id) && p.inStock !== false && p.in_stock !== false);
+  const sameCategory = allCandidates.filter((p) => {
+    const hay = `${p.category || ''} ${p.badge || ''} ${p.title || ''}`.toLowerCase();
+    return targetCat && hay.includes(targetCat);
+  });
+  const bestsellersFirst = ['rose-blossom', 'sceptre-wand', 'pulsating-rose', 'bdsm-kit-essentials', 'kailin-water-lube', 'sucking-rabbit']
+    .map((bid) => allCandidates.find((p) => p.id === bid))
+    .filter(Boolean);
+  const relatedMap = new Map();
+  [...sameCategory, ...bestsellersFirst, ...allCandidates].forEach((p) => {
+    if (relatedMap.size < 4 && !relatedMap.has(p.id)) {
+      const imgList = buildImageList(p).filter((s) => typeof s === 'string' && !s.startsWith('data:'));
+      relatedMap.set(p.id, {
+        id: p.id,
+        title: p.title,
+        price: Number(p.price) || 0,
+        badge: p.badge || '',
+        img: imgList[0] || p.img || '/assets/product-rose.webp'
+      });
+    }
+  });
+  const relatedProducts = Array.from(relatedMap.values());
+
   const html = renderProductPage(product, {
     siteUrl: origin,
     pageUrl: `${origin}/products/${encodeURIComponent(id)}`,
-    imageUrls
+    imageUrls,
+    relatedProducts
   });
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');

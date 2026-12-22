@@ -8,6 +8,7 @@
     { "source": "/product-image/:id", "destination": "/api/product-image?id=:id" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/products", "destination": "/products.html" },
+    { "source": "/saved", "destination": "/saved.html" },
     { "source": "/blog-image/:slug", "destination": "/api/blog-image?slug=:slug" },
     { "source": "/blog/:slug", "destination": "/api/blog-page?slug=:slug" },
     { "source": "/blog", "destination": "/blog.html" },

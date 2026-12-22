@@ -115,8 +115,8 @@ check('AI copy prompt enforces color-free copy, collection detection, and JSON e
 
 // 4. Built dist files & HTML partial invariants
 check('Built dist/products.html and dist/index.html have 2-phase checkout, 3 interstate methods, Abuja modal card, and 0 em dashes', () => {
-  const files = ['dist/products.html', 'dist/index.html', 'dist/blog.html'].filter(f => fs.existsSync(f));
-  assert(files.length === 3, 'Missing built dist HTML files (run npm run build first)');
+  const files = ['dist/products.html', 'dist/index.html', 'dist/blog.html', 'dist/saved.html'].filter(f => fs.existsSync(f));
+  assert(files.length === 4, 'Missing built dist HTML files (run npm run build first)');
   for (const f of files) {
     const c = fs.readFileSync(f, 'utf8');
     assert(!/\u2014|&mdash;|&#8212;/.test(c), `Em dash found in ${f}`);

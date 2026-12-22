@@ -74,7 +74,7 @@ test('catalog reset clears search, category, and secondary filters together', ()
   const mainSrc = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(mainSrc, /function resetAllCatalogFilters\(clearSearch = false\)/);
   const resetIdx = mainSrc.indexOf('function resetAllCatalogFilters(');
-  const resetBody = mainSrc.slice(resetIdx, resetIdx + 1400);
+  const resetBody = mainSrc.slice(resetIdx, resetIdx + 2000);
   assert.match(resetBody, /if \(clearSearch && searchInput\) searchInput\.value = ''/);
   assert.match(resetBody, /sessionStorage\.removeItem\('ttv_products_active_cat'\)/);
   assert.match(resetBody, /filterProducts\(true\)/);

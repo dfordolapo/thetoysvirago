@@ -499,10 +499,20 @@ export function renderProductPage(product = {}, options = {}) {
   const originalPrice = parsePrice(product.original_price || product.originalPrice);
   const category = inferCategory(product);
   const categoryLabel = CATEGORY_LABELS[category] || 'Intimate Essentials';
-  const badge = stripEmDash(String(product.badge || '').trim());
+  const rawBadge = stripEmDash(String(product.badge || '').trim());
   const tagline = stripEmDash(String(product.tagline || '').trim());
   const inStockRaw = product.in_stock !== undefined ? product.in_stock : product.inStock;
   const inStock = !(inStockRaw === false || inStockRaw === 'false' || inStockRaw === 0);
+  const badge = (() => {
+    if (!inStock) return 'OUT OF STOCK';
+    const up = rawBadge.toUpperCase();
+    if (!up) return '';
+    if (up === 'UNAVAILABLE' || up === 'OUT OF STOCK' || up === 'SOLD OUT') return 'OUT OF STOCK';
+    if (up.includes('PRE-ORDER') || up.includes('PREORDER')) return 'PRE-ORDER';
+    if (up.includes('ABUJA')) return up.includes('ONLY') ? 'ABUJA ONLY' : 'ABUJA EXCLUSIVE';
+    if (up === 'BESTSELLER' || up === 'BEST SELLER') return 'BESTSELLER';
+    return '';
+  })();
 
   const rawDescription = stripEmDash(String(product.description || product.desc || '').trim());
   const description = rawDescription ||
@@ -634,13 +644,61 @@ export function renderProductPage(product = {}, options = {}) {
       </div>`
   ) : '';
 
+  const showSizeGuide = Boolean(
+    String(category || '').toLowerCase() === 'lingerie' ||
+    sizes.some((s) => /^(xs|s|m|l|xl|xxl|2xl)$/i.test(String(s).trim()))
+  );
+  const sizeGuideHtml = showSizeGuide ? `
+        <details class="size-guide-details">
+          <summary class="size-guide-summary">Size Guide (UK / Bust / Waist)</summary>
+          <div class="size-guide-body">
+            <div class="size-guide-row"><span><strong>S</strong></span><span>UK 6 - 8</span><span>Bust 32 - 34" · Waist 24 - 26"</span></div>
+            <div class="size-guide-row"><span><strong>M</strong></span><span>UK 10 - 12</span><span>Bust 35 - 37" · Waist 27 - 29"</span></div>
+            <div class="size-guide-row"><span><strong>L</strong></span><span>UK 14 - 16</span><span>Bust 38 - 40" · Waist 30 - 33"</span></div>
+            <div class="size-guide-row"><span><strong>XL</strong></span><span>UK 18</span><span>Bust 41 - 43" · Waist 34 - 37"</span></div>
+            <p class="size-guide-note">Stretch lace &amp; mesh styles have gentle give. Between sizes? Size up for relaxed comfort.</p>
+          </div>
+        </details>` : '';
+
   const sizesHtml = sizes.length ? `
         <div class="variant-block" aria-label="Available sizes">
         <div class="variant-label-title">Size</div>
         <div class="sizes-pills-row">
           ${sizes.map((size, i) => `<button type="button" class="size-static-pill${i === 0 ? ' is-active' : ''}" data-size="${escapeHtml(size)}" aria-pressed="${i === 0 ? 'true' : 'false'}">${escapeHtml(size)}</button>`).join('')}
         </div>
-      </div>` : '';
+        ${sizeGuideHtml}
+      </div>` : (sizeGuideHtml ? `<div class="variant-block">${sizeGuideHtml}</div>` : '');
+
+  const relatedProducts = Array.isArray(options.relatedProducts) ? options.relatedProducts.filter((r) => r && r.id && r.title) : [];
+  const relatedHtml = relatedProducts.length ? `
+  <section class="pdp-related-section" aria-label="You may also like">
+    <div class="pdp-related-inner">
+      <div class="pdp-related-head">
+        <div>
+          <span class="pdp-related-eyebrow">Curated For You</span>
+          <h2 class="pdp-related-title">You May Also Like</h2>
+        </div>
+        <a href="/products.html" class="pdp-related-all">View All &rarr;</a>
+      </div>
+      <div class="pdp-related-grid">
+        ${relatedProducts.slice(0, 4).map((rp) => {
+          const rpImg = String(rp.img || '/assets/product-rose.webp');
+          const rpPrice = Number(rp.price) > 0 ? formatNaira(rp.price) : '';
+          return `
+        <a href="/products/${encodeURIComponent(rp.id)}" class="pdp-related-card">
+          <div class="pdp-related-img-wrap">
+            ${rp.badge ? `<span class="pdp-related-badge">${escapeHtml(rp.badge)}</span>` : ''}
+            <img src="${escapeHtml(rpImg)}" alt="${escapeHtml(rp.title)}" loading="lazy" decoding="async" />
+          </div>
+          <div class="pdp-related-meta">
+            <h3>${escapeHtml(rp.title)}</h3>
+            ${rpPrice ? `<span class="pdp-related-price">${escapeHtml(rpPrice)}</span>` : ''}
+          </div>
+        </a>`;
+        }).join('')}
+      </div>
+    </div>
+  </section>` : '';
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -1286,6 +1344,56 @@ export function renderProductPage(product = {}, options = {}) {
     .dropdown-link:hover {
       background: var(--bg-alt);
       color: var(--ruby);
+    }
+    .dropdown-link[aria-current="page"] {
+      background: #121214;
+      color: #ffffff;
+      font-weight: 700;
+      border-bottom-color: #121214;
+    }
+    .dropdown-link[aria-current="page"]:hover {
+      background: #1c1c20;
+      color: #ffffff;
+    }
+    .dropdown-link[aria-current="page"]:not(.nav-saved-link)::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+    .nav-saved-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-saved-heart {
+      flex-shrink: 0;
+      transition: color 0.15s, fill 0.15s;
+    }
+    .nav-saved-link.has-items .nav-saved-heart {
+      color: var(--ruby);
+      fill: var(--ruby);
+    }
+    .nav-saved-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0;
+      background: var(--ruby);
+      color: #ffffff;
+    }
+    .nav-saved-badge.is-empty {
+      background: #f1f5f9;
+      color: #94a3b8;
+      font-weight: 600;
     }
 
     /* ── BREADCRUMBS ── */
@@ -2351,6 +2459,239 @@ export function renderProductPage(product = {}, options = {}) {
       color: var(--ruby);
       transform: translateY(-1px);
     }
+
+    /* ── LINGERIE SIZE GUIDE (BORDERLESS SOFT FILL) ── */
+    .size-guide-details {
+      margin-top: 10px;
+      background: #f8fafc;
+      border: none !important;
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    .size-guide-summary {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ruby);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .size-guide-summary::-webkit-details-marker { display: none; }
+    .size-guide-summary::after { content: '+'; font-size: 14px; font-weight: 700; }
+    .size-guide-details[open] .size-guide-summary::after { content: '-'; }
+    .size-guide-body {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.5px;
+      color: var(--ink-2);
+    }
+    .size-guide-row {
+      display: grid;
+      grid-template-columns: 32px 68px 1fr;
+      gap: 6px;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(12, 12, 14, 0.06);
+    }
+    .size-guide-note {
+      margin: 4px 0 0;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* ── CART LUBE UPSELL (BORDERLESS SOFT FILL) ── */
+    .cart-lube-upsell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff1f2;
+      border: none !important;
+      border-radius: 8px;
+      padding: 9px 10px;
+      margin-bottom: 12px;
+    }
+    .cart-upsell-img {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .cart-upsell-info { flex: 1; min-width: 0; }
+    .cart-upsell-kicker { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ruby); }
+    .cart-upsell-title { font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+    .cart-upsell-price { font-size: 11px; color: var(--ink-2); margin-top: 1px; }
+    .cart-upsell-btn {
+      padding: 7px 11px !important;
+      font-size: 11px !important;
+      min-height: 32px !important;
+      border-radius: 8px !important;
+      flex-shrink: 0;
+    }
+
+    /* ── RELATED PRODUCTS (YOU MAY ALSO LIKE) ── */
+    .pdp-related-section {
+      max-width: 1200px;
+      margin: 56px auto 0;
+      padding: 0 24px;
+    }
+    .pdp-related-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .pdp-related-eyebrow {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ruby);
+      margin-bottom: 4px;
+    }
+    .pdp-related-title {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(24px, 3vw, 32px);
+      color: var(--ink);
+    }
+    .pdp-related-all {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .pdp-related-all:hover { color: var(--ruby); }
+    .pdp-related-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .pdp-related-card {
+      display: flex;
+      flex-direction: column;
+      background: #fafafa;
+      border-radius: 12px;
+      overflow: hidden;
+      text-decoration: none;
+      color: var(--ink);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .pdp-related-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+    }
+    .pdp-related-img-wrap {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      background: #f1f5f9;
+      overflow: hidden;
+    }
+    .pdp-related-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .pdp-related-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: #0c0c0e;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 4px;
+    }
+    .pdp-related-meta {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .pdp-related-meta h3 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 16px;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    .pdp-related-price {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ruby);
+    }
+    @media (max-width: 768px) {
+      .pdp-related-section { padding: 0 16px; margin-top: 36px; }
+      .pdp-related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .pdp-related-meta h3 { font-size: 14.5px; }
+    }
+
+    /* ── STICKY MOBILE ADD-TO-CART BAR ── */
+    .pdp-sticky-bar {
+      display: none;
+    }
+    @media (max-width: 768px) {
+      .pdp-sticky-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 950;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.1);
+        padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        transform: translateY(120%);
+        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .pdp-sticky-bar.is-visible {
+        transform: translateY(0);
+      }
+      .pdp-sticky-info { min-width: 0; }
+      .pdp-sticky-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 48vw;
+      }
+      .pdp-sticky-price {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--ruby);
+      }
+      .pdp-sticky-btn {
+        background: #121214;
+        color: #ffffff;
+        border: 1px solid #121214;
+        border-radius: 8px !important;
+        padding: 9px 18px;
+        font-size: 12px;
+        font-weight: 700;
+        min-height: 38px;
+        cursor: pointer;
+        flex-shrink: 0;
+        font-family: inherit;
+      }
+      .pdp-sticky-btn:hover { background: var(--ruby); border-color: var(--ruby); }
+    }
     .footer-massive-logo {
       font-family: var(--serif, 'Cormorant Garamond', Georgia, serif);
       font-size: 10.5vw;
@@ -3055,6 +3396,12 @@ export function renderProductPage(product = {}, options = {}) {
           <span>Stealth</span>
           <kbd class="stealth-esc-hint">Esc</kbd>
         </button>
+        <a href="/products.html?search=open" id="btn-search-nav" class="btn-icon-nav mobile-nav-cart-btn" aria-label="Search products" title="Search">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </a>
         <button type="button" id="btn-cart-nav" class="btn-icon-nav mobile-nav-cart-btn" aria-label="Cart" title="Cart">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
@@ -3072,7 +3419,14 @@ export function renderProductPage(product = {}, options = {}) {
     <!-- Dropdown Menu -->
     <div id="nav-dropdown" class="nav-dropdown" hidden style="display: none;">
       <a href="/" class="dropdown-link nav-closer">Home</a>
-      <a href="/products.html" class="dropdown-link nav-closer">Shop All Pieces</a>
+      <a href="/products.html" class="dropdown-link nav-closer" aria-current="page">Shop All Pieces</a>
+      <a href="/saved.html" id="nav-saved-link" class="dropdown-link nav-closer nav-saved-link">
+        <span class="nav-saved-label">
+          <svg class="nav-saved-heart" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span>Saved Items</span>
+        </span>
+        <span class="nav-saved-badge is-empty" id="nav-saved-count">0</span>
+      </a>
       <a href="/blog" class="dropdown-link nav-closer">The Pleasure Journal (Blog)</a>
       <a href="/index.html#faq" class="dropdown-link nav-closer">FAQ</a>
       <a href="/products.html#abuja" class="dropdown-link nav-closer">📍 Abuja Exclusives</a>
@@ -3187,6 +3541,18 @@ export function renderProductPage(product = {}, options = {}) {
     </div>
   </main>
 
+  ${relatedHtml}
+
+  ${inStock ? `
+  <div id="pdp-sticky-bar" class="pdp-sticky-bar" aria-hidden="true">
+    <div class="pdp-sticky-info">
+      <div class="pdp-sticky-title">${escapeHtml(title)}</div>
+      <div class="pdp-sticky-price" id="pdp-sticky-price">${escapeHtml(priceStr || '')}</div>
+    </div>
+    <button type="button" id="btn-pdp-sticky-add" class="pdp-sticky-btn">Add to Bag</button>
+  </div>
+  ` : ''}
+
   <!-- ===== SQUIGGLY DIVIDER ===== -->
   <div class="luxe-divider-wrap" aria-hidden="true" style="margin-top: 48px; margin-bottom: -1px;">
     <svg class="squiggly-svg" viewBox="0 0 1440 72" fill="none" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -3289,11 +3655,21 @@ export function renderProductPage(product = {}, options = {}) {
       </div>
 
       <div class="drawer-foot" id="drawer-footer" style="display: none;">
-        <div class="promo-row">
+        <div class="promo-row" hidden style="display: none;">
           <input type="text" id="promo-input" placeholder="Promo code (inactive)" class="input-field" disabled style="opacity: 0.55; cursor: not-allowed; background: #f8fafc;" />
           <button id="btn-apply-promo" class="btn-promo" disabled style="opacity: 0.55; cursor: not-allowed; pointer-events: none;">Apply</button>
         </div>
         <div id="promo-feedback" class="promo-msg" hidden></div>
+
+        <div id="cart-lube-upsell" class="cart-lube-upsell" hidden style="display: none;">
+          <img src="/assets/category-lube.webp" alt="Pure Water-Based Lube" class="cart-upsell-img" loading="lazy" />
+          <div class="cart-upsell-info">
+            <div class="cart-upsell-kicker">Toy-Safe Essential</div>
+            <div class="cart-upsell-title">Pair with Pure Water-Based Lube</div>
+            <div class="cart-upsell-price">₦10,000 · Silicone-safe 200ml</div>
+          </div>
+          <button type="button" id="btn-add-upsell-lube" class="btn btn-black cart-upsell-btn" style="border-radius: 8px !important;">+ Add</button>
+        </div>
 
         <button type="button" id="btn-toggle-cart-details" class="cart-collapse-toggle" aria-expanded="false" aria-controls="cart-collapsible-details">
           <div class="collapse-toggle-left">
@@ -4002,6 +4378,75 @@ export function renderProductPage(product = {}, options = {}) {
         if (cartTotal) cartTotal.textContent = cartMoney(rawSubtotal);
         if (cartTotalPeek) cartTotalPeek.textContent = cartMoney(rawSubtotal);
         if (cartShipping) cartShipping.textContent = 'Calculated at checkout';
+
+        var upsellBox = document.getElementById('cart-lube-upsell');
+        if (upsellBox) {
+          var hasToy = cartItems.some(function (it) {
+            return /(toys|bdsm|rose|wand|vibe|vibrator|dildo|shaft|plug|rabbit|bullet|egg|cuff|bondage|ring|siren|sucker)/i.test((it.category || '') + ' ' + (it.baseId || it.id || '') + ' ' + (it.title || ''));
+          });
+          var hasLube = cartItems.some(function (it) {
+            return /(lube|lubricant|glide|kailin|oil|wellness)/i.test((it.category || '') + ' ' + (it.baseId || it.id || '') + ' ' + (it.title || ''));
+          });
+          upsellBox.hidden = !(hasToy && !hasLube);
+          upsellBox.style.display = (hasToy && !hasLube) ? 'flex' : 'none';
+        }
+      }
+
+      var btnAddUpsellLube = document.getElementById('btn-add-upsell-lube');
+      if (btnAddUpsellLube) {
+        btnAddUpsellLube.addEventListener('click', function () {
+          var items = readStoredCart();
+          var key = 'kailin-water-lube__200ml';
+          var existing = null;
+          for (var k = 0; k < items.length; k += 1) {
+            if ((items[k].cartId || items[k].id) === key) { existing = items[k]; break; }
+          }
+          if (existing) {
+            existing.qty = Number(existing.qty || 1) + 1;
+          } else {
+            items.push({
+              id: key,
+              cartId: key,
+              baseId: 'kailin-water-lube',
+              title: 'Pure Water-Based Lube (200ml)',
+              price: 10000,
+              img: '/assets/category-lube.webp',
+              finish: '200ml',
+              category: 'lubes',
+              qty: 1
+            });
+          }
+          cartItems = items;
+          saveCart();
+        });
+      }
+
+      // Sticky mobile Add-to-Bag bar observer
+      var stickyBar = document.getElementById('pdp-sticky-bar');
+      var stickyAddBtn = document.getElementById('btn-pdp-sticky-add');
+      var stickyPriceEl = document.getElementById('pdp-sticky-price');
+      if (stickyBar && primaryBtn) {
+        if ('IntersectionObserver' in window) {
+          var obs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              var show = !entry.isIntersecting;
+              stickyBar.classList.toggle('is-visible', show);
+              stickyBar.setAttribute('aria-hidden', show ? 'false' : 'true');
+            });
+          }, { threshold: 0.1 });
+          obs.observe(primaryBtn);
+        }
+        if (stickyAddBtn) {
+          stickyAddBtn.addEventListener('click', function () {
+            primaryBtn.click();
+          });
+        }
+        if (stickyPriceEl && priceEl) {
+          var mo = new MutationObserver(function () {
+            stickyPriceEl.textContent = priceEl.textContent;
+          });
+          mo.observe(priceEl, { childList: true, characterData: true, subtree: true });
+        }
       }
 
       function saveCart() {
@@ -4262,6 +4707,20 @@ export function renderProductPage(product = {}, options = {}) {
           }
         });
       });
+
+      (function syncNavSavedCount() {
+        try {
+          var raw = JSON.parse(localStorage.getItem('ttv_wishlist_ids') || '[]');
+          var count = Array.isArray(raw) ? raw.filter(Boolean).length : 0;
+          var badgeEl = document.getElementById('nav-saved-count');
+          var linkEl = document.getElementById('nav-saved-link');
+          if (badgeEl) {
+            badgeEl.textContent = String(count);
+            badgeEl.classList.toggle('is-empty', count === 0);
+          }
+          if (linkEl) linkEl.classList.toggle('has-items', count > 0);
+        } catch (e) {}
+      })();
 
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {

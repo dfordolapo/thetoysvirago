@@ -2947,7 +2947,15 @@ function renderOrdersList() {
           <div class="admin-order-info-grid">
             <div class="admin-order-info-item" style="grid-column: 1 / -1;">
               <span class="admin-order-info-icon">📞</span>
-              <span><strong>Phone:</strong> <a href="tel:${order.phone}" style="color: inherit; text-decoration: underline;">${order.phone || 'No phone'}</a></span>
+              <span><strong>Phone:</strong> ${(() => {
+                const rawPhones = String(order.phone || '').split(/\s*(?:\/|,|;)\s*/).map(p => p.trim()).filter(Boolean);
+                if (!rawPhones.length) return 'No phone';
+                return rawPhones.map((num) => {
+                  const safe = num.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                  const telHref = num.replace(/[^+\d]/g, '');
+                  return `<a href="tel:${telHref || safe}" style="color: inherit; text-decoration: underline;">${safe}</a>`;
+                }).join(' / ');
+              })()}</span>
             </div>
             ${order.customer_email ? `
               <div class="admin-order-info-item" style="grid-column: 1 / -1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">

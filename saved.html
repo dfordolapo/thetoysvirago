@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Saved Items | TheToysVirago Nigeria · Discreet Intimate Boutique</title>
+  <meta name="description"
+    content="Your private shortlist of saved pieces on TheToysVirago. Stored locally on your device only." />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href="https://www.thetoysvirago.shop/saved" />
+
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TheToysVirago" />
+  <meta name="application-name" content="TheToysVirago" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512x512.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <style>
+    html:not(.age-gate-passed) body {
+      overflow: hidden;
+    }
+
+    #age-gate {
+      display: flex !important;
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 999999 !important;
+      background-color: #08080c !important;
+      background-image: url('/assets/age-gate-bg-final.jpg');
+      background-size: cover;
+      background-position: center;
+    }
+
+    html.age-gate-passed #age-gate {
+      display: none !important;
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        var isCrawler = /bot|googlebot|crawler|spider|robot|crawling|lighthouse|headless/i.test(navigator.userAgent);
+        if (isCrawler || localStorage.getItem('thetoysvirago_age_verified') === 'true' || localStorage.getItem('rouge_age_verified') === 'true') {
+          document.documentElement.classList.add('age-gate-passed');
+        }
+      } catch (e) { }
+    })();
+  </script>
+</head>
+
+<body>
+  <div id="ttv-initial-loader" aria-hidden="true" style="position:fixed;inset:0;background:#0a0a0c;display:flex;align-items:center;justify-content:center;z-index:2147483645;transition:opacity 0.22s ease;"><style>@keyframes ttvInitSpin{to{transform:rotate(360deg);}}</style><div style="width:36px;height:36px;border-radius:50%;border:3px solid rgba(225,29,72,0.22);border-top-color:#e11d48;animation:ttvInitSpin 0.72s linear infinite;"></div></div><script>setTimeout(function(){var el=document.getElementById('ttv-initial-loader');if(el){el.style.opacity='0';el.style.pointerEvents='none';}},3500);</script>
+
+  <!-- @include partials/age-gate.html -->
+  <!-- @include partials/stealth-shield.html -->
+
+  <div id="app-wrapper">
+    <!-- @include partials/header.html -->
+
+    <section class="collection collection-page-white saved-page-section" id="saved-page">
+      <div class="section-inner">
+        <div class="saved-page-header">
+          <div class="saved-page-heading">
+            <h1 class="sh2" style="margin: 0;">Saved Items</h1>
+            <p class="saved-privacy-note" id="saved-page-subtitle">Saved privately on this device only. Nothing is uploaded or tied to an account.</p>
+          </div>
+          <div class="saved-page-actions">
+            <span class="saved-page-count" id="saved-page-count" hidden>0 pieces</span>
+            <button type="button" id="btn-clear-saved-page" class="toolbar-btn" hidden style="border-radius: 8px !important;">Clear Saved</button>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="saved-empty-state" class="empty-box saved-empty-box" hidden>
+          <div class="empty-icon-badge empty-icon-svg" aria-hidden="true">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+          </div>
+          <h2 class="empty-box-title">Nothing saved yet.</h2>
+          <p class="empty-box-desc">Tap the heart icon on any piece while browsing to build a private shortlist on this device.</p>
+          <div class="empty-box-actions">
+            <a href="/products.html" class="btn btn-black btn-md" style="border-radius: 8px !important;">Explore the Shop</a>
+            <a href="/index.html#bestsellers" class="btn btn-md saved-secondary-cta" style="border-radius: 8px !important;">View Bestsellers</a>
+          </div>
+        </div>
+
+        <!-- Populated Saved Grid -->
+        <div class="products-grid" id="saved-items-grid" hidden></div>
+      </div>
+    </section>
+
+    <!-- ===== SQUIGGLY DIVIDER ON DARK SURFACE ===== -->
+    <div class="luxe-divider-wrap" aria-hidden="true">
+      <svg class="squiggly-svg" viewBox="0 0 1440 72" fill="none" preserveAspectRatio="none"
+        xmlns="http://www.w3.org/2000/svg">
+        <path class="squiggly-echo"
+          d="M 0 36 C 26.7 48.8, 76.1 23.2, 102.9 36 C 129.6 50.4, 179.0 21.6, 205.7 36 C 232.5 51.8, 281.8 20.2, 308.6 36 C 335.3 53.1, 384.7 18.9, 411.4 36 C 438.2 54.1, 487.5 17.9, 514.3 36 C 541.0 54.8, 590.4 17.2, 617.1 36 C 643.9 55.2, 693.3 16.8, 720.0 36 C 746.7 55.2, 796.1 16.8, 822.9 36 C 849.6 54.8, 899.0 17.2, 925.7 36 C 952.5 54.1, 1001.8 17.9, 1028.6 36 C 1055.3 53.1, 1104.7 18.9, 1131.4 36 C 1158.2 51.8, 1207.5 20.2, 1234.3 36 C 1261.0 50.4, 1310.4 21.6, 1337.1 36 C 1363.9 48.8, 1413.3 23.2, 1440.0 36" />
+        <path class="squiggly-main"
+          d="M 0 36 C 28.8 16.8, 74.1 55.2, 102.9 36 C 131.7 14.4, 176.9 57.6, 205.7 36 C 234.5 12.3, 279.8 59.7, 308.6 36 C 337.4 10.4, 382.6 61.6, 411.4 36 C 440.2 8.9, 485.5 63.1, 514.3 36 C 543.1 7.8, 588.3 64.2, 617.1 36 C 645.9 7.3, 691.2 64.7, 720.0 36 C 748.8 7.3, 794.1 64.7, 822.9 36 C 851.7 7.8, 896.9 64.2, 925.7 36 C 954.5 8.9, 999.8 63.1, 1028.6 36 C 1057.4 10.4, 1102.6 61.6, 1131.4 36 C 1160.2 12.3, 1205.5 59.7, 1234.3 36 C 1263.1 14.4, 1308.3 57.6, 1337.1 36 C 1365.9 16.8, 1411.2 55.2, 1440.0 36" />
+      </svg>
+    </div>
+
+    <!-- @include partials/footer.html -->
+    <!-- @include partials/cart-drawer.html -->
+    <!-- @include partials/quickview-modal.html -->
+    <!-- @include partials/checkout-modal.html -->
+    <!-- @include partials/policies-modal.html -->
+    <!-- @include partials/toast-pwa.html -->
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>

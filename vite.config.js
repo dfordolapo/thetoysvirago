@@ -170,6 +170,7 @@ function cleanUrlsDevPlugin() {
     [/^\/admin\/?$/i, '/admin.html'],
     [/^\/emails\/?$/i, '/emails.html'],
     [/^\/products\/?$/i, '/products.html'],
+    [/^\/saved\/?$/i, '/saved.html'],
     [/^\/blog\/?$/i, '/blog.html'],
     [/^\/journal\/?$/i, '/blog.html'],
     [/^\/blog\/[^/.]+\/?$/i, '/blog.html']
@@ -211,6 +212,7 @@ export default defineConfig(({ mode }) => {
         input: {
           main: resolve(__dirname, 'index.html'),
           products: resolve(__dirname, 'products.html'),
+          saved: resolve(__dirname, 'saved.html'),
           blog: resolve(__dirname, 'blog.html'),
           admin: resolve(__dirname, 'admin.html'),
           emails: resolve(__dirname, 'emails.html'),

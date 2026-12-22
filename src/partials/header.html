@@ -11,6 +11,12 @@
             <span>Stealth</span>
             <kbd class="stealth-esc-hint">Esc</kbd>
           </button>
+          <button type="button" id="btn-search-nav" class="btn-icon-nav mobile-nav-cart-btn" aria-label="Search products" title="Search">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </button>
           <button id="btn-cart-nav" class="btn-icon-nav mobile-nav-cart-btn" aria-label="Cart" title="Cart">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
@@ -29,6 +35,13 @@
       <div id="nav-dropdown" class="nav-dropdown" hidden style="display: none;">
         <a href="/" class="dropdown-link nav-closer">Home</a>
         <a href="/products.html" class="dropdown-link nav-closer">Shop All Pieces</a>
+        <a href="/saved.html" id="nav-saved-link" class="dropdown-link nav-closer nav-saved-link">
+          <span class="nav-saved-label">
+            <svg class="nav-saved-heart" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span>Saved Items</span>
+          </span>
+          <span class="nav-saved-badge is-empty" id="nav-saved-count">0</span>
+        </a>
         <a href="/blog" class="dropdown-link nav-closer">The Pleasure Journal (Blog)</a>
         <a href="/index.html#faq" class="dropdown-link nav-closer">FAQ</a>
         <a href="/products.html#abuja" class="dropdown-link nav-closer">📍 Abuja Exclusives</a>
@@ -36,7 +49,26 @@
           <span>Install App</span>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         </button>
-
-
       </div>
     </header>
+
+    <!-- Quick Search Modal (Sitewide) -->
+    <div id="quick-search-modal" class="modal-overlay" hidden style="display: none;">
+      <div class="ux-mini-modal-card" role="dialog" aria-modal="true" aria-labelledby="qs-modal-title">
+        <div class="ux-mini-modal-head">
+          <h3 id="qs-modal-title">Search The Vault</h3>
+          <button type="button" id="btn-close-quick-search" class="ux-mini-modal-close" aria-label="Close search">&times;</button>
+        </div>
+        <form id="quick-search-form" class="qs-form-row">
+          <input type="text" id="quick-search-input" class="input-field" placeholder="Search toys, lingerie, lube, rose, wand..." autocomplete="off" />
+          <button type="submit" class="btn btn-black" style="border-radius: 8px !important; flex-shrink: 0;">Search</button>
+        </form>
+        <div class="qs-quick-tags">
+          <button type="button" class="qs-tag-btn" data-q="rose">Rose Sucker</button>
+          <button type="button" class="qs-tag-btn" data-q="lingerie">Lingerie</button>
+          <button type="button" class="qs-tag-btn" data-q="lube">Water-Based Lube</button>
+          <button type="button" class="qs-tag-btn" data-q="bdsm">BDSM Kits</button>
+          <button type="button" class="qs-tag-btn" data-q="wand">Mini Wand</button>
+        </div>
+      </div>
+    </div>

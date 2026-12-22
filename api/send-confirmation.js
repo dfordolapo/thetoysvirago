@@ -313,7 +313,15 @@ export default async function handler(req, res) {
     <div style="padding: 26px;">
       <div style="background: #f8fafc; border-left: 4px solid #9f1239; padding: 14px 18px; margin-bottom: 20px; border-radius: 6px;">
         <p style="margin: 0 0 6px; font-size: 14px;"><strong>Customer:</strong> ${customerName}</p>
-        <p style="margin: 0 0 6px; font-size: 14px;"><strong>Phone:</strong> <a href="tel:${order.phone}" style="color: #9f1239; font-weight: 600;">${order.phone}</a></p>
+        <p style="margin: 0 0 6px; font-size: 14px;"><strong>Phone:</strong> ${(() => {
+          const nums = String(order.phone || '').split(/\s*(?:\/|,|;)\s*/).map(p => p.trim()).filter(Boolean);
+          if (!nums.length) return 'Not provided';
+          return nums.map((num) => {
+            const safe = num.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const telHref = num.replace(/[^+\d]/g, '');
+            return `<a href="tel:${telHref || safe}" style="color: #9f1239; font-weight: 600;">${safe}</a>`;
+          }).join(' / ');
+        })()}</p>
         <p style="margin: 0 0 6px; font-size: 14px;"><strong>Email:</strong> ${customerEmail || 'Not specified'}</p>
         <p style="margin: 0; font-size: 14px;"><strong>Delivery Address:</strong> ${order.address || 'Standard Delivery'}</p>
       </div>
@@ -498,7 +506,7 @@ export default async function handler(req, res) {
               <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px;">
                 <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; font-weight: 700; margin-bottom: 3px;">Delivery Destination</div>
                 <div style="font-size: 11.5px; color: #1e293b; line-height: 1.45;">${order.address}</div>
-                ${order.phone ? `<div style="font-size: 11px; color: #64748b; margin-top: 3px;">Contact Phone: <strong>${order.phone}</strong></div>` : ''}
+                ${order.phone ? `<div style="font-size: 11px; color: #64748b; margin-top: 3px;">${String(order.phone).includes('/') ? 'Contact Phones' : 'Contact Phone'}: <strong>${String(order.phone).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</strong></div>` : ''}
               </div>` : ''}
 
               <!-- Items Table -->
