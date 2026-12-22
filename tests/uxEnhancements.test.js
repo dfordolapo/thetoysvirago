@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import productPageHandler from '../api/product-page.js';
+import { getCartPairingRecommendation } from '../src/modules/cartPairings.js';
 
 function createMockRes() {
   const headers = {};
@@ -91,4 +92,90 @@ test('checkout supports multiple delivery phone numbers across checkout modal, m
   assert.match(mainSrc, /function addExtraPhoneInput\(/);
   assert.match(adminSrc, /rawPhones\.map\(\(num\)/);
   assert.match(emailSrc, /Contact Phones/);
+});
+
+test('standalone strap-on harnesses suggest compatible dildos while strap-on combos do not', async () => {
+  const harnessRes = createMockRes();
+  await productPageHandler({
+    method: 'GET',
+    headers: { host: 'www.thetoysvirago.shop', 'x-forwarded-proto': 'https' },
+    query: { id: 'strap-on-vegan-harness' }
+  }, harnessRes);
+  assert.equal(harnessRes.statusCode, 200);
+  const harnessHtml = String(harnessRes.body);
+  assert.match(harnessHtml, /Pair With a Compatible Dildo/);
+  assert.match(harnessHtml, /sculpted-dildo/);
+
+  const comboRes = createMockRes();
+  await productPageHandler({
+    method: 'GET',
+    headers: { host: 'www.thetoysvirago.shop', 'x-forwarded-proto': 'https' },
+    query: { id: 'strap-on-dildo-kit' }
+  }, comboRes);
+  assert.equal(comboRes.statusCode, 200);
+  const comboHtml = String(comboRes.body);
+  assert.equal(/Pair With a Compatible Dildo/.test(comboHtml), false, 'Strap-on combo must not suggest extra dildos');
+  assert.match(comboHtml, /You May Also Like/);
+});
+
+test('cart pairing engine lets customers add every extra without hiding remaining items, and suggests nothing for lube-only carts', () => {
+  // 1. Standalone strap-on -> collapsible compatible dildos + lube; adding one dildo keeps the remaining extras available
+  const strapRec = getCartPairingRecommendation([{ id: 'strap-on-vegan-harness', title: 'Strap-On Harness', category: 'bdsm' }]);
+  assert.equal(strapRec.groupId, 'strap-dildos');
+  assert.equal(strapRec.collapsible, true);
+  assert.deepEqual(strapRec.items.map((i) => i.id), ['sculpted-dildo', 'spiral-swirl-dildo', 'thrusting-dildo', 'kailin-water-lube']);
+
+  const strapAfterOne = getCartPairingRecommendation([
+    { id: 'strap-on-vegan-harness', title: 'Strap-On Harness', category: 'bdsm' },
+    { id: 'sculpted-dildo', title: 'The Contour Shaft (6")', category: 'toys' }
+  ]);
+  assert.deepEqual(strapAfterOne.items.map((i) => i.id), ['spiral-swirl-dildo', 'thrusting-dildo', 'kailin-water-lube']);
+
+  // 2. Strap-on combo -> NOT dildos, suggests lube inline
+  const comboRec = getCartPairingRecommendation([{ id: 'strap-on-dildo-kit', title: 'Vibrating Harness Kit', category: 'bdsm' }]);
+  assert.equal(comboRec.groupId, 'toy-lube');
+  assert.equal(comboRec.collapsible, false);
+  assert.deepEqual(comboRec.items.map((i) => i.id), ['kailin-water-lube']);
+
+  // 3. Anal plug -> collapsible lube + douche bulb; adding lube keeps douche bulb available
+  const plugRec = getCartPairingRecommendation([{ id: 'fluffy-bunny-tail-plugs', title: 'Bunny Tail Plug', category: 'toys' }]);
+  assert.equal(plugRec.groupId, 'anal-care');
+  assert.equal(plugRec.collapsible, true);
+  assert.deepEqual(plugRec.items.map((i) => i.id), ['kailin-water-lube', 'hygiene-anal-douche']);
+
+  const plugAfterLube = getCartPairingRecommendation([
+    { id: 'fluffy-bunny-tail-plugs', title: 'Bunny Tail Plug', category: 'toys' },
+    { id: 'kailin-water-lube', title: 'Pure Water-Based Lube', category: 'lubes' }
+  ]);
+  assert.deepEqual(plugAfterLube.items.map((i) => i.id), ['hygiene-anal-douche']);
+
+  // 4. Lube only -> null (never suggest for lube)
+  const lubeOnlyRec = getCartPairingRecommendation([{ id: 'kailin-water-lube', title: 'Pure Water-Based Lube', category: 'lubes' }]);
+  assert.equal(lubeOnlyRec, null);
+
+  // 5. Couples game -> collapsible Mini Wand + Lube; adding Mini Wand keeps Lube available
+  const gameRec = getCartPairingRecommendation([{ id: 'sexual-position-cards', title: '52 Position Cards', category: 'games' }]);
+  assert.equal(gameRec.groupId, 'game-night');
+  assert.equal(gameRec.collapsible, true);
+  assert.deepEqual(gameRec.items.map((i) => i.id), ['sceptre-wand', 'kailin-water-lube']);
+
+  // 6. Lingerie -> adding Mini Wand keeps Bondage Kit AND Lube available until all are added
+  const lingerieRec = getCartPairingRecommendation([{ id: 'zebra-set', title: 'Zebra Set', category: 'lingerie' }]);
+  assert.equal(lingerieRec.groupId, 'lingerie-mood');
+  assert.equal(lingerieRec.collapsible, true);
+  assert.deepEqual(lingerieRec.items.map((i) => i.id), ['sceptre-wand', 'bdsm-kit-essentials']);
+
+  const lingerieAfterWand = getCartPairingRecommendation([
+    { id: 'zebra-set', title: 'Zebra Set', category: 'lingerie' },
+    { id: 'sceptre-wand', title: 'The Mini Wand (Black)', category: 'toys' }
+  ]);
+  assert.deepEqual(lingerieAfterWand.items.map((i) => i.id), ['bdsm-kit-essentials', 'kailin-water-lube']);
+
+  const lingerieAllAdded = getCartPairingRecommendation([
+    { id: 'zebra-set', title: 'Zebra Set', category: 'lingerie' },
+    { id: 'sceptre-wand', title: 'The Mini Wand (Black)', category: 'toys' },
+    { id: 'bdsm-kit-essentials', title: 'Bondage Essentials Kit', category: 'bdsm' },
+    { id: 'kailin-water-lube', title: 'Pure Water-Based Lube', category: 'lubes' }
+  ]);
+  assert.equal(lingerieAllAdded, null);
 });

@@ -670,15 +670,19 @@ export function renderProductPage(product = {}, options = {}) {
       </div>` : (sizeGuideHtml ? `<div class="variant-block">${sizeGuideHtml}</div>` : '');
 
   const relatedProducts = Array.isArray(options.relatedProducts) ? options.relatedProducts.filter((r) => r && r.id && r.title) : [];
+  const relatedEyebrow = stripEmDash(String(options.relatedEyebrow || 'Curated For You'));
+  const relatedTitle = stripEmDash(String(options.relatedTitle || 'You May Also Like'));
+  const relatedAllHref = String(options.relatedAllHref || '/products.html');
+  const relatedAllLabel = stripEmDash(String(options.relatedAllLabel || 'View All'));
   const relatedHtml = relatedProducts.length ? `
-  <section class="pdp-related-section" aria-label="You may also like">
+  <section class="pdp-related-section" aria-label="${escapeHtml(relatedTitle)}">
     <div class="pdp-related-inner">
       <div class="pdp-related-head">
         <div>
-          <span class="pdp-related-eyebrow">Curated For You</span>
-          <h2 class="pdp-related-title">You May Also Like</h2>
+          <span class="pdp-related-eyebrow">${escapeHtml(relatedEyebrow)}</span>
+          <h2 class="pdp-related-title">${escapeHtml(relatedTitle)}</h2>
         </div>
-        <a href="/products.html" class="pdp-related-all">View All &rarr;</a>
+        <a href="${escapeHtml(relatedAllHref)}" class="pdp-related-all">${escapeHtml(relatedAllLabel)} &rarr;</a>
       </div>
       <div class="pdp-related-grid">
         ${relatedProducts.slice(0, 4).map((rp) => {
@@ -2503,23 +2507,42 @@ export function renderProductPage(product = {}, options = {}) {
       line-height: 1.45;
     }
 
-    /* ── CART LUBE UPSELL (BORDERLESS SOFT FILL) ── */
+    /* ── CART CONTEXTUAL PAIRINGS (BORDERLESS SOFT FILL, COLLAPSIBLE) ── */
+    .cart-upsell-container,
     .cart-lube-upsell {
-      display: flex;
-      align-items: center;
-      gap: 10px;
       background: #fff1f2;
       border: none !important;
       border-radius: 8px;
       padding: 9px 10px;
       margin-bottom: 12px;
     }
+    .cart-upsell-group { display: flex; flex-direction: column; }
+    .cart-upsell-toggle {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%; background: transparent; border: none !important; padding: 2px 0;
+      text-align: left; cursor: pointer; font-family: inherit; border-radius: 8px !important;
+    }
+    .cart-upsell-toggle-text { flex: 1; min-width: 0; }
+    .cart-upsell-summary { font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.3; margin-top: 1px; }
+    .cart-upsell-group.is-open .cart-upsell-count { display: none; }
+    .cart-upsell-chevron { color: var(--ruby); flex-shrink: 0; transition: transform 0.2s ease; }
+    .cart-upsell-group.is-open .cart-upsell-chevron { transform: rotate(180deg); }
+    .cart-upsell-panel {
+      display: flex; flex-direction: column; gap: 8px;
+      margin-top: 9px; padding-top: 9px; border-top: 1px solid rgba(159, 18, 57, 0.1);
+    }
+    .cart-upsell-panel[hidden] { display: none !important; }
+    .cart-upsell-row { display: flex; align-items: center; gap: 10px; }
     .cart-upsell-img {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 6px;
       object-fit: cover;
       flex-shrink: 0;
+    }
+    .cart-upsell-browse {
+      display: inline-block; margin-top: 3px; font-size: 10.5px; font-weight: 600;
+      color: var(--ruby); text-decoration: underline; text-underline-offset: 2px;
     }
     .cart-upsell-info { flex: 1; min-width: 0; }
     .cart-upsell-kicker { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ruby); }
@@ -3661,15 +3684,7 @@ export function renderProductPage(product = {}, options = {}) {
         </div>
         <div id="promo-feedback" class="promo-msg" hidden></div>
 
-        <div id="cart-lube-upsell" class="cart-lube-upsell" hidden style="display: none;">
-          <img src="/assets/category-lube.webp" alt="Pure Water-Based Lube" class="cart-upsell-img" loading="lazy" />
-          <div class="cart-upsell-info">
-            <div class="cart-upsell-kicker">Toy-Safe Essential</div>
-            <div class="cart-upsell-title">Pair with Pure Water-Based Lube</div>
-            <div class="cart-upsell-price">₦10,000 · Silicone-safe 200ml</div>
-          </div>
-          <button type="button" id="btn-add-upsell-lube" class="btn btn-black cart-upsell-btn" style="border-radius: 8px !important;">+ Add</button>
-        </div>
+        <div id="cart-lube-upsell" class="cart-upsell-container" hidden style="display: none;"></div>
 
         <button type="button" id="btn-toggle-cart-details" class="cart-collapse-toggle" aria-expanded="false" aria-controls="cart-collapsible-details">
           <div class="collapse-toggle-left">
@@ -4381,44 +4396,163 @@ export function renderProductPage(product = {}, options = {}) {
 
         var upsellBox = document.getElementById('cart-lube-upsell');
         if (upsellBox) {
-          var hasToy = cartItems.some(function (it) {
-            return /(toys|bdsm|rose|wand|vibe|vibrator|dildo|shaft|plug|rabbit|bullet|egg|cuff|bondage|ring|siren|sucker)/i.test((it.category || '') + ' ' + (it.baseId || it.id || '') + ' ' + (it.title || ''));
-          });
-          var hasLube = cartItems.some(function (it) {
-            return /(lube|lubricant|glide|kailin|oil|wellness)/i.test((it.category || '') + ' ' + (it.baseId || it.id || '') + ' ' + (it.title || ''));
-          });
-          upsellBox.hidden = !(hasToy && !hasLube);
-          upsellBox.style.display = (hasToy && !hasLube) ? 'flex' : 'none';
-        }
-      }
+          var hay = function (it) { return ((it.category || '') + ' ' + (it.baseId || it.id || '') + ' ' + (it.title || '')).toLowerCase(); };
+          var isDouche = function (it) { var h = hay(it); return String(it.baseId || it.id || '').toLowerCase() === 'hygiene-anal-douche' || /douche/i.test(h); };
+          var isLube = function (it) { return !isDouche(it) && /(lube|lubricant|glide|kailin|massage oil|wellness)/i.test(hay(it)); };
+          var isGame = function (it) { return String(it.category || '').toLowerCase() === 'games' || /(sexual-position-cards|naughty-wooden-blocks|position cards|sex jenga|card game|wooden blocks)/i.test(hay(it)); };
+          var isStandaloneStrap = function (it) {
+            var pid = String(it.baseId || it.id || '').toLowerCase();
+            var h = pid + ' ' + String(it.title || '').toLowerCase();
+            if (pid === 'strap-on-vegan-harness' || pid === 'strap-on-harness-briefs') return true;
+            if (/(kit|combo|dildo|shaft|vibrating|bed|shibari|bondage|hemp|restraint)/i.test(h)) return false;
+            return /(strap[\s-]?on|harness[\s-]?briefs|o-ring\s*harness)/i.test(h);
+          };
+          var isDildo = function (it) {
+            var pid = String(it.baseId || it.id || '').toLowerCase();
+            if (pid === 'strap-on-dildo-kit') return false;
+            return /(dildo|shaft|sculpted-dildo|spiral-swirl|thrusting-dildo|expansion-remote|neon-pink-remote|fantasy-tentacle|dual-prong)/i.test(pid + ' ' + String(it.title || '').toLowerCase());
+          };
+          var isPlug = function (it) {
+            var pid = String(it.baseId || it.id || '').toLowerCase();
+            if (isDouche(it)) return false;
+            if (pid === 'non-vibrating-plugs' || pid === 'fluffy-bunny-tail-plugs') return true;
+            return /\b(plug|plugs|anal plug|butt plug|tail plug)\b/i.test(pid + ' ' + String(it.title || '').toLowerCase());
+          };
+          var isToy = function (it) {
+            return !isLube(it) && !isDouche(it) && !isGame(it) && /(toys|bdsm|rose|wand|vibe|vibrator|dildo|shaft|plug|rabbit|bullet|egg|cuff|bondage|ring|siren|sucker|strap|harness|stroker|doll|gag|paddle|whip|flogger|nipple)/i.test(hay(it));
+          };
+          var isLingerie = function (it) {
+            if (isToy(it) || isLube(it) || isGame(it) || isDouche(it)) return false;
+            return String(it.category || '').toLowerCase() === 'lingerie' || /(lingerie|corset|chemise|teddy|bodystocking|slip|gown|romper|babydoll|bodysuit|stockings|pasties|co-ord|coord|bralette|bikini|set\b)/i.test(hay(it));
+          };
+          var hasId = function (bid) { return cartItems.some(function (it) { var r = String(it.baseId || it.id || '').toLowerCase(); return r === bid || r.indexOf(bid + '__') === 0; }); };
 
-      var btnAddUpsellLube = document.getElementById('btn-add-upsell-lube');
-      if (btnAddUpsellLube) {
-        btnAddUpsellLube.addEventListener('click', function () {
-          var items = readStoredCart();
-          var key = 'kailin-water-lube__200ml';
-          var existing = null;
-          for (var k = 0; k < items.length; k += 1) {
-            if ((items[k].cartId || items[k].id) === key) { existing = items[k]; break; }
+          var LUBE_IT = { id: 'kailin-water-lube__200ml', cartId: 'kailin-water-lube__200ml', baseId: 'kailin-water-lube', title: 'Pure Water-Based Lube (200ml)', displayTitle: 'Pure Water-Based Lube', subtitle: 'Silicone-safe 200ml', price: 10000, img: '/assets/category-lube.webp', finish: '200ml', category: 'lubes' };
+          var DOUCHE_IT = { id: 'hygiene-anal-douche', cartId: 'hygiene-anal-douche', baseId: 'hygiene-anal-douche', title: 'Silicone Douche Bulb', displayTitle: 'Silicone Douche Bulb', subtitle: 'Gentle cleansing bulb · Abuja', price: 12000, img: '/assets/IMG_3538.webp', finish: '', category: 'lubes' };
+          var WAND_IT = { id: 'sceptre-wand__Black', cartId: 'sceptre-wand__Black', baseId: 'sceptre-wand', title: 'The Mini Wand (Black)', displayTitle: 'The Mini Wand', subtitle: 'Discreet deep rumble', price: 15000, img: '/assets/product-wand.webp', finish: 'Black', category: 'toys' };
+          var BDSM_IT = { id: 'bdsm-kit-essentials', cartId: 'bdsm-kit-essentials', baseId: 'bdsm-kit-essentials', title: 'Bondage Essentials Kit', displayTitle: 'Bondage Essentials Kit', subtitle: '10-piece satin & cuffs', price: 22000, img: '/assets/10pc-bdsm-1.webp', finish: '', category: 'bdsm' };
+          var DILDO_LIST = [
+            { id: 'sculpted-dildo__6"', cartId: 'sculpted-dildo__6"', baseId: 'sculpted-dildo', title: 'The Contour Shaft (6")', displayTitle: 'The Contour Shaft (6")', subtitle: 'Flared base · Fits O-ring harnesses', price: 15000, img: '/assets/dildo-trio.webp', finish: '6"', category: 'toys' },
+            { id: 'spiral-swirl-dildo__Black', cartId: 'spiral-swirl-dildo__Black', baseId: 'spiral-swirl-dildo', title: 'Spiral Swirl Shaft (Black)', displayTitle: 'Spiral Swirl Shaft', subtitle: 'Textured swirl · Suction base', price: 24000, img: '/assets/IMG_3943.webp', finish: 'Black', category: 'toys' },
+            { id: 'thrusting-dildo__Black', cartId: 'thrusting-dildo__Black', baseId: 'thrusting-dildo', title: 'Kinetic Thrusting Shaft (Black)', displayTitle: 'Kinetic Thrusting Shaft', subtitle: 'Motorized thrusting · Suction base', price: 45000, img: '/assets/thrusting-dildo-duo.webp', finish: 'Black', category: 'toys' }
+          ];
+
+          var hasLube = cartItems.some(isLube);
+          var hasDouche = cartItems.some(isDouche);
+          var hasStrap = cartItems.some(isStandaloneStrap);
+          var hasPlug = cartItems.some(isPlug);
+          var hasToy = cartItems.some(isToy);
+          var hasGame = cartItems.some(isGame);
+          var hasLingerie = cartItems.some(isLingerie);
+
+          var rec = null;
+          if (hasStrap || hasPlug || hasToy || hasGame || hasLingerie) {
+            var seenIds = {};
+            var items = [];
+            var pushItem = function (it) {
+              if (!it || !it.baseId || seenIds[it.baseId] || hasId(it.baseId)) return;
+              if (it.baseId === 'kailin-water-lube' && hasLube) return;
+              if (it.baseId === 'hygiene-anal-douche' && hasDouche) return;
+              seenIds[it.baseId] = true;
+              items.push(it);
+            };
+            if (hasStrap) { DILDO_LIST.forEach(pushItem); pushItem(LUBE_IT); }
+            if (hasPlug) { pushItem(Object.assign({}, LUBE_IT, { subtitle: 'Essential silicone-safe glide' })); pushItem(DOUCHE_IT); }
+            if (hasGame) { pushItem(WAND_IT); pushItem(LUBE_IT); }
+            if (hasLingerie) { pushItem(WAND_IT); pushItem(BDSM_IT); }
+            if (hasToy) { pushItem(LUBE_IT); }
+
+            if (items.length) {
+              var hasSugDildo = items.some(function (it) { return DILDO_LIST.some(function (d) { return d.baseId === it.baseId; }); });
+              var onlyDildos = items.every(function (it) { return DILDO_LIST.some(function (d) { return d.baseId === it.baseId; }); });
+              var hasSugAnal = items.some(function (it) { return it.baseId === 'hygiene-anal-douche'; }) || (hasPlug && items.some(function (it) { return it.baseId === 'kailin-water-lube'; }));
+              var hasSugLingerie = hasLingerie && items.some(function (it) { return it.baseId === 'sceptre-wand' || it.baseId === 'bdsm-kit-essentials'; });
+              var hasSugGame = hasGame && items.some(function (it) { return it.baseId === 'sceptre-wand' || it.baseId === 'kailin-water-lube'; });
+
+              if (hasStrap && hasSugDildo) {
+                rec = { groupId: 'strap-dildos', kicker: 'Complete Your Strap-On', summaryTitle: onlyDildos ? 'Choose a compatible dildo' : 'Complete your strap-on setup', browseHref: '/products.html?type=dildo', browseLabel: 'Browse all dildos', collapsible: items.length > 1, items: items };
+              } else if (hasPlug && hasSugAnal) {
+                rec = { groupId: 'anal-care', kicker: 'Anal Care', summaryTitle: items.length > 1 ? 'Essential pairings' : 'Pair with ' + items[0].displayTitle, collapsible: items.length > 1, items: items };
+              } else if (hasSugGame && !hasToy) {
+                rec = { groupId: 'game-night', kicker: 'Upgrade Game Night', summaryTitle: items.length > 1 ? 'Add to the fun' : 'Pair with ' + items[0].displayTitle, collapsible: items.length > 1, items: items };
+              } else if (hasSugLingerie) {
+                rec = { groupId: 'lingerie-mood', kicker: 'Complete The Mood', summaryTitle: items.length > 1 ? 'Pairs well with this look' : 'Pair with ' + items[0].displayTitle, collapsible: items.length > 1, items: items };
+              } else {
+                rec = { groupId: 'toy-lube', kicker: 'Toy-Safe Essential', summaryTitle: items.length > 1 ? 'Essential pairings' : 'Pair with ' + items[0].displayTitle, collapsible: items.length > 1, items: items };
+              }
+            }
           }
-          if (existing) {
-            existing.qty = Number(existing.qty || 1) + 1;
+
+          if (!rec) {
+            upsellBox.hidden = true;
+            upsellBox.style.display = 'none';
+            upsellBox.innerHTML = '';
+            upsellBox.dataset.groupId = '';
+            upsellBox.dataset.expanded = 'false';
           } else {
-            items.push({
-              id: key,
-              cartId: key,
-              baseId: 'kailin-water-lube',
-              title: 'Pure Water-Based Lube (200ml)',
-              price: 10000,
-              img: '/assets/category-lube.webp',
-              finish: '200ml',
-              category: 'lubes',
-              qty: 1
+            var escU = function (s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+            var wasOpen = upsellBox.dataset.expanded === 'true';
+            upsellBox.dataset.groupId = rec.groupId;
+            var rowHtml = function (it, idx) {
+              return '<div class="cart-upsell-row">'
+                + '<img src="' + escU(it.img) + '" alt="' + escU(it.displayTitle) + '" class="cart-upsell-img" loading="lazy" />'
+                + '<div class="cart-upsell-info">'
+                + (!rec.collapsible ? '<div class="cart-upsell-kicker">' + escU(rec.kicker) + '</div>' : '')
+                + '<div class="cart-upsell-title">' + (rec.collapsible ? escU(it.displayTitle) : ('Pair with ' + escU(it.displayTitle))) + '</div>'
+                + '<div class="cart-upsell-price">₦' + Number(it.price || 0).toLocaleString() + ' · ' + escU(it.subtitle) + '</div>'
+                + '</div>'
+                + '<button type="button" class="btn btn-black cart-upsell-btn" data-upsell-idx="' + idx + '" style="border-radius: 8px !important;">+ Add</button>'
+                + '</div>';
+            };
+            var browseHtml = rec.browseHref ? '<a href="' + escU(rec.browseHref) + '" class="cart-upsell-browse">' + escU(rec.browseLabel || 'Browse more') + ' &rarr;</a>' : '';
+            if (rec.collapsible) {
+              upsellBox.dataset.expanded = wasOpen ? 'true' : 'false';
+              upsellBox.innerHTML = '<div class="cart-upsell-group' + (wasOpen ? ' is-open' : '') + '">'
+                + '<button type="button" class="cart-upsell-toggle" aria-expanded="' + (wasOpen ? 'true' : 'false') + '">'
+                + '<div class="cart-upsell-toggle-text"><div class="cart-upsell-kicker">' + escU(rec.kicker) + '</div><div class="cart-upsell-summary">' + escU(rec.summaryTitle) + '<span class="cart-upsell-count"> (' + rec.items.length + ')</span></div></div>'
+                + '<svg class="cart-upsell-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>'
+                + '</button>'
+                + '<div class="cart-upsell-panel"' + (wasOpen ? '' : ' hidden') + '>' + rec.items.map(rowHtml).join('') + browseHtml + '</div>'
+                + '</div>';
+              var tog = upsellBox.querySelector('.cart-upsell-toggle');
+              var pan = upsellBox.querySelector('.cart-upsell-panel');
+              var grp = upsellBox.querySelector('.cart-upsell-group');
+              if (tog && pan && grp) {
+                tog.addEventListener('click', function () {
+                  var nextOpen = pan.hasAttribute('hidden');
+                  if (nextOpen) pan.removeAttribute('hidden');
+                  else pan.setAttribute('hidden', '');
+                  grp.classList.toggle('is-open', nextOpen);
+                  tog.setAttribute('aria-expanded', String(nextOpen));
+                  upsellBox.dataset.expanded = String(nextOpen);
+                });
+              }
+            } else {
+              upsellBox.dataset.expanded = 'false';
+              upsellBox.innerHTML = '<div class="cart-upsell-single">' + rowHtml(rec.items[0], 0) + browseHtml + '</div>';
+            }
+            upsellBox.querySelectorAll('.cart-upsell-btn').forEach(function (btn) {
+              btn.addEventListener('click', function () {
+                var chosen = rec.items[Number(btn.getAttribute('data-upsell-idx'))];
+                if (!chosen) return;
+                var items = readStoredCart();
+                var existing = null;
+                for (var k = 0; k < items.length; k += 1) {
+                  if ((items[k].cartId || items[k].id) === chosen.cartId) { existing = items[k]; break; }
+                }
+                if (existing) {
+                  existing.qty = Number(existing.qty || 1) + 1;
+                } else {
+                  items.push(Object.assign({}, chosen, { qty: 1 }));
+                }
+                cartItems = items;
+                saveCart();
+              });
             });
+            upsellBox.hidden = false;
+            upsellBox.style.display = 'block';
           }
-          cartItems = items;
-          saveCart();
-        });
+        }
       }
 
       // Sticky mobile Add-to-Bag bar observer

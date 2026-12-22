@@ -6472,20 +6472,79 @@ body.cart-open {
   fill: var(--ruby);
 }
 
-/* Cart Drawer Smart Water-Based Lube Upsell (Borderless Soft Tint) */
+/* Cart Drawer Smart Contextual Pairings (Borderless Soft Tint, Collapsible Multi-Item) */
+.cart-upsell-container,
 .cart-lube-upsell {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   background: #fff1f2;
   border: none !important;
   border-radius: 8px;
   padding: 9px 10px;
   margin-bottom: 12px;
 }
+.cart-upsell-single {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cart-upsell-group {
+  display: flex;
+  flex-direction: column;
+}
+.cart-upsell-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  background: transparent;
+  border: none !important;
+  padding: 2px 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  border-radius: 8px !important;
+}
+.cart-upsell-toggle-text {
+  min-width: 0;
+  flex: 1;
+}
+.cart-upsell-summary {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+  margin-top: 1px;
+}
+.cart-upsell-group.is-open .cart-upsell-count {
+  display: none;
+}
+.cart-upsell-chevron {
+  color: var(--ruby);
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+.cart-upsell-group.is-open .cart-upsell-chevron {
+  transform: rotate(180deg);
+}
+.cart-upsell-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(159, 18, 57, 0.1);
+}
+.cart-upsell-panel[hidden] {
+  display: none !important;
+}
+.cart-upsell-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 .cart-upsell-img {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   border-radius: 6px;
   object-fit: cover;
   flex-shrink: 0;
@@ -6511,6 +6570,18 @@ body.cart-open {
   font-size: 11px;
   color: var(--ink-2);
   margin-top: 1px;
+}
+.cart-upsell-browse {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ruby);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cart-upsell-browse:hover {
+  opacity: 0.8;
 }
 .cart-upsell-btn {
   padding: 7px 11px !important;

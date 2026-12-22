@@ -9,6 +9,7 @@ import { enhanceCustomSelect } from './modules/customSelect.js';
 import { resolveToastType, getToastIconSvg } from './modules/toastHelper.js';
 import { initPageLoader } from './modules/pageLoader.js';
 import { initAutoCapitalize } from './modules/autoCapitalize.js';
+import { getCartPairingRecommendation } from './modules/cartPairings.js';
 
 initPageLoader();
 initAutoCapitalize();
@@ -1525,6 +1526,7 @@ if (urlParams.get('search') === 'open' && searchInput) {
     searchInput.focus();
   }, 220);
 }
+const initialType = (urlParams.get('type') || '').trim().toLowerCase();
 const initialFilter = urlParams.get('filter') || urlParams.get('cat') || urlParams.get('category');
 if (initialFilter) {
   let targetCategory = initialFilter.toLowerCase();
@@ -1547,6 +1549,11 @@ if (initialFilter) {
   }
 } else {
   applyProductFilter('all');
+}
+
+if (initialType) {
+  const typeItem = document.querySelector(`#dropdown-type .dropdown-item[data-type="${CSS.escape(initialType)}"]`);
+  if (typeItem) typeItem.click();
 }
 
 loadProductSoldActivity();
@@ -8249,41 +8256,98 @@ function renderCart() {
     }
   }
 
-  // Smart Cross-Sell: show Water-Based Lube add-on when bag has a toy/BDSM piece but no lube yet
-  const lubeUpsellBox = document.getElementById('cart-lube-upsell');
-  if (lubeUpsellBox) {
-    const hasToyOrBdsm = cart.some((item) => {
-      const hay = `${item.category || ''} ${item.baseId || item.id || ''} ${item.title || ''}`.toLowerCase();
-      return /(toys|bdsm|rose|wand|vibe|vibrator|dildo|shaft|plug|rabbit|bullet|egg|cuff|bondage|ring|siren|sucker)/.test(hay);
-    });
-    const hasLube = cart.some((item) => {
-      const hay = `${item.category || ''} ${item.baseId || item.id || ''} ${item.title || ''}`.toLowerCase();
-      return /(lube|lubricant|glide|kailin|oil|wellness)/.test(hay);
-    });
-    if (hasToyOrBdsm && !hasLube) {
-      lubeUpsellBox.hidden = false;
-      lubeUpsellBox.style.display = 'flex';
+  // Smart Contextual Cart Pairings (single inline card, or collapsible drawer when multiple suggestions apply)
+  const upsellContainer = document.getElementById('cart-lube-upsell');
+  if (upsellContainer) {
+    const rec = getCartPairingRecommendation(cart, typeof PRODUCT_DATABASE !== 'undefined' ? PRODUCT_DATABASE : null);
+    if (!rec || !Array.isArray(rec.items) || rec.items.length === 0) {
+      upsellContainer.hidden = true;
+      upsellContainer.style.display = 'none';
+      upsellContainer.innerHTML = '';
+      upsellContainer.dataset.groupId = '';
+      upsellContainer.dataset.expanded = 'false';
     } else {
-      lubeUpsellBox.hidden = true;
-      lubeUpsellBox.style.display = 'none';
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const wasExpanded = upsellContainer.dataset.expanded === 'true';
+      upsellContainer.dataset.groupId = rec.groupId;
+
+      const renderRowHtml = (item, idx) => `
+        <div class="cart-upsell-row">
+          <img src="${esc(item.img)}" alt="${esc(item.displayTitle)}" class="cart-upsell-img" loading="lazy" />
+          <div class="cart-upsell-info">
+            ${!rec.collapsible ? `<div class="cart-upsell-kicker">${esc(rec.kicker)}</div>` : ''}
+            <div class="cart-upsell-title">${rec.collapsible ? esc(item.displayTitle) : `Pair with ${esc(item.displayTitle)}`}</div>
+            <div class="cart-upsell-price">₦${Number(item.price || 0).toLocaleString()} · ${esc(item.subtitle)}</div>
+          </div>
+          <button type="button" class="btn btn-black cart-upsell-btn" data-upsell-idx="${idx}" style="border-radius: 8px !important;">+ Add</button>
+        </div>
+      `;
+
+      const browseLinkHtml = rec.browseHref
+        ? `<a href="${esc(rec.browseHref)}" class="cart-upsell-browse">${esc(rec.browseLabel || 'Browse more')} &rarr;</a>`
+        : '';
+
+      if (rec.collapsible) {
+        upsellContainer.dataset.expanded = wasExpanded ? 'true' : 'false';
+        upsellContainer.innerHTML = `
+          <div class="cart-upsell-group${wasExpanded ? ' is-open' : ''}">
+            <button type="button" class="cart-upsell-toggle" aria-expanded="${wasExpanded ? 'true' : 'false'}">
+              <div class="cart-upsell-toggle-text">
+                <div class="cart-upsell-kicker">${esc(rec.kicker)}</div>
+                <div class="cart-upsell-summary">${esc(rec.summaryTitle)}<span class="cart-upsell-count"> (${rec.items.length})</span></div>
+              </div>
+              <svg class="cart-upsell-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="cart-upsell-panel"${wasExpanded ? '' : ' hidden'}>
+              ${rec.items.map(renderRowHtml).join('')}
+              ${browseLinkHtml}
+            </div>
+          </div>
+        `;
+        const toggleBtn = upsellContainer.querySelector('.cart-upsell-toggle');
+        const panelEl = upsellContainer.querySelector('.cart-upsell-panel');
+        const groupEl = upsellContainer.querySelector('.cart-upsell-group');
+        if (toggleBtn && panelEl && groupEl) {
+          toggleBtn.addEventListener('click', () => {
+            const nextOpen = panelEl.hasAttribute('hidden');
+            if (nextOpen) panelEl.removeAttribute('hidden');
+            else panelEl.setAttribute('hidden', '');
+            groupEl.classList.toggle('is-open', nextOpen);
+            toggleBtn.setAttribute('aria-expanded', String(nextOpen));
+            upsellContainer.dataset.expanded = String(nextOpen);
+          });
+        }
+      } else {
+        upsellContainer.dataset.expanded = 'false';
+        upsellContainer.innerHTML = `
+          <div class="cart-upsell-single">
+            ${renderRowHtml(rec.items[0], 0)}
+            ${browseLinkHtml}
+          </div>
+        `;
+      }
+
+      upsellContainer.querySelectorAll('.cart-upsell-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.upsellIdx);
+          const chosen = rec.items[idx];
+          if (!chosen) return;
+          addToCart({
+            id: chosen.id,
+            cartId: chosen.cartId,
+            title: chosen.title,
+            price: chosen.price,
+            img: chosen.img,
+            finish: chosen.finish || '',
+            category: chosen.category || 'toys'
+          });
+        });
+      });
+
+      upsellContainer.hidden = false;
+      upsellContainer.style.display = 'block';
     }
   }
-}
-
-const btnAddUpsellLube = document.getElementById('btn-add-upsell-lube');
-if (btnAddUpsellLube) {
-  btnAddUpsellLube.addEventListener('click', () => {
-    const lubeEntry = (typeof PRODUCT_DATABASE !== 'undefined' && PRODUCT_DATABASE['kailin-water-lube']) || null;
-    addToCart({
-      id: 'kailin-water-lube',
-      cartId: 'kailin-water-lube__200ml',
-      title: `${lubeEntry?.title || 'Pure Water-Based Lube'} (200ml)`,
-      price: Number(lubeEntry?.price) || 10000,
-      img: lubeEntry?.img || '/assets/category-lube.webp',
-      finish: '200ml',
-      category: 'lubes'
-    });
-  });
 }
 
 // Global window helpers for inline onclick in cart HTML
