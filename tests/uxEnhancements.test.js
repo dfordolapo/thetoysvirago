@@ -1,8 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 import productPageHandler from '../api/product-page.js';
 import { getCartPairingRecommendation } from '../src/modules/cartPairings.js';
+import {
+  CART_UNDO_STORAGE_KEY,
+  CART_UNDO_TTL_MS,
+  createRemovedCartEntry,
+  persistRemovedCartEntry,
+  clearPersistedRemovedCartEntry,
+  resolveRemovedCartEntry,
+  restoreRemovedCartItem
+} from '../src/modules/cartUndo.js';
 
 function createMockRes() {
   const headers = {};
@@ -210,4 +220,79 @@ test('PDP and storefront include Save hearts, live search results, Abuja checkou
   assert.match(cartHtml, /id="cart-undo-bar"/);
   assert.match(savedHtml, /id="recently-viewed-section"/);
   assert.match(blogHtml, /id="blog-reading-progress"/);
+});
+
+test('Cart Undo restores removed items including quoted IDs (6"), merges duplicates, supports session fallback, and compiles cleanly in PDP inline scripts', async () => {
+  const store = new Map();
+  const mockStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k)
+  };
+
+  // 1. Remove last item (with quote in cartId) and restore to empty cart with exact qty
+  const now = 1_700_000_000_000;
+  const quotedItem = { id: 'sculpted-dildo__6"', cartId: 'sculpted-dildo__6"', title: 'The Contour Shaft (6")', price: 15000, qty: 2 };
+  const entry = createRemovedCartEntry(quotedItem, 0, now);
+  persistRemovedCartEntry(mockStorage, entry);
+
+  // Even if in-memory ref is cleared, session fallback recovers it before TTL expires
+  const recovered = resolveRemovedCartEntry(null, mockStorage, now + 1000);
+  assert.equal(recovered.item.cartId, 'sculpted-dildo__6"');
+  const { cart: restoredEmpty, restored } = restoreRemovedCartItem([], recovered);
+  assert.equal(restored, true);
+  assert.equal(restoredEmpty.length, 1);
+  assert.equal(restoredEmpty[0].qty, 2);
+  assert.equal(restoredEmpty[0].cartId, 'sculpted-dildo__6"');
+
+  // 2. Restore at original middle index
+  const existingCart = [
+    { id: 'item-a', cartId: 'item-a', title: 'Item A', price: 10000, qty: 1 },
+    { id: 'item-c', cartId: 'item-c', title: 'Item C', price: 12000, qty: 1 }
+  ];
+  const midEntry = createRemovedCartEntry({ id: 'item-b', cartId: 'item-b', title: 'Item B', price: 15000, qty: 1 }, 1, now);
+  const { cart: restoredMid } = restoreRemovedCartItem(existingCart, midEntry);
+  assert.deepEqual(restoredMid.map((i) => i.id), ['item-a', 'item-b', 'item-c']);
+
+  // 3. Re-adding same item before Undo merges qty instead of creating a duplicate row
+  const { cart: mergedCart } = restoreRemovedCartItem(
+    [{ id: 'sculpted-dildo__6"', cartId: 'sculpted-dildo__6"', title: 'The Contour Shaft (6")', price: 15000, qty: 1 }],
+    entry
+  );
+  assert.equal(mergedCart.length, 1);
+  assert.equal(mergedCart[0].qty, 3);
+
+  // 4. Expired session fallback returns null and cleans up storage
+  assert.equal(resolveRemovedCartEntry(null, mockStorage, now + CART_UNDO_TTL_MS + 50), null);
+  assert.equal(mockStorage.getItem(CART_UNDO_STORAGE_KEY), null);
+  clearPersistedRemovedCartEntry(mockStorage);
+
+  // 5. Verify Cart Undo bar sits at the bottom of the drawer (after #drawer-footer), uses data-cart-action, and toasts do not intercept clicks
+  const cartHtml = fs.readFileSync(new URL('../src/partials/cart-drawer.html', import.meta.url), 'utf8');
+  const styleCss = fs.readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
+  const mainSrc = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(cartHtml.indexOf('id="cart-undo-bar"') > cartHtml.indexOf('id="drawer-footer"'), 'cart-undo-bar must sit at the bottom after drawer-footer');
+  assert.match(styleCss, /\.toast\s*\{[\s\S]*?pointer-events:\s*none\s*!important;/);
+  assert.match(mainSrc, /data-cart-action="remove"/);
+  assert.match(mainSrc, /closest\('#btn-cart-undo'\)/);
+
+  // 6. Render a real PDP HTML page and compile EVERY inline <script> with vm.Script (catches any regex/template escaping syntax errors)
+  const res = createMockRes();
+  await productPageHandler({
+    method: 'GET',
+    headers: { host: 'www.thetoysvirago.shop', 'x-forwarded-proto': 'https' },
+    query: { id: 'rose-blossom' }
+  }, res);
+  assert.equal(res.statusCode, 200);
+  const pdpHtml = String(res.body);
+  assert.ok(pdpHtml.indexOf('id="cart-undo-bar"') > pdpHtml.indexOf('id="drawer-footer"'), 'PDP cart-undo-bar must sit at the bottom after drawer-footer');
+  assert.match(pdpHtml, /data-cart-action="remove"/);
+  assert.match(pdpHtml, /closest\('#btn-cart-undo'\)/);
+
+  const inlineScripts = [...pdpHtml.matchAll(/<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/gi)]
+    .filter((m) => !/application\/ld\+json/i.test(m[0]));
+  assert.ok(inlineScripts.length >= 1, 'Expected at least one inline script in PDP');
+  for (const m of inlineScripts) {
+    assert.doesNotThrow(() => new vm.Script(m[1]), 'PDP inline <script> must parse with zero syntax errors');
+  }
 });

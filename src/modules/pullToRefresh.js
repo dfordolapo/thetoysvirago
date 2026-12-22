@@ -45,7 +45,11 @@ export function initPullToRefresh() {
   const TOP_TOUCH_ZONE = 160; // start drag anywhere within top 160px (under top nav or hero)
 
   function isModalOpen() {
+    if (document.body.classList.contains('cart-open') || document.body.classList.contains('modal-open')) {
+      return true;
+    }
     const modals = [
+      '#cart-drawer-overlay:not([hidden])',
       '#cart-drawer.open',
       '#checkout-modal:not([hidden])',
       '#quickview-modal:not([hidden])',

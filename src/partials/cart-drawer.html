@@ -8,6 +8,7 @@
           </div>
           <button id="btn-close-cart" class="btn-close-drawer">✕</button>
         </div>
+
         <div class="drawer-items" id="drawer-items">
           <div class="empty-cart-state">
             <div class="empty-glow-orbit">
@@ -32,12 +33,6 @@
               <span>Find Your Buzz &rarr;</span>
             </a>
           </div>
-        </div>
-
-        <!-- 5-Second Undo Removal Bar (Borderless Soft Tint) -->
-        <div id="cart-undo-bar" class="cart-undo-bar" hidden style="display: none;" role="status" aria-live="polite">
-          <span id="cart-undo-text" class="cart-undo-text">Item removed</span>
-          <button type="button" id="btn-cart-undo" class="cart-undo-btn" style="border-radius: 8px !important;">Undo</button>
         </div>
 
         <div class="drawer-foot" id="drawer-footer" style="display: none;">
@@ -108,6 +103,12 @@
             Checkout
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
           </button>
+        </div>
+
+        <!-- 7-Second Undo Removal Bar (Pinned at very bottom of drawer, never covers product controls) -->
+        <div id="cart-undo-bar" class="cart-undo-bar" hidden style="display: none;" role="status" aria-live="polite">
+          <span id="cart-undo-text" class="cart-undo-text">Item removed</span>
+          <button type="button" id="btn-cart-undo" class="cart-undo-btn" style="border-radius: 8px !important;">Undo</button>
         </div>
       </aside>
     </div>

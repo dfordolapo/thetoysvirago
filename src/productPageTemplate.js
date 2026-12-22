@@ -1284,7 +1284,7 @@ export function renderProductPage(product = {}, options = {}) {
         display: flex;
         flex-direction: column;
       }
-      .drawer-foot { max-height: 65vh; overflow-y: auto; padding: 12px 16px 18px 16px; }
+      .drawer-foot { max-height: 58vh; overflow-y: auto; padding: 12px 16px 16px 16px; }
     }
     .btn-mobile-toggle {
       display: flex;
@@ -2731,18 +2731,21 @@ export function renderProductPage(product = {}, options = {}) {
 
     /* ── PDP CART UNDO BAR & RECENTLY VIEWED STRIP ── */
     .cart-undo-bar {
+      position: relative;
+      z-index: 6;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin: 0 20px 10px;
-      padding: 9px 12px;
+      margin: 0 20px 14px;
+      padding: 10px 12px;
       background: #121214;
       color: #ffffff;
       border: none !important;
       border-radius: 8px;
       font-size: 12px;
       flex-shrink: 0;
+      pointer-events: auto;
     }
     .cart-undo-text {
       min-width: 0;
@@ -2755,12 +2758,19 @@ export function renderProductPage(product = {}, options = {}) {
       color: #121214;
       border: none !important;
       border-radius: 8px !important;
-      padding: 5px 12px;
+      padding: 6px 14px;
+      min-height: 30px;
       font-family: inherit;
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
+      pointer-events: auto;
+    }
+    body.cart-open .cookie-consent-banner,
+    body.modal-open .cookie-consent-banner {
+      opacity: 0 !important;
+      pointer-events: none !important;
     }
     .pdp-recent-section {
       max-width: 1200px;
@@ -4026,11 +4036,6 @@ export function renderProductPage(product = {}, options = {}) {
         </div>
       </div>
 
-      <div id="cart-undo-bar" class="cart-undo-bar" hidden style="display: none;" role="status" aria-live="polite">
-        <span id="cart-undo-text" class="cart-undo-text">Item removed</span>
-        <button type="button" id="btn-cart-undo" class="cart-undo-btn" style="border-radius: 8px !important;">Undo</button>
-      </div>
-
       <div class="drawer-foot" id="drawer-footer" style="display: none;">
         <div class="promo-row" hidden style="display: none;">
           <input type="text" id="promo-input" placeholder="Promo code (inactive)" class="input-field" disabled style="opacity: 0.55; cursor: not-allowed; background: #f8fafc;" />
@@ -4096,6 +4101,10 @@ export function renderProductPage(product = {}, options = {}) {
           Checkout
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </button>
+      </div>
+      <div id="cart-undo-bar" class="cart-undo-bar" hidden style="display: none;" role="status" aria-live="polite">
+        <span id="cart-undo-text" class="cart-undo-text">Item removed</span>
+        <button type="button" id="btn-cart-undo" class="cart-undo-btn" style="border-radius: 8px !important;">Undo</button>
       </div>
     </aside>
   </div>
@@ -4332,7 +4341,7 @@ export function renderProductPage(product = {}, options = {}) {
             if (msgEl) { msgEl.textContent = 'Please enter your name.'; msgEl.style.color = '#9f1239'; msgEl.style.display = 'block'; }
             return;
           }
-          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+          if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(emailVal)) {
             if (msgEl) { msgEl.textContent = 'Please enter a valid email address.'; msgEl.style.color = '#9f1239'; msgEl.style.display = 'block'; }
             return;
           }
@@ -4427,7 +4436,7 @@ export function renderProductPage(product = {}, options = {}) {
             img = activeDot.getAttribute('data-img');
           }
 
-          var cartId = finish ? baseId + '__' + finish.replace(/\s+/g, '_') : baseId;
+          var cartId = finish ? baseId + '__' + finish.replace(/\\s+/g, '_') : baseId;
           var itemTitle = finish ? baseTitle + ' (' + finish + ')' : baseTitle;
           var cartData = [];
           try {
@@ -4582,7 +4591,7 @@ export function renderProductPage(product = {}, options = {}) {
         var currentTime = new Date().getTime();
         var tapLength = currentTime - lastTap;
         if (tapLength < 300 && tapLength > 0) {
-          var isInteractive = e.target.closest && e.target.closest('button, a, input, [role="button"], label, .color-dot, .size-pill');
+          var isInteractive = e.target.closest && e.target.closest('button, a, input, [role="button"], label, .color-dot, .size-pill, #cart-undo-bar, .cart-undo-bar');
           if (!isInteractive) {
             e.preventDefault();
             toggleStealth();
@@ -4730,11 +4739,11 @@ export function renderProductPage(product = {}, options = {}) {
               '<div class="cart-item-price">' + cartMoney(Number(item.price || 0) * Number(item.qty || 1)) + '</div>' +
               '<div class="cart-item-ctrls">' +
                 '<div class="qty-stepper">' +
-                  '<button class="qty-btn" onclick="window.cartUpdateQty(\\\'' + key + '\\\', -1)">-</button>' +
+                  '<button type="button" class="qty-btn" data-cart-action="dec" data-cart-id="' + key + '" aria-label="Decrease quantity">-</button>' +
                   '<span class="qty-val">' + Number(item.qty || 1) + '</span>' +
-                  '<button class="qty-btn" onclick="window.cartUpdateQty(\\\'' + key + '\\\', 1)">+</button>' +
+                  '<button type="button" class="qty-btn" data-cart-action="inc" data-cart-id="' + key + '" aria-label="Increase quantity">+</button>' +
                 '</div>' +
-                '<button class="btn-remove-item" onclick="window.cartRemove(\\\'' + key + '\\\')">Remove</button>' +
+                '<button type="button" class="btn-remove-item" data-cart-action="remove" data-cart-id="' + key + '">Remove</button>' +
               '</div>' +
             '</div>' +
           '</div>';
@@ -4759,7 +4768,7 @@ export function renderProductPage(product = {}, options = {}) {
             var h = pid + ' ' + String(it.title || '').toLowerCase();
             if (pid === 'strap-on-vegan-harness' || pid === 'strap-on-harness-briefs') return true;
             if (/(kit|combo|dildo|shaft|vibrating|bed|shibari|bondage|hemp|restraint)/i.test(h)) return false;
-            return /(strap[\s-]?on|harness[\s-]?briefs|o-ring\s*harness)/i.test(h);
+            return /(strap[\\s-]?on|harness[\\s-]?briefs|o-ring\\s*harness)/i.test(h);
           };
           var isDildo = function (it) {
             var pid = String(it.baseId || it.id || '').toLowerCase();
@@ -4770,14 +4779,14 @@ export function renderProductPage(product = {}, options = {}) {
             var pid = String(it.baseId || it.id || '').toLowerCase();
             if (isDouche(it)) return false;
             if (pid === 'non-vibrating-plugs' || pid === 'fluffy-bunny-tail-plugs') return true;
-            return /\b(plug|plugs|anal plug|butt plug|tail plug)\b/i.test(pid + ' ' + String(it.title || '').toLowerCase());
+            return /\\b(plug|plugs|anal plug|butt plug|tail plug)\\b/i.test(pid + ' ' + String(it.title || '').toLowerCase());
           };
           var isToy = function (it) {
             return !isLube(it) && !isDouche(it) && !isGame(it) && /(toys|bdsm|rose|wand|vibe|vibrator|dildo|shaft|plug|rabbit|bullet|egg|cuff|bondage|ring|siren|sucker|strap|harness|stroker|doll|gag|paddle|whip|flogger|nipple)/i.test(hay(it));
           };
           var isLingerie = function (it) {
             if (isToy(it) || isLube(it) || isGame(it) || isDouche(it)) return false;
-            return String(it.category || '').toLowerCase() === 'lingerie' || /(lingerie|corset|chemise|teddy|bodystocking|slip|gown|romper|babydoll|bodysuit|stockings|pasties|co-ord|coord|bralette|bikini|set\b)/i.test(hay(it));
+            return String(it.category || '').toLowerCase() === 'lingerie' || /(lingerie|corset|chemise|teddy|bodystocking|slip|gown|romper|babydoll|bodysuit|stockings|pasties|co-ord|coord|bralette|bikini|set\\b)/i.test(hay(it));
           };
           var hasId = function (bid) { return cartItems.some(function (it) { var r = String(it.baseId || it.id || '').toLowerCase(); return r === bid || r.indexOf(bid + '__') === 0; }); };
 
@@ -4942,6 +4951,8 @@ export function renderProductPage(product = {}, options = {}) {
         renderCartDrawer();
       }
 
+      var UNDO_STORE_KEY = 'ttv_last_removed_cart_entry';
+      var UNDO_TTL_MS = 7000;
       var lastRemovedEntry = null;
       var cartUndoTimer = null;
       function hideCartUndo() {
@@ -4950,10 +4961,16 @@ export function renderProductPage(product = {}, options = {}) {
         if (cartUndoTimer) clearTimeout(cartUndoTimer);
         cartUndoTimer = null;
         lastRemovedEntry = null;
+        try { sessionStorage.removeItem(UNDO_STORE_KEY); } catch (err) {}
       }
       function showCartUndo(removedItem, removedIndex) {
         if (!removedItem) return;
-        lastRemovedEntry = { item: Object.assign({}, removedItem), index: removedIndex };
+        lastRemovedEntry = {
+          item: Object.assign({}, removedItem, { qty: Math.max(1, Number(removedItem.qty || 1)) }),
+          index: Math.max(0, Number(removedIndex) || 0),
+          expiresAt: Date.now() + UNDO_TTL_MS
+        };
+        try { sessionStorage.setItem(UNDO_STORE_KEY, JSON.stringify(lastRemovedEntry)); } catch (err) {}
         var bar = document.getElementById('cart-undo-bar');
         var txt = document.getElementById('cart-undo-text');
         if (!bar) return;
@@ -4961,18 +4978,65 @@ export function renderProductPage(product = {}, options = {}) {
         bar.removeAttribute('hidden');
         bar.style.display = 'flex';
         if (cartUndoTimer) clearTimeout(cartUndoTimer);
-        cartUndoTimer = setTimeout(hideCartUndo, 5000);
+        cartUndoTimer = setTimeout(hideCartUndo, UNDO_TTL_MS);
       }
-      var btnCartUndo = document.getElementById('btn-cart-undo');
-      if (btnCartUndo) {
-        btnCartUndo.addEventListener('click', function () {
-          if (!lastRemovedEntry || !lastRemovedEntry.item) return;
-          var items = readStoredCart();
-          var pos = Math.max(0, Math.min(lastRemovedEntry.index, items.length));
-          items.splice(pos, 0, lastRemovedEntry.item);
+      function undoCartRemove(e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        var entry = lastRemovedEntry;
+        if (!entry || !entry.item) {
+          try {
+            var raw = sessionStorage.getItem(UNDO_STORE_KEY);
+            if (raw) {
+              var parsed = JSON.parse(raw);
+              if (parsed && parsed.item && (!parsed.expiresAt || parsed.expiresAt >= Date.now())) {
+                entry = parsed;
+              }
+            }
+          } catch (err) {}
+        }
+        if (!entry || !entry.item) {
           hideCartUndo();
-          cartItems = items;
-          saveCart();
+          return false;
+        }
+        var items = readStoredCart();
+        var restoredItem = Object.assign({}, entry.item, { qty: Math.max(1, Number(entry.item.qty || 1)) });
+        var key = cartItemKey(restoredItem);
+        var existingIdx = -1;
+        for (var i = 0; i < items.length; i += 1) {
+          if (cartItemKey(items[i]) === key) { existingIdx = i; break; }
+        }
+        if (existingIdx >= 0) {
+          items[existingIdx].qty = Math.max(1, Number(items[existingIdx].qty || 1)) + restoredItem.qty;
+        } else {
+          var pos = Math.max(0, Math.min(Number(entry.index) || 0, items.length));
+          items.splice(pos, 0, restoredItem);
+        }
+        hideCartUndo();
+        cartItems = items;
+        saveCart();
+        if (typeof showPdpQuickToast === 'function') showPdpQuickToast('Item restored to bag');
+        return true;
+      }
+      document.addEventListener('click', function (e) {
+        var undoBtn = e.target && e.target.closest ? e.target.closest('#btn-cart-undo') : null;
+        if (!undoBtn) return;
+        undoCartRemove(e);
+      });
+      if (drawerItemsList) {
+        drawerItemsList.addEventListener('click', function (e) {
+          var btn = e.target && e.target.closest ? e.target.closest('[data-cart-action]') : null;
+          if (!btn) return;
+          e.preventDefault();
+          e.stopPropagation();
+          var action = btn.getAttribute('data-cart-action');
+          var cid = btn.getAttribute('data-cart-id') || '';
+          if (!cid) return;
+          if (action === 'remove') removeItem(cid);
+          else if (action === 'dec') updateItemQty(cid, -1);
+          else if (action === 'inc') updateItemQty(cid, 1);
         });
       }
 
@@ -5041,6 +5105,7 @@ export function renderProductPage(product = {}, options = {}) {
       window.closeCartDrawer = closeCartDrawer;
       window.cartUpdateQty = updateItemQty;
       window.cartRemove = removeItem;
+      window.cartUndoRemove = undoCartRemove;
 
       if (btnCartNav) {
         btnCartNav.addEventListener('click', function (e) {
@@ -5206,8 +5271,8 @@ export function renderProductPage(product = {}, options = {}) {
           var prev = el.value;
           if (!prev) return;
           var next = mode === 'words'
-            ? prev.replace(/(^|[\s/(])([a-z])/g, function (_, s, c) { return s + c.toUpperCase(); })
-            : prev.replace(/(^|(?:[.!?]\s+|\n+))([a-z])/g, function (_, p, c) { return p + c.toUpperCase(); });
+            ? prev.replace(/(^|[\\s/(])([a-z])/g, function (_, s, c) { return s + c.toUpperCase(); })
+            : prev.replace(/(^|(?:[.!?]\\s+|\\n+))([a-z])/g, function (_, p, c) { return p + c.toUpperCase(); });
           if (next === prev) return;
           var st = typeof el.selectionStart === 'number' ? el.selectionStart : null;
           var en = typeof el.selectionEnd === 'number' ? el.selectionEnd : null;
@@ -5241,7 +5306,7 @@ export function renderProductPage(product = {}, options = {}) {
             var hint = document.createElement('div');
             hint.id = 'pdp-install-toast';
             hint.textContent = msg;
-            hint.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0c0c0e;color:#ffffff;padding:10px 16px;border-radius:8px;font-size:12.5px;font-weight:600;z-index:99999;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,0.28);';
+            hint.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0c0c0e;color:#ffffff;padding:10px 16px;border-radius:8px;font-size:12.5px;font-weight:600;z-index:99999;white-space:nowrap;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,0.28);';
             document.body.appendChild(hint);
             setTimeout(function () { if (hint.parentNode) hint.remove(); }, 3200);
           }
@@ -5254,7 +5319,7 @@ export function renderProductPage(product = {}, options = {}) {
         var el = document.createElement('div');
         el.id = 'pdp-quick-toast';
         el.textContent = msg;
-        el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0c0c0e;color:#ffffff;padding:10px 16px;border-radius:8px;font-size:12.5px;font-weight:600;z-index:99999;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,0.28);';
+        el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0c0c0e;color:#ffffff;padding:10px 16px;border-radius:8px;font-size:12.5px;font-weight:600;z-index:99999;white-space:nowrap;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,0.28);';
         document.body.appendChild(el);
         setTimeout(function () { if (el.parentNode) el.remove(); }, 2600);
       }

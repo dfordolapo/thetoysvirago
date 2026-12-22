@@ -10,6 +10,15 @@ import { resolveToastType, getToastIconSvg } from './modules/toastHelper.js';
 import { initPageLoader } from './modules/pageLoader.js';
 import { initAutoCapitalize } from './modules/autoCapitalize.js';
 import { getCartPairingRecommendation } from './modules/cartPairings.js';
+import {
+  CART_UNDO_TTL_MS,
+  getCartItemKey,
+  createRemovedCartEntry,
+  persistRemovedCartEntry,
+  clearPersistedRemovedCartEntry,
+  resolveRemovedCartEntry,
+  restoreRemovedCartItem
+} from './modules/cartUndo.js';
 
 initPageLoader();
 initAutoCapitalize();
@@ -420,8 +429,8 @@ document.addEventListener('touchend', (e) => {
   const currentTime = new Date().getTime();
   const tapLength = currentTime - lastTap;
   if (tapLength < 300 && tapLength > 0) {
-    // Check if the target is interactive (we don't want to trigger stealth if they're double-tapping a button)
-    const isInteractive = e.target.closest('button, a, input, [role="button"], label, .color-dot, .size-pill');
+    // Check if the target is interactive (we don't want to trigger stealth if they're double-tapping a button or undo bar)
+    const isInteractive = e.target.closest('button, a, input, [role="button"], label, .color-dot, .size-pill, #cart-undo-bar, .cart-undo-bar');
     if (!isInteractive) {
       // Prevent default to stop zooming if needed, though touchend preventDefault might not stop it.
       e.preventDefault(); 
@@ -7854,8 +7863,22 @@ if (qvBtnAdd) {
 
 
 // ================= 7. DISCREET CART & DRAWER SYSTEM =================
-let cart = JSON.parse(localStorage.getItem('rouge_noir_cart') || '[]');
+function readStoredCartList() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem('rouge_noir_cart') || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+let cart = readStoredCartList();
 let discountPercent = 0;
+
+function syncCartFromStorage() {
+  cart = readStoredCartList();
+  return cart;
+}
 
 const cartDrawerOverlay = document.getElementById('cart-drawer-overlay');
 if (cartDrawerOverlay) cartDrawerOverlay.style.display = 'none';
@@ -7885,9 +7908,10 @@ function saveCart() {
 }
 
 function addToCart(product) {
+  syncCartFromStorage();
   const finish = product.finish || 'Standard';
   const cartKey = product.cartId || `${product.id}__${finish.replace(/\s+/g, '_')}`;
-  const existing = cart.find((item) => (item.cartId || item.id) === cartKey);
+  const existing = cart.find((item) => getCartItemKey(item) === cartKey);
   if (existing) {
     existing.qty += 1;
   } else {
@@ -7922,41 +7946,62 @@ function hideCartUndoBar() {
   clearTimeout(cartUndoTimer);
   cartUndoTimer = null;
   lastRemovedCartEntry = null;
+  clearPersistedRemovedCartEntry(window.sessionStorage);
 }
 
 function showCartUndoBar(removedItem, removedIndex) {
-  if (!removedItem) return;
-  lastRemovedCartEntry = { item: { ...removedItem }, index: removedIndex };
+  const entry = createRemovedCartEntry(removedItem, removedIndex);
+  if (!entry) return;
+  lastRemovedCartEntry = entry;
+  persistRemovedCartEntry(window.sessionStorage, entry);
   const bar = document.getElementById('cart-undo-bar');
   const txt = document.getElementById('cart-undo-text');
   if (!bar) return;
-  if (txt) txt.textContent = `Removed ${removedItem.title || 'item'}`;
+  if (txt) txt.textContent = `Removed ${entry.item.title || 'item'}`;
   bar.removeAttribute('hidden');
   bar.style.display = 'flex';
   clearTimeout(cartUndoTimer);
-  cartUndoTimer = setTimeout(hideCartUndoBar, 5000);
+  cartUndoTimer = setTimeout(hideCartUndoBar, CART_UNDO_TTL_MS);
 }
 
-const btnCartUndo = document.getElementById('btn-cart-undo');
-if (btnCartUndo) {
-  btnCartUndo.addEventListener('click', () => {
-    if (!lastRemovedCartEntry || !lastRemovedCartEntry.item) return;
-    const { item, index } = lastRemovedCartEntry;
-    const insertAt = Math.max(0, Math.min(index, cart.length));
-    cart.splice(insertAt, 0, item);
+function undoLastRemovedCartItem(e) {
+  if (e) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  const entry = resolveRemovedCartEntry(lastRemovedCartEntry, window.sessionStorage);
+  if (!entry || !entry.item) {
     hideCartUndoBar();
-    saveCart();
+    return false;
+  }
+  syncCartFromStorage();
+  const { cart: nextCart, restored } = restoreRemovedCartItem(cart, entry);
+  if (!restored) return false;
+  cart = nextCart;
+  hideCartUndoBar();
+  saveCart();
+  if (typeof showToast === 'function') {
     showToast('Item restored to bag');
-  });
+  }
+  return true;
 }
+
+// Resilient document-level delegation so Undo always works on desktop and mobile
+document.addEventListener('click', (e) => {
+  const undoBtn = e.target && e.target.closest ? e.target.closest('#btn-cart-undo') : null;
+  if (!undoBtn) return;
+  undoLastRemovedCartItem(e);
+});
 
 function updateItemQty(id, delta) {
-  const idx = cart.findIndex((i) => (i.cartId || i.id) === id);
+  syncCartFromStorage();
+  const key = String(id || '');
+  const idx = cart.findIndex((i) => getCartItemKey(i) === key);
   if (idx >= 0) {
     const item = cart[idx];
-    const nextQty = item.qty + delta;
+    const nextQty = Number(item.qty || 1) + Number(delta || 0);
     if (nextQty <= 0) {
-      const snapshot = { ...item, qty: Math.max(1, item.qty) };
+      const snapshot = { ...item, qty: Math.max(1, Number(item.qty || 1)) };
       cart.splice(idx, 1);
       saveCart();
       showCartUndoBar(snapshot, idx);
@@ -7968,7 +8013,9 @@ function updateItemQty(id, delta) {
 }
 
 function removeItem(id) {
-  const idx = cart.findIndex((i) => (i.cartId || i.id) === id);
+  syncCartFromStorage();
+  const key = String(id || '');
+  const idx = cart.findIndex((i) => getCartItemKey(i) === key);
   if (idx < 0) return;
   const snapshot = { ...cart[idx] };
   cart.splice(idx, 1);
@@ -7977,6 +8024,8 @@ function removeItem(id) {
 }
 
 function openCartDrawer() {
+  syncCartFromStorage();
+  renderCart();
   document.body.classList.add('cart-open');
   document.documentElement.classList.add('cart-open');
   const mainHeader = document.getElementById('main-header');
@@ -7990,6 +8039,16 @@ function openCartDrawer() {
   if (bagPill) bagPill.classList.add('active');
   updateBodyScrollLock();
 }
+
+window.addEventListener('pageshow', () => {
+  syncCartFromStorage();
+  renderCart();
+});
+window.addEventListener('storage', (e) => {
+  if (e && e.key && e.key !== 'rouge_noir_cart') return;
+  syncCartFromStorage();
+  renderCart();
+});
 
 function closeCartDrawer() {
   document.body.classList.remove('cart-open');
@@ -8310,24 +8369,34 @@ function renderCart() {
 
   if (drawerFooter) drawerFooter.style.display = 'block';
 
-  // Populate Items
-  drawerItemsList.innerHTML = cart.map((item) => `
+  // Populate Items (safe data attributes prevent quotes like 6" from breaking controls)
+  const escCartAttr = (v) => String(v == null ? '' : v)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+  drawerItemsList.innerHTML = cart.map((item) => {
+    const key = escCartAttr(getCartItemKey(item));
+    return `
     <div class="cart-item">
-      <img src="${item.img}" alt="${item.title}" class="cart-item-img" />
+      <img src="${escCartAttr(item.img || '')}" alt="${escCartAttr(item.title || '')}" class="cart-item-img" />
       <div class="cart-item-details">
-        <h4 class="cart-item-name">${item.title}</h4>
-        <div class="cart-item-price">₦${(item.price * item.qty).toLocaleString()}</div>
+        <h4 class="cart-item-name">${escCartAttr(item.title || '')}</h4>
+        <div class="cart-item-price">₦${(Number(item.price || 0) * Number(item.qty || 1)).toLocaleString()}</div>
         <div class="cart-item-ctrls">
           <div class="qty-stepper">
-            <button class="qty-btn" onclick="window.cartUpdateQty('${item.cartId || item.id}', -1)">-</button>
-            <span class="qty-val">${item.qty}</span>
-            <button class="qty-btn" onclick="window.cartUpdateQty('${item.cartId || item.id}', 1)">+</button>
+            <button type="button" class="qty-btn" data-cart-action="dec" data-cart-id="${key}" aria-label="Decrease quantity">-</button>
+            <span class="qty-val">${Number(item.qty || 1)}</span>
+            <button type="button" class="qty-btn" data-cart-action="inc" data-cart-id="${key}" aria-label="Increase quantity">+</button>
           </div>
-          <button class="btn-remove-item" onclick="window.cartRemove('${item.cartId || item.id}')">Remove</button>
+          <button type="button" class="btn-remove-item" data-cart-action="remove" data-cart-id="${key}">Remove</button>
         </div>
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 
   // Calculations
   const rawSubtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
@@ -8453,9 +8522,26 @@ function renderCart() {
   }
 }
 
-// Global window helpers for inline onclick in cart HTML
+// Delegated handler for cart item controls (handles IDs containing quotes like 6" cleanly)
+if (drawerItemsList) {
+  drawerItemsList.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('[data-cart-action]') : null;
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const action = btn.dataset.cartAction;
+    const id = btn.dataset.cartId || '';
+    if (!id) return;
+    if (action === 'remove') removeItem(id);
+    else if (action === 'dec') updateItemQty(id, -1);
+    else if (action === 'inc') updateItemQty(id, 1);
+  });
+}
+
+// Global window helpers kept for backwards compatibility
 window.cartUpdateQty = updateItemQty;
 window.cartRemove = removeItem;
+window.cartUndoRemove = undoLastRemovedCartItem;
 
 // Promo Code (Disabled until active codes are created)
 if (btnApplyPromo && promoInput) {
