@@ -725,14 +725,76 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnCloseQuickSearch = document.getElementById('btn-close-quick-search');
   const quickSearchForm = document.getElementById('quick-search-form');
   const quickSearchInput = document.getElementById('quick-search-input');
+  const quickSearchResults = document.getElementById('quick-search-results');
+  const quickSearchTags = document.getElementById('qs-quick-tags');
+
+  let blogSearchCatalog = null;
+  async function loadBlogSearchCatalog() {
+    if (blogSearchCatalog) return blogSearchCatalog;
+    const byId = new Map();
+    try {
+      const stored = JSON.parse(localStorage.getItem('thetoysvirago_custom_products') || '[]');
+      if (Array.isArray(stored)) stored.forEach((p) => { if (p && p.id && p.title) byId.set(p.id, p); });
+    } catch (_) {}
+    try {
+      const res = await fetch('/base-catalog-data.json');
+      if (res.ok) {
+        const list = await res.json();
+        if (Array.isArray(list)) list.forEach((p) => { if (p && p.id && p.title && !byId.has(p.id)) byId.set(p.id, p); });
+      }
+    } catch (_) {}
+    blogSearchCatalog = Array.from(byId.values());
+    return blogSearchCatalog;
+  }
+
+  function renderBlogQuickSearch(rawQuery) {
+    if (!quickSearchResults) return;
+    const q = String(rawQuery || '').trim().toLowerCase();
+    if (!q) {
+      quickSearchResults.hidden = true;
+      quickSearchResults.style.display = 'none';
+      quickSearchResults.innerHTML = '';
+      if (quickSearchTags) quickSearchTags.style.display = 'flex';
+      return;
+    }
+    if (quickSearchTags) quickSearchTags.style.display = 'none';
+    loadBlogSearchCatalog().then((items) => {
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const matches = items.filter((p) => `${p.title || ''} ${p.category || ''} ${p.tagline || ''} ${p.id || ''}`.toLowerCase().includes(q));
+      if (matches.length === 0) {
+        quickSearchResults.innerHTML = `<div class="qs-live-empty">No pieces found for "<strong>${esc(rawQuery.trim())}</strong>".</div>`;
+      } else {
+        const shown = matches.slice(0, 6);
+        quickSearchResults.innerHTML = shown.map((p) => {
+          const priceTxt = Number(p.price) > 0 ? `₦${Number(p.price).toLocaleString()}` : (p.priceStr || '');
+          return `<a href="/products/${encodeURIComponent(p.id)}" class="qs-live-item">
+            <img src="${esc(p.img || '/assets/product-rose.webp')}" alt="${esc(p.title)}" class="qs-live-thumb" loading="lazy" />
+            <span class="qs-live-meta">
+              <span class="qs-live-title">${esc(p.title)}</span>
+              ${priceTxt ? `<span class="qs-live-price">${esc(priceTxt)}</span>` : ''}
+            </span>
+          </a>`;
+        }).join('') + (matches.length > 6
+          ? `<a href="/products.html?q=${encodeURIComponent(rawQuery.trim())}" class="qs-live-more">View all ${matches.length} results for "${esc(rawQuery.trim())}" &rarr;</a>`
+          : '');
+      }
+      quickSearchResults.hidden = false;
+      quickSearchResults.style.display = 'flex';
+    });
+  }
+
   if (btnSearchNav) {
     btnSearchNav.addEventListener('click', () => {
       if (!quickSearchModal) { window.location.href = '/products.html?search=open'; return; }
       if (dropdown) { dropdown.hidden = true; dropdown.style.display = 'none'; }
       quickSearchModal.removeAttribute('hidden');
       quickSearchModal.style.display = 'flex';
+      loadBlogSearchCatalog();
       setTimeout(() => { if (quickSearchInput) quickSearchInput.focus(); }, 60);
     });
+  }
+  if (quickSearchInput) {
+    quickSearchInput.addEventListener('input', () => renderBlogQuickSearch(quickSearchInput.value));
   }
   if (btnCloseQuickSearch && quickSearchModal) {
     btnCloseQuickSearch.addEventListener('click', () => {
@@ -760,6 +822,28 @@ document.addEventListener('DOMContentLoaded', () => {
       window.location.href = `/products.html?q=${encodeURIComponent(tag.dataset.q || '')}`;
     });
   });
+
+  // Reading Progress Bar (shown only while reading a single article)
+  const readingProgressBar = document.getElementById('blog-reading-progress');
+  const readingProgressFill = document.getElementById('blog-reading-progress-fill');
+  const articleReaderSection = document.getElementById('article-reader-view');
+  function updateBlogReadingProgress() {
+    if (!readingProgressBar || !readingProgressFill || !articleReaderSection) return;
+    const isReading = window.getComputedStyle(articleReaderSection).display !== 'none';
+    if (!isReading) {
+      readingProgressBar.classList.remove('is-visible');
+      readingProgressFill.style.width = '0%';
+      return;
+    }
+    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const pct = Math.max(0, Math.min(100, (scrollTop / maxScroll) * 100));
+    readingProgressBar.classList.add('is-visible');
+    readingProgressFill.style.width = `${pct.toFixed(1)}%`;
+  }
+  window.addEventListener('scroll', updateBlogReadingProgress, { passive: true });
+  window.addEventListener('resize', updateBlogReadingProgress, { passive: true });
+  setTimeout(updateBlogReadingProgress, 200);
 
   // Stealth mode trigger
   const stealthBtn = document.getElementById('btn-stealth-nav');

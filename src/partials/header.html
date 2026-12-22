@@ -60,10 +60,11 @@
           <button type="button" id="btn-close-quick-search" class="ux-mini-modal-close" aria-label="Close search">&times;</button>
         </div>
         <form id="quick-search-form" class="qs-form-row">
-          <input type="text" id="quick-search-input" class="input-field" placeholder="Search toys, lingerie, lube, rose, wand..." autocomplete="off" />
+          <input type="text" id="quick-search-input" class="input-field" placeholder="Search by name, mood, or feature..." autocomplete="off" />
           <button type="submit" class="btn btn-black" style="border-radius: 8px !important; flex-shrink: 0;">Search</button>
         </form>
-        <div class="qs-quick-tags">
+        <div id="quick-search-results" class="qs-live-results" hidden style="display: none;"></div>
+        <div class="qs-quick-tags" id="qs-quick-tags">
           <button type="button" class="qs-tag-btn" data-q="rose">Rose Sucker</button>
           <button type="button" class="qs-tag-btn" data-q="lingerie">Lingerie</button>
           <button type="button" class="qs-tag-btn" data-q="lube">Water-Based Lube</button>

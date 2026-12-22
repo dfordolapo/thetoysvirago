@@ -2544,6 +2544,314 @@ export function renderProductPage(product = {}, options = {}) {
       display: inline-block; margin-top: 3px; font-size: 10.5px; font-weight: 600;
       color: var(--ruby); text-decoration: underline; text-underline-offset: 2px;
     }
+
+    /* ── PDP SAVE HEART & NO-DOWNLOAD FULLSCREEN LIGHTBOX ── */
+    .main-img-card {
+      position: relative;
+    }
+    .main-img-card img {
+      cursor: zoom-in;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .pdp-save-heart {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 5;
+      width: 38px;
+      height: 38px;
+      border-radius: 8px !important;
+      background: rgba(255, 255, 255, 0.92);
+      border: none;
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+      transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+    .pdp-save-heart:hover {
+      transform: scale(1.05);
+      color: var(--ruby);
+    }
+    .pdp-save-heart.is-saved {
+      background: #fff1f2;
+      color: var(--ruby);
+    }
+    .pdp-save-heart.is-saved svg {
+      fill: var(--ruby);
+    }
+    .pdp-zoom-hint {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 8px !important;
+      background: rgba(12, 12, 14, 0.72);
+      color: #ffffff;
+      border: none;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pdp-zoom-hint:hover {
+      background: rgba(12, 12, 14, 0.9);
+    }
+    .pdp-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: rgba(8, 8, 12, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .pdp-lightbox[hidden] {
+      display: none !important;
+    }
+    .pdp-lightbox-topbar {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 6;
+    }
+    .pdp-lightbox-counter {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.12);
+      padding: 6px 11px;
+      border-radius: 8px;
+    }
+    .pdp-lightbox-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pdp-lb-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px !important;
+      height: 36px;
+      min-width: 36px;
+      padding: 0 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pdp-lb-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+    .pdp-lightbox-stage {
+      position: relative;
+      max-width: min(92vw, 880px);
+      max-height: 78vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+    .pdp-lightbox-img {
+      max-width: min(92vw, 880px);
+      max-height: 78vh;
+      object-fit: contain;
+      display: block;
+      transition: transform 0.22s ease;
+      pointer-events: none;
+      -webkit-user-drag: none;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+    .pdp-lightbox-img.is-zoomed {
+      transform: scale(1.85);
+    }
+    .pdp-lightbox-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      background: transparent;
+      cursor: zoom-in;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+    .pdp-lightbox-shield.is-zoomed {
+      cursor: zoom-out;
+    }
+    .pdp-lb-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 6;
+      width: 42px;
+      height: 42px;
+      border-radius: 8px !important;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .pdp-lb-nav:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+    .pdp-lb-prev { left: 16px; }
+    .pdp-lb-next { right: 16px; }
+    .pdp-lightbox-caption {
+      margin-top: 14px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    /* ── PDP CART UNDO BAR & RECENTLY VIEWED STRIP ── */
+    .cart-undo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 20px 10px;
+      padding: 9px 12px;
+      background: #121214;
+      color: #ffffff;
+      border: none !important;
+      border-radius: 8px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .cart-undo-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cart-undo-btn {
+      background: #ffffff;
+      color: #121214;
+      border: none !important;
+      border-radius: 8px !important;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .pdp-recent-section {
+      max-width: 1200px;
+      margin: 40px auto 0;
+      padding: 0 24px;
+    }
+    .pdp-recent-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .pdp-recent-title {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+    }
+    .pdp-recent-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+    .pdp-recent-clear {
+      background: #f1f5f9;
+      color: #475569;
+      border: none;
+      border-radius: 8px !important;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pdp-recent-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 640px) {
+      .pdp-recent-strip {
+        display: flex;
+        overflow-x: auto;
+        gap: 12px;
+        padding-bottom: 6px;
+        scroll-snap-type: x mandatory;
+      }
+      .pdp-recent-card {
+        flex: 0 0 144px;
+        scroll-snap-align: start;
+      }
+      .pdp-lb-prev { left: 8px; }
+      .pdp-lb-next { right: 8px; }
+    }
+    .pdp-recent-card {
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: var(--ink);
+      background: #f8fafc;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .pdp-recent-img-wrap {
+      aspect-ratio: 1 / 1;
+      background: #f1f5f9;
+      overflow: hidden;
+    }
+    .pdp-recent-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .pdp-recent-meta { padding: 9px 10px; }
+    .pdp-recent-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pdp-recent-price {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ruby);
+      margin-top: 2px;
+    }
     .cart-upsell-info { flex: 1; min-width: 0; }
     .cart-upsell-kicker { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ruby); }
     .cart-upsell-title { font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.25; }
@@ -3485,9 +3793,16 @@ export function renderProductPage(product = {}, options = {}) {
 
       <!-- Gallery Column -->
       <div class="gallery-col">
-        <div class="main-img-card">
+        <div class="main-img-card" oncontextmenu="return false;">
           ${badge ? `<span class="product-badge-chip">${escapeHtml(badge)}</span>` : ''}
-          <img id="main-image" src="${escapeHtml(primaryImage)}" alt="${escapeHtml(altBase)}" fetchpriority="high" decoding="async" />
+          <button type="button" id="pdp-btn-wishlist" class="pdp-save-heart" aria-label="Save item for later" aria-pressed="false" title="Save for later">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+          <img id="main-image" src="${escapeHtml(primaryImage)}" alt="${escapeHtml(altBase)}" draggable="false" fetchpriority="high" decoding="async" />
+          <button type="button" id="btn-pdp-zoom-open" class="pdp-zoom-hint" aria-label="View fullscreen photo">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span>Tap to zoom</span>
+          </button>
         </div>
         ${galleryImages.length > 1 ? `<div class="thumbs-strip" role="list">${thumbnails}</div>` : ''}
       </div>
@@ -3565,6 +3880,40 @@ export function renderProductPage(product = {}, options = {}) {
   </main>
 
   ${relatedHtml}
+
+  <!-- Private Recently Viewed Strip (On-Device Only) -->
+  <section id="pdp-recently-viewed" class="pdp-recent-section" aria-label="Recently viewed" hidden style="display: none;">
+    <div class="pdp-recent-head">
+      <div>
+        <h2 class="pdp-recent-title">Recently Viewed</h2>
+        <p class="pdp-recent-sub">Stored privately on this device only</p>
+      </div>
+      <button type="button" id="btn-pdp-clear-recent" class="pdp-recent-clear">Clear</button>
+    </div>
+    <div id="pdp-recently-viewed-grid" class="pdp-recent-strip"></div>
+  </section>
+
+  <!-- No-Download Fullscreen Photo Viewer -->
+  <div id="pdp-lightbox" class="pdp-lightbox" hidden role="dialog" aria-modal="true" aria-label="Fullscreen product viewer" oncontextmenu="return false;">
+    <div class="pdp-lightbox-topbar">
+      <span id="pdp-lightbox-counter" class="pdp-lightbox-counter">1 / 1</span>
+      <div class="pdp-lightbox-actions">
+        <button type="button" id="btn-pdp-lb-zoom" class="pdp-lb-btn" aria-label="Toggle zoom">Zoom</button>
+        <button type="button" id="btn-pdp-lb-close" class="pdp-lb-btn" aria-label="Close photo viewer">&times;</button>
+      </div>
+    </div>
+    <button type="button" id="btn-pdp-lb-prev" class="pdp-lb-nav pdp-lb-prev" aria-label="Previous photo" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="pdp-lightbox-stage">
+      <img id="pdp-lightbox-img" class="pdp-lightbox-img" src="" alt="${escapeHtml(title)}" draggable="false" />
+      <div id="pdp-lightbox-shield" class="pdp-lightbox-shield" aria-hidden="true"></div>
+    </div>
+    <button type="button" id="btn-pdp-lb-next" class="pdp-lb-nav pdp-lb-next" aria-label="Next photo" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <div class="pdp-lightbox-caption">Tap photo to zoom · Swipe or use arrows to browse</div>
+  </div>
 
   ${inStock ? `
   <div id="pdp-sticky-bar" class="pdp-sticky-bar" aria-hidden="true">
@@ -3675,6 +4024,11 @@ export function renderProductPage(product = {}, options = {}) {
             <span>Find Your Buzz &rarr;</span>
           </a>
         </div>
+      </div>
+
+      <div id="cart-undo-bar" class="cart-undo-bar" hidden style="display: none;" role="status" aria-live="polite">
+        <span id="cart-undo-text" class="cart-undo-text">Item removed</span>
+        <button type="button" id="btn-cart-undo" class="cart-undo-btn" style="border-radius: 8px !important;">Undo</button>
       </div>
 
       <div class="drawer-foot" id="drawer-footer" style="display: none;">
@@ -4588,22 +4942,74 @@ export function renderProductPage(product = {}, options = {}) {
         renderCartDrawer();
       }
 
+      var lastRemovedEntry = null;
+      var cartUndoTimer = null;
+      function hideCartUndo() {
+        var bar = document.getElementById('cart-undo-bar');
+        if (bar) { bar.setAttribute('hidden', ''); bar.style.display = 'none'; }
+        if (cartUndoTimer) clearTimeout(cartUndoTimer);
+        cartUndoTimer = null;
+        lastRemovedEntry = null;
+      }
+      function showCartUndo(removedItem, removedIndex) {
+        if (!removedItem) return;
+        lastRemovedEntry = { item: Object.assign({}, removedItem), index: removedIndex };
+        var bar = document.getElementById('cart-undo-bar');
+        var txt = document.getElementById('cart-undo-text');
+        if (!bar) return;
+        if (txt) txt.textContent = 'Removed ' + (removedItem.title || 'item');
+        bar.removeAttribute('hidden');
+        bar.style.display = 'flex';
+        if (cartUndoTimer) clearTimeout(cartUndoTimer);
+        cartUndoTimer = setTimeout(hideCartUndo, 5000);
+      }
+      var btnCartUndo = document.getElementById('btn-cart-undo');
+      if (btnCartUndo) {
+        btnCartUndo.addEventListener('click', function () {
+          if (!lastRemovedEntry || !lastRemovedEntry.item) return;
+          var items = readStoredCart();
+          var pos = Math.max(0, Math.min(lastRemovedEntry.index, items.length));
+          items.splice(pos, 0, lastRemovedEntry.item);
+          hideCartUndo();
+          cartItems = items;
+          saveCart();
+        });
+      }
+
       function updateItemQty(id, delta) {
         var items = readStoredCart();
+        var removedSnap = null;
+        var removedIdx = -1;
         for (var i = 0; i < items.length; i += 1) {
           if ((items[i].cartId || items[i].id) === id) {
-            items[i].qty = Number(items[i].qty || 1) + delta;
-            if (items[i].qty <= 0) items.splice(i, 1);
+            var nextQ = Number(items[i].qty || 1) + delta;
+            if (nextQ <= 0) {
+              removedSnap = Object.assign({}, items[i], { qty: Math.max(1, Number(items[i].qty || 1)) });
+              removedIdx = i;
+              items.splice(i, 1);
+            } else {
+              items[i].qty = nextQ;
+            }
             break;
           }
         }
         cartItems = items;
         saveCart();
+        if (removedSnap) showCartUndo(removedSnap, removedIdx);
       }
 
       function removeItem(id) {
-        cartItems = readStoredCart().filter(function (item) { return (item.cartId || item.id) !== id; });
+        var items = readStoredCart();
+        var idx = -1;
+        for (var i = 0; i < items.length; i += 1) {
+          if ((items[i].cartId || items[i].id) === id) { idx = i; break; }
+        }
+        if (idx < 0) return;
+        var snap = Object.assign({}, items[idx]);
+        items.splice(idx, 1);
+        cartItems = items;
         saveCart();
+        showCartUndo(snap, idx);
       }
 
       function openCartDrawer() {
@@ -4842,23 +5248,222 @@ export function renderProductPage(product = {}, options = {}) {
         });
       });
 
-      (function syncNavSavedCount() {
+      function showPdpQuickToast(msg) {
+        var existing = document.getElementById('pdp-quick-toast');
+        if (existing) existing.remove();
+        var el = document.createElement('div');
+        el.id = 'pdp-quick-toast';
+        el.textContent = msg;
+        el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0c0c0e;color:#ffffff;padding:10px 16px;border-radius:8px;font-size:12.5px;font-weight:600;z-index:99999;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,0.28);';
+        document.body.appendChild(el);
+        setTimeout(function () { if (el.parentNode) el.remove(); }, 2600);
+      }
+
+      function readWishlistIds() {
         try {
           var raw = JSON.parse(localStorage.getItem('ttv_wishlist_ids') || '[]');
-          var count = Array.isArray(raw) ? raw.filter(Boolean).length : 0;
-          var badgeEl = document.getElementById('nav-saved-count');
-          var linkEl = document.getElementById('nav-saved-link');
-          if (badgeEl) {
-            badgeEl.textContent = String(count);
-            badgeEl.classList.toggle('is-empty', count === 0);
+          return Array.isArray(raw) ? raw.filter(Boolean) : [];
+        } catch (e) { return []; }
+      }
+      function syncNavSavedCount() {
+        var list = readWishlistIds();
+        var count = list.length;
+        var badgeEl = document.getElementById('nav-saved-count');
+        var linkEl = document.getElementById('nav-saved-link');
+        if (badgeEl) {
+          badgeEl.textContent = String(count);
+          badgeEl.classList.toggle('is-empty', count === 0);
+        }
+        if (linkEl) linkEl.classList.toggle('has-items', count > 0);
+        var heartBtn = document.getElementById('pdp-btn-wishlist');
+        if (heartBtn && product && product.id) {
+          var isSaved = list.indexOf(product.id) !== -1;
+          heartBtn.classList.toggle('is-saved', isSaved);
+          heartBtn.setAttribute('aria-pressed', String(isSaved));
+          heartBtn.title = isSaved ? 'Remove from saved' : 'Save for later';
+        }
+      }
+      syncNavSavedCount();
+
+      var pdpWishlistBtn = document.getElementById('pdp-btn-wishlist');
+      if (pdpWishlistBtn && product && product.id) {
+        pdpWishlistBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var list = readWishlistIds();
+          var idx = list.indexOf(product.id);
+          if (idx !== -1) {
+            list.splice(idx, 1);
+            showPdpQuickToast('Removed from saved');
+          } else {
+            list.push(product.id);
+            showPdpQuickToast('Saved for later');
           }
-          if (linkEl) linkEl.classList.toggle('has-items', count > 0);
-        } catch (e) {}
+          try { localStorage.setItem('ttv_wishlist_ids', JSON.stringify(list)); } catch (err) {}
+          syncNavSavedCount();
+        });
+      }
+
+      // Private On-Device Recently Viewed (record current PDP + render strip excluding current)
+      (function initPdpRecentlyViewed() {
+        var KEY = 'ttv_recently_viewed';
+        function readList() {
+          try {
+            var arr = JSON.parse(localStorage.getItem(KEY) || '[]');
+            return Array.isArray(arr) ? arr.filter(function (x) { return x && x.id && x.title; }) : [];
+          } catch (e) { return []; }
+        }
+        if (product && product.id && product.title) {
+          var currentEntry = {
+            id: String(product.id),
+            title: String(product.title),
+            price: Number(product.price) || 0,
+            priceStr: String(product.priceStr || (Number(product.price) > 0 ? ('₦' + Number(product.price).toLocaleString()) : '')),
+            img: String(product.image || '/assets/product-rose.webp')
+          };
+          var updated = [currentEntry].concat(readList().filter(function (x) { return x.id !== currentEntry.id; })).slice(0, 6);
+          try { localStorage.setItem(KEY, JSON.stringify(updated)); } catch (e) {}
+        }
+        var section = document.getElementById('pdp-recently-viewed');
+        var grid = document.getElementById('pdp-recently-viewed-grid');
+        var clearBtn = document.getElementById('btn-pdp-clear-recent');
+        function renderRecent() {
+          if (!section || !grid) return;
+          var others = readList().filter(function (x) { return !product || x.id !== product.id; }).slice(0, 6);
+          if (!others.length) {
+            section.setAttribute('hidden', '');
+            section.style.display = 'none';
+            grid.innerHTML = '';
+            return;
+          }
+          var escR = function (s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+          grid.innerHTML = others.map(function (it) {
+            var pTxt = it.priceStr || (Number(it.price) > 0 ? ('₦' + Number(it.price).toLocaleString()) : '');
+            return '<a href="/products/' + encodeURIComponent(it.id) + '" class="pdp-recent-card">'
+              + '<div class="pdp-recent-img-wrap"><img src="' + escR(it.img || '/assets/product-rose.webp') + '" alt="' + escR(it.title) + '" loading="lazy" decoding="async" /></div>'
+              + '<div class="pdp-recent-meta"><div class="pdp-recent-name">' + escR(it.title) + '</div>'
+              + (pTxt ? '<div class="pdp-recent-price">' + escR(pTxt) + '</div>' : '')
+              + '</div></a>';
+          }).join('');
+          section.removeAttribute('hidden');
+          section.style.display = 'block';
+        }
+        if (clearBtn) {
+          clearBtn.addEventListener('click', function () {
+            try { localStorage.removeItem(KEY); } catch (e) {}
+            renderRecent();
+            showPdpQuickToast('Recently viewed cleared');
+          });
+        }
+        renderRecent();
       })();
 
+      // No-Download Fullscreen Photo Lightbox
+      var lbOverlay = document.getElementById('pdp-lightbox');
+      var lbImg = document.getElementById('pdp-lightbox-img');
+      var lbShield = document.getElementById('pdp-lightbox-shield');
+      var lbCounter = document.getElementById('pdp-lightbox-counter');
+      var lbPrev = document.getElementById('btn-pdp-lb-prev');
+      var lbNext = document.getElementById('btn-pdp-lb-next');
+      var lbZoomBtn = document.getElementById('btn-pdp-lb-zoom');
+      var lbCloseBtn = document.getElementById('btn-pdp-lb-close');
+      var lbOpenBtn = document.getElementById('btn-pdp-zoom-open');
+      var lbImages = [];
+      var lbIndex = 0;
+      var lbZoomed = false;
+
+      function collectGallerySources() {
+        var srcs = [];
+        document.querySelectorAll('.thumb-btn').forEach(function (t) {
+          var s = t.getAttribute('data-gallery-src');
+          if (s && srcs.indexOf(s) === -1) srcs.push(s);
+        });
+        if (mainImg && mainImg.src && srcs.indexOf(mainImg.src) === -1) {
+          srcs.unshift(mainImg.src);
+        }
+        return srcs.length ? srcs : (mainImg && mainImg.src ? [mainImg.src] : []);
+      }
+
+      function setLightboxZoom(zoomed) {
+        lbZoomed = Boolean(zoomed);
+        if (lbImg) lbImg.classList.toggle('is-zoomed', lbZoomed);
+        if (lbShield) lbShield.classList.toggle('is-zoomed', lbZoomed);
+        if (lbZoomBtn) lbZoomBtn.textContent = lbZoomed ? 'Reset' : 'Zoom';
+      }
+
+      function renderLightboxFrame() {
+        if (!lbImg || !lbImages.length) return;
+        lbIndex = (lbIndex + lbImages.length) % lbImages.length;
+        lbImg.src = lbImages[lbIndex];
+        setLightboxZoom(false);
+        if (lbCounter) lbCounter.textContent = (lbIndex + 1) + ' / ' + lbImages.length;
+        var hasMulti = lbImages.length > 1;
+        if (lbPrev) lbPrev.hidden = !hasMulti;
+        if (lbNext) lbNext.hidden = !hasMulti;
+      }
+
+      function openLightbox() {
+        if (!lbOverlay) return;
+        lbImages = collectGallerySources();
+        if (!lbImages.length) return;
+        var curSrc = mainImg ? mainImg.src : '';
+        var found = lbImages.indexOf(curSrc);
+        lbIndex = found >= 0 ? found : 0;
+        renderLightboxFrame();
+        lbOverlay.removeAttribute('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeLightbox() {
+        if (!lbOverlay) return;
+        lbOverlay.setAttribute('hidden', '');
+        setLightboxZoom(false);
+        document.body.style.overflow = '';
+      }
+
+      if (mainImg) {
+        mainImg.addEventListener('click', openLightbox);
+        mainImg.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      }
+      if (lbOpenBtn) lbOpenBtn.addEventListener('click', openLightbox);
+      if (lbCloseBtn) lbCloseBtn.addEventListener('click', closeLightbox);
+      if (lbZoomBtn) lbZoomBtn.addEventListener('click', function () { setLightboxZoom(!lbZoomed); });
+      if (lbShield) {
+        lbShield.addEventListener('click', function () { setLightboxZoom(!lbZoomed); });
+        lbShield.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      }
+      if (lbPrev) lbPrev.addEventListener('click', function () { lbIndex -= 1; renderLightboxFrame(); });
+      if (lbNext) lbNext.addEventListener('click', function () { lbIndex += 1; renderLightboxFrame(); });
+      if (lbOverlay) {
+        lbOverlay.addEventListener('click', function (e) {
+          if (e.target === lbOverlay) closeLightbox();
+        });
+        lbOverlay.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        var lbTouchStartX = 0;
+        lbOverlay.addEventListener('touchstart', function (e) {
+          if (e.touches && e.touches.length === 1) lbTouchStartX = e.touches[0].clientX;
+        }, { passive: true });
+        lbOverlay.addEventListener('touchend', function (e) {
+          if (lbZoomed || lbImages.length <= 1 || !e.changedTouches || !e.changedTouches.length) return;
+          var dx = e.changedTouches[0].clientX - lbTouchStartX;
+          if (Math.abs(dx) > 45) {
+            lbIndex += dx < 0 ? 1 : -1;
+            renderLightboxFrame();
+          }
+        }, { passive: true });
+      }
+
       document.addEventListener('keydown', function (e) {
+        var lbOpen = lbOverlay && !lbOverlay.hasAttribute('hidden');
+        if (lbOpen && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+          lbIndex += e.key === 'ArrowRight' ? 1 : -1;
+          renderLightboxFrame();
+          return;
+        }
         if (e.key === 'Escape') {
-          if (cartDrawerOverlay && !cartDrawerOverlay.hasAttribute('hidden') && cartDrawerOverlay.style.display !== 'none' && !isStealthActive) {
+          if (lbOpen) {
+            closeLightbox();
+          } else if (cartDrawerOverlay && !cartDrawerOverlay.hasAttribute('hidden') && cartDrawerOverlay.style.display !== 'none' && !isStealthActive) {
             closeCartDrawer();
           } else if (policyModal && !policyModal.hasAttribute('hidden') && policyModal.style.display !== 'none' && !isStealthActive) {
             closePolicy();

@@ -1737,6 +1737,27 @@
     }
     .blog-crawl-links a:hover { text-decoration: underline; }
     body.blog-light-mode .blog-crawl-links { border-top-color: rgba(0, 0, 0, .12); }
+    .blog-reading-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 9999;
+      background: transparent;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .blog-reading-progress.is-visible {
+      opacity: 1;
+    }
+    .blog-reading-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #e11d48;
+      transition: width 0.08s linear;
+    }
   </style>
 
   <script>
@@ -1754,6 +1775,7 @@
   </script>
 </head>
 <body>
+  <div id="blog-reading-progress" class="blog-reading-progress" aria-hidden="true"><div id="blog-reading-progress-fill" class="blog-reading-progress-fill"></div></div>
   <div id="ttv-initial-loader" aria-hidden="true" style="position:fixed;inset:0;background:#0a0a0c;display:flex;align-items:center;justify-content:center;z-index:2147483645;transition:opacity 0.22s ease;"><style>@keyframes ttvInitSpin{to{transform:rotate(360deg);}}</style><div style="width:36px;height:36px;border-radius:50%;border:3px solid rgba(225,29,72,0.22);border-top-color:#e11d48;animation:ttvInitSpin 0.72s linear infinite;"></div></div><script>setTimeout(function(){var el=document.getElementById('ttv-initial-loader');if(el){el.style.opacity='0';el.style.pointerEvents='none';}},3500);</script>
 
   <!-- @include partials/stealth-shield.html -->

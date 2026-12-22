@@ -173,12 +173,17 @@
             </div>
           </div>
 
-          <div class="filter-row" id="filter-row">
-            <button class="filter-btn" data-filter="lingerie">Lingerie</button>
-            <button class="filter-btn" data-filter="toys">Toys</button>
-            <button class="filter-btn" data-filter="lubes">Lubes</button>
-            <button class="filter-btn" data-filter="bdsm">BDSM</button>
-            <button class="filter-btn" data-filter="games">Games</button>
+          <div class="filter-row-wrap" id="filter-row-wrap">
+            <div class="filter-row" id="filter-row">
+              <button class="filter-btn" data-filter="lingerie"><img src="/assets/category-lingerie.webp" alt="" loading="eager" decoding="async" /><span>Lingerie</span></button>
+              <button class="filter-btn" data-filter="toys"><img src="/assets/product-rose.webp" alt="" loading="eager" decoding="async" /><span>Toys</span></button>
+              <button class="filter-btn" data-filter="lubes"><img src="/assets/category-lube.webp" alt="" loading="eager" decoding="async" /><span>Lubes</span></button>
+              <button class="filter-btn" data-filter="bdsm"><img src="/assets/category-bdsm.webp" alt="" loading="eager" decoding="async" /><span>BDSM</span></button>
+              <button class="filter-btn" data-filter="games"><img src="/assets/IMG_5106.webp" alt="" loading="eager" decoding="async" /><span>Games</span></button>
+            </div>
+            <button type="button" class="filter-scroll-hint" id="btn-filter-scroll-next" aria-label="Scroll categories right">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
           </div>
 
           <!-- Secondary Filter & Sort Toolbar (House of Nina Style) -->
@@ -575,7 +580,7 @@
                   <button type="button" class="size-pill" data-size="L">L</button>
                   <button type="button" class="size-pill" data-size="XL">XL</button>
                 </div>
-                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me when back in stock</span></button>
+                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me<span class="waitlist-long-suffix"> when back in stock</span></span></button>
               </div>
             </article>
 
@@ -719,7 +724,7 @@
                   <button type="button" class="size-pill" data-size="L">L</button>
                   <button type="button" class="size-pill" data-size="XL">XL</button>
                 </div>
-                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me when back in stock</span></button>
+                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me<span class="waitlist-long-suffix"> when back in stock</span></span></button>
               </div>
             </article>
 
@@ -872,7 +877,7 @@
                   <button type="button" class="size-pill" data-size="L">L</button>
                   <button type="button" class="size-pill" data-size="XL">XL</button>
                 </div>
-                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me when back in stock</span></button>
+                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me<span class="waitlist-long-suffix"> when back in stock</span></span></button>
               </div>
             </article>
 
@@ -1340,7 +1345,7 @@
                   <button type="button" class="size-pill" data-size="L">L</button>
                   <button type="button" class="size-pill" data-size="XL">XL</button>
                 </div>
-                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me when back in stock</span></button>
+                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me<span class="waitlist-long-suffix"> when back in stock</span></span></button>
               </div>
             </article>
 
@@ -1366,7 +1371,7 @@
                   <button type="button" class="size-pill" data-size="L">L</button>
                   <button type="button" class="size-pill" data-size="XL">XL</button>
                 </div>
-                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me when back in stock</span></button>
+                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me<span class="waitlist-long-suffix"> when back in stock</span></span></button>
               </div>
             </article>
 
@@ -2783,7 +2788,7 @@
                     title="Chocolate" data-img="/assets/IMG_1281.webp"></button>
                   <span class="color-name"></span>
                 </div>
-                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me when back in stock</span></button>
+                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me<span class="waitlist-long-suffix"> when back in stock</span></span></button>
               </div>
             </article>
 
@@ -2922,7 +2927,7 @@
                 <div class="product-top">
                   <span class="product-price">₦15,000</span>
                 </div>
-                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me when back in stock</span></button>
+                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me<span class="waitlist-long-suffix"> when back in stock</span></span></button>
               </div>
             </article>
 
@@ -3030,7 +3035,7 @@
                 <div class="product-top">
                   <span class="product-price">₦22,000</span>
                 </div>
-                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me when back in stock</span></button>
+                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me<span class="waitlist-long-suffix"> when back in stock</span></span></button>
               </div>
             </article>
 
@@ -3082,7 +3087,7 @@
                     title="Caramel" data-img="/assets/IMG_7321.webp"></button>
                   <span class="color-name"></span>
                 </div>
-                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me when back in stock</span></button>
+                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me<span class="waitlist-long-suffix"> when back in stock</span></span></button>
               </div>
             </article>
 
@@ -3195,7 +3200,7 @@
                 <div class="product-top">
                   <span class="product-price">₦15,000</span>
                 </div>
-                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me when back in stock</span></button>
+                <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me<span class="waitlist-long-suffix"> when back in stock</span></span></button>
               </div>
             </article>
             <article class="product-card" data-region="abuja" data-category="lubes" data-id="hygiene-anal-douche"

@@ -102,6 +102,18 @@
 
         <!-- Populated Saved Grid -->
         <div class="products-grid" id="saved-items-grid" hidden></div>
+
+        <!-- Private Recently Viewed Strip (On-Device Only) -->
+        <div id="recently-viewed-section" class="recently-viewed-section" hidden style="display: none;">
+          <div class="recently-viewed-head">
+            <div>
+              <h2 class="recently-viewed-title">Recently Viewed</h2>
+              <p class="recently-viewed-sub">Stored privately on this device only</p>
+            </div>
+            <button type="button" id="btn-clear-recently-viewed" class="recently-viewed-clear">Clear</button>
+          </div>
+          <div id="recently-viewed-grid" class="recently-viewed-strip"></div>
+        </div>
       </div>
     </section>
 

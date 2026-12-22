@@ -52,7 +52,7 @@ test('products.html removes decorative badges and all Unavailable buttons in fav
   const html = fs.readFileSync(new URL('../products.html', import.meta.url), 'utf8');
   assert.equal(/btn-unavailable/.test(html), false, 'Static product cards must not render Unavailable buttons');
   assert.match(html, /class="btn-card-waitlist"/);
-  assert.match(html, /Notify me when back in stock/);
+  assert.match(html, /Notify me[\s\S]*when back in stock/);
   const badges = [...html.matchAll(/<span[^>]*class="[^"]*product-badge[^"]*"[^>]*>([\s\S]*?)<\/span>/g)]
     .map((m) => m[1].replace(/\s+/g, ' ').trim());
   const allowed = new Set(['OUT OF STOCK', 'PRE-ORDER', 'ABUJA EXCLUSIVE', 'ABUJA ONLY', 'BESTSELLER']);
@@ -178,4 +178,36 @@ test('cart pairing engine lets customers add every extra without hiding remainin
     { id: 'kailin-water-lube', title: 'Pure Water-Based Lube', category: 'lubes' }
   ]);
   assert.equal(lingerieAllAdded, null);
+});
+
+test('PDP and storefront include Save hearts, live search results, Abuja checkout guardrail, no-download lightbox, Cart Undo, Recently Viewed, and Blog reading progress', async () => {
+  const res = createMockRes();
+  await productPageHandler({
+    method: 'GET',
+    headers: { host: 'www.thetoysvirago.shop', 'x-forwarded-proto': 'https' },
+    query: { id: 'rose-blossom' }
+  }, res);
+  assert.equal(res.statusCode, 200);
+  const pdpHtml = String(res.body);
+  assert.match(pdpHtml, /id="pdp-btn-wishlist"/);
+  assert.match(pdpHtml, /id="pdp-lightbox"/);
+  assert.match(pdpHtml, /id="pdp-lightbox-shield"/);
+  assert.match(pdpHtml, /oncontextmenu="return false;"/);
+  assert.equal(/download/i.test(pdpHtml.slice(pdpHtml.indexOf('id="pdp-lightbox"'), pdpHtml.indexOf('id="pdp-lightbox"') + 1200)), false, 'Lightbox must not expose any download control');
+  assert.match(pdpHtml, /id="cart-undo-bar"/);
+  assert.match(pdpHtml, /id="pdp-recently-viewed"/);
+
+  const qvHtml = fs.readFileSync(new URL('../src/partials/quickview-modal.html', import.meta.url), 'utf8');
+  const headerHtml = fs.readFileSync(new URL('../src/partials/header.html', import.meta.url), 'utf8');
+  const coHtml = fs.readFileSync(new URL('../src/partials/checkout-modal.html', import.meta.url), 'utf8');
+  const cartHtml = fs.readFileSync(new URL('../src/partials/cart-drawer.html', import.meta.url), 'utf8');
+  const savedHtml = fs.readFileSync(new URL('../saved.html', import.meta.url), 'utf8');
+  const blogHtml = fs.readFileSync(new URL('../blog.html', import.meta.url), 'utf8');
+
+  assert.match(qvHtml, /id="qv-btn-wishlist"/);
+  assert.match(headerHtml, /id="quick-search-results"/);
+  assert.match(coHtml, /id="co-abuja-guardrail"/);
+  assert.match(cartHtml, /id="cart-undo-bar"/);
+  assert.match(savedHtml, /id="recently-viewed-section"/);
+  assert.match(blogHtml, /id="blog-reading-progress"/);
 });

@@ -34,6 +34,12 @@
           </div>
         </div>
 
+        <!-- 5-Second Undo Removal Bar (Borderless Soft Tint) -->
+        <div id="cart-undo-bar" class="cart-undo-bar" hidden style="display: none;" role="status" aria-live="polite">
+          <span id="cart-undo-text" class="cart-undo-text">Item removed</span>
+          <button type="button" id="btn-cart-undo" class="cart-undo-btn" style="border-radius: 8px !important;">Undo</button>
+        </div>
+
         <div class="drawer-foot" id="drawer-footer" style="display: none;">
           <div class="promo-row" hidden style="display: none;">
             <input type="text" id="promo-input" placeholder="Promo code (inactive)" class="input-field" disabled style="opacity: 0.55; cursor: not-allowed; background: #f8fafc;" />
