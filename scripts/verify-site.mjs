@@ -52,7 +52,10 @@ check('All 42 interstate cities resolve to expected zones and pricing', () => {
   }
   assert.strictEqual(DELIVERY_ZONES.zone_2_southwest.officeFee, 3500);
   assert.strictEqual(DELIVERY_ZONES.zone_2_southwest.parkFee, 4000);
-  assert.strictEqual(DELIVERY_ZONES.zone_2_southwest.doorstepFee, 5000);
+  assert.strictEqual(DELIVERY_ZONES.zone_2_southwest.doorstepFee, 6500);
+  assert.strictEqual(DELIVERY_ZONES.abuja_central.doorstepFee, 7500);
+  assert.strictEqual(DELIVERY_ZONES.zone_7_pickup.doorstepFee, 10000);
+  assert.strictEqual(DELIVERY_ZONES.zone_7_doorstep.doorstepFee, 10000);
   assert.strictEqual(DELIVERY_ZONES.zone_7_pickup.officeFee, 8500);
   assert.strictEqual(DELIVERY_ZONES.zone_7_doorstep.officeAvailable, false);
 });

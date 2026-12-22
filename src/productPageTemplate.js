@@ -3176,8 +3176,8 @@ export function renderProductPage(product = {}, options = {}) {
         <div class="pdp-restock-box" id="pdp-restock-wrap" style="margin-top: 8px;">
           <div class="pdp-restock-title">Get an email when this piece is back in stock</div>
           <div class="pdp-restock-row" id="pdp-restock-row">
-            <input type="text" id="pdp-restock-name" class="pdp-restock-input" placeholder="Your name" autocomplete="given-name" />
-            <input type="email" id="pdp-restock-email" class="pdp-restock-input" placeholder="Enter your email" autocomplete="email" />
+            <input type="text" id="pdp-restock-name" class="pdp-restock-input" placeholder="Your name" autocomplete="given-name" autocapitalize="words" />
+            <input type="email" id="pdp-restock-email" class="pdp-restock-input" placeholder="Enter your email" autocomplete="email" autocapitalize="none" />
             <button type="button" id="btn-pdp-restock" class="pdp-restock-btn">Notify Me</button>
           </div>
           <div class="pdp-restock-msg" id="pdp-restock-msg" style="display:none;"></div>
@@ -3339,7 +3339,7 @@ export function renderProductPage(product = {}, options = {}) {
             <span class="gift-toggle-action" id="gift-note-toggle-txt">+ Add</span>
           </button>
           <div class="cart-gift-note-input-wrap" id="cart-gift-note-input-wrap" style="display: none;">
-            <textarea id="cart-gift-note-text" placeholder="Write your note here... (leave sender blank for anonymous gifts)" maxlength="250" rows="3"></textarea>
+            <textarea id="cart-gift-note-text" placeholder="Write your note here... (leave sender blank for anonymous gifts)" maxlength="250" rows="3" autocapitalize="sentences"></textarea>
             <div class="gift-note-footer">
               <span class="gift-note-char-count" id="gift-note-chars">0 / 250</span>
               <span class="gift-note-hint-txt">Confidential handwritten card included</span>
@@ -4207,6 +4207,32 @@ export function renderProductPage(product = {}, options = {}) {
         function close(v){ try{ localStorage.setItem(key,v); }catch(e){} document.documentElement.dataset.cookieConsent=v; banner.hidden=true; banner.style.display='none'; }
         if(accept) accept.addEventListener('click', function(){ close('accepted'); });
         if(decline) decline.addEventListener('click', function(){ close('declined'); });
+      })();
+
+      // Auto-capitalize text inputs with autocapitalize="words" or "sentences"
+      (function initPdpAutoCap() {
+        function formatCap(e) {
+          if (e && e.isComposing) return;
+          var el = e && e.target;
+          if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
+          if (el.readOnly || el.disabled) return;
+          var mode = String(el.getAttribute('autocapitalize') || '').toLowerCase();
+          if (mode !== 'words' && mode !== 'sentences') return;
+          var prev = el.value;
+          if (!prev) return;
+          var next = mode === 'words'
+            ? prev.replace(/(^|[\s/(])([a-z])/g, function (_, s, c) { return s + c.toUpperCase(); })
+            : prev.replace(/(^|(?:[.!?]\s+|\n+))([a-z])/g, function (_, p, c) { return p + c.toUpperCase(); });
+          if (next === prev) return;
+          var st = typeof el.selectionStart === 'number' ? el.selectionStart : null;
+          var en = typeof el.selectionEnd === 'number' ? el.selectionEnd : null;
+          el.value = next;
+          if (st !== null && en !== null && document.activeElement === el) {
+            try { el.setSelectionRange(st, en); } catch (err) {}
+          }
+        }
+        document.addEventListener('input', formatCap);
+        document.addEventListener('blur', formatCap, true);
       })();
 
       // PWA Install App trigger (footer + nav dropdown)

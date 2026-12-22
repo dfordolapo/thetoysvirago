@@ -48,17 +48,17 @@
             <!-- Address Input Section (Visible when editing or adding new address) -->
             <div id="address-input-section" style="display: flex; flex-direction: column; gap: 9px;">
               <div class="form-row-2">
-                <input type="text" id="co-firstname" placeholder="First Name" required class="input-field" autocomplete="given-name" />
-                <input type="text" id="co-lastname" placeholder="Last Name" required class="input-field" autocomplete="family-name" />
+                <input type="text" id="co-firstname" placeholder="First Name" required class="input-field" autocomplete="given-name" autocapitalize="words" />
+                <input type="text" id="co-lastname" placeholder="Last Name" required class="input-field" autocomplete="family-name" autocapitalize="words" />
               </div>
               <div class="form-row-2">
-                <input type="email" id="co-email" placeholder="Email address" required class="input-field" autocomplete="email" />
+                <input type="email" id="co-email" placeholder="Email address" required class="input-field" autocomplete="email" autocapitalize="none" />
                 <input type="tel" id="co-phone" placeholder="Phone number (e.g. 0803 123 4567)" required class="input-field" autocomplete="tel" />
               </div>
-              <input type="text" id="co-address" placeholder="Street address / Apartment / House No." required class="input-field" autocomplete="street-address" />
+              <input type="text" id="co-address" placeholder="Street address / Apartment / House No." required class="input-field" autocomplete="street-address" autocapitalize="words" />
 
               <div class="form-row-2">
-                <input type="text" id="co-city" placeholder="City / Area / State (e.g. Lekki, Ikeja, Abuja)" required class="input-field" autocomplete="address-level2" list="co-city-suggestions" />
+                <input type="text" id="co-city" placeholder="City / Area / State (e.g. Lekki, Ikeja, Abuja)" required class="input-field" autocomplete="address-level2" autocapitalize="words" list="co-city-suggestions" />
                 <datalist id="co-city-suggestions">
                   <!-- Lagos Key Areas -->
                   <option value="Lekki Phase 1, Lagos">
@@ -96,7 +96,7 @@
                   <option value="Uyo, Akwa Ibom State">
                   <option value="Calabar, Cross River State">
                 </datalist>
-                <input type="text" id="co-notes" placeholder="Delivery Instructions / Landmark (Optional)" class="input-field" />
+                <input type="text" id="co-notes" placeholder="Delivery Instructions / Landmark (Optional)" class="input-field" autocapitalize="sentences" />
               </div>
 
               <!-- Save As Label Options (House of Nina style) -->
@@ -142,14 +142,14 @@
                 <option value="lagos_mainland_far" data-type="lagos" data-fee="5000">Lagos Mainland Outskirts (Ikorodu, Ojo, LASU, Badagry) - ₦5,000</option>
               </optgroup>
               <optgroup label="Interstate">
-                <option value="ogun_border" data-type="interstate" data-park="4500" data-door="6000">Zone 1: Ogun Border Towns (Magboro, Arepo, Ibafo, Mowe, Ota) - from ₦4,500</option>
-                <option value="zone_2_southwest" data-type="interstate" data-park="4000" data-door="5000">Zone 2: Ibadan, Abeokuta, Ijebu Ode, Osogbo, Akure, Ado Ekiti - from ₦3,500</option>
-                <option value="zone_3_east_south" data-type="interstate" data-park="4500" data-door="6000">Zone 3: Enugu, Abakaliki, Calabar - from ₦4,500</option>
-                <option value="zone_4_south_south" data-type="interstate" data-park="4500" data-door="6000">Zone 4: Port Harcourt, Owerri, Aba, Yenagoa, Uyo - from ₦4,500</option>
-                <option value="zone_5_edo_delta_anambra" data-type="interstate" data-park="4500" data-door="6000">Zone 5: Benin, Asaba, Warri, Onitsha - from ₦4,500</option>
-                <option value="abuja_central" data-type="interstate" data-park="4500" data-door="6000">Zone 6: Abuja Central (Maitama, Wuse, Garki, Asokoro, Guzape, Jabi) - from ₦4,500</option>
-                <option value="abuja_outer" data-type="interstate" data-park="4500" data-door="6000">Zone 6: Abuja Outer / Satellite (Gwarinpa, Apo, Lokogoma, Kubwa, Lugbe) - from ₦4,500</option>
-                <option value="zone_6_north_central" data-type="interstate" data-park="4500" data-door="6000">Zone 6: Ilorin, Lafia, Lokoja - from ₦4,500</option>
+                <option value="ogun_border" data-type="interstate" data-park="4500" data-door="7500">Zone 1: Ogun Border Towns (Magboro, Arepo, Ibafo, Mowe, Ota) - from ₦4,500</option>
+                <option value="zone_2_southwest" data-type="interstate" data-park="4000" data-door="6500">Zone 2: Ibadan, Abeokuta, Ijebu Ode, Osogbo, Akure, Ado Ekiti - from ₦3,500</option>
+                <option value="zone_3_east_south" data-type="interstate" data-park="4500" data-door="7500">Zone 3: Enugu, Abakaliki, Calabar - from ₦4,500</option>
+                <option value="zone_4_south_south" data-type="interstate" data-park="4500" data-door="7500">Zone 4: Port Harcourt, Owerri, Aba, Yenagoa, Uyo - from ₦4,500</option>
+                <option value="zone_5_edo_delta_anambra" data-type="interstate" data-park="4500" data-door="7500">Zone 5: Benin, Asaba, Warri, Onitsha - from ₦4,500</option>
+                <option value="abuja_central" data-type="interstate" data-park="4500" data-door="7500">Zone 6: Abuja Central (Maitama, Wuse, Garki, Asokoro, Guzape, Jabi) - from ₦4,500</option>
+                <option value="abuja_outer" data-type="interstate" data-park="4500" data-door="7500">Zone 6: Abuja Outer / Satellite (Gwarinpa, Apo, Lokogoma, Kubwa, Lugbe) - from ₦4,500</option>
+                <option value="zone_6_north_central" data-type="interstate" data-park="4500" data-door="7500">Zone 6: Ilorin, Lafia, Lokoja - from ₦4,500</option>
                 <option value="zone_7_pickup" data-type="interstate" data-park="5500" data-door="10000">Zone 7: Kaduna, Kano - from ₦5,500</option>
                 <option value="zone_7_doorstep" data-type="interstate" data-park="4500" data-door="10000">Zone 7: Jos, Minna, Makurdi, Sokoto, Bauchi, Yola, Zaria, Nsukka, etc. - from ₦4,500</option>
               </optgroup>
@@ -184,7 +184,7 @@
                   <div class="deliv-opt-title">🚪 Doorstep Courier</div>
                   <div class="deliv-opt-desc">Direct to your door (balance verified on WA)</div>
                 </div>
-                <div class="deliv-opt-price" id="doorstep-fee-label">from ₦6,000</div>
+                <div class="deliv-opt-price" id="doorstep-fee-label">from ₦7,500</div>
               </div>
             </div>
           </div>
@@ -266,11 +266,21 @@
                 <span class="bank-label">Account Name:</span>
                 <span id="store-bank-owner" class="bank-value">Thetoysvirago</span>
               </div>
-              <div class="bank-instructions">
-                💡 <strong>Transfer Narration:</strong> Use your Order Ref (<span id="co-narration-hint" style="font-weight: 700; color: var(--ink);">TTV-000000</span>) as payment narration.<br/>
-                <span style="font-size: 11px; color: var(--ink-3); display: inline-block; margin-top: 4px;">🔒 <strong>Discreet Billing:</strong> Appears quietly as 'Thetoysvirago' - no product names ever appear on bank statements or outer parcels.</span>
-              </div>
             </div>
+          </div>
+
+          <div class="co-policy-consent" id="co-policy-consent">
+            <p class="co-policy-note">
+              By placing your order, you confirm you are 18+ and agree to our
+              <button type="button" class="co-policy-link policy-legal-link" data-policy="terms">Terms</button>,
+              <button type="button" class="co-policy-link policy-legal-link" data-policy="shipping">Shipping</button>,
+              <button type="button" class="co-policy-link policy-legal-link" data-policy="returns">Returns</button>, and
+              <button type="button" class="co-policy-link policy-legal-link" data-policy="refunds">Refund</button> policies.
+            </p>
+            <label for="co-policy-agree" class="co-policy-check-row">
+              <input type="checkbox" id="co-policy-agree" />
+              <span>I confirm I am 18+ and agree to the Store Policies</span>
+            </label>
           </div>
 
           <div class="co-step2-actions">

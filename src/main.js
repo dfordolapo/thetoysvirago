@@ -8,8 +8,10 @@ import { resolveColorHex, isLightColor, formatColorName, isRecognizedColorName }
 import { enhanceCustomSelect } from './modules/customSelect.js';
 import { resolveToastType, getToastIconSvg } from './modules/toastHelper.js';
 import { initPageLoader } from './modules/pageLoader.js';
+import { initAutoCapitalize } from './modules/autoCapitalize.js';
 
 initPageLoader();
+initAutoCapitalize();
 
 /**
  * ROUGE NOIR - Haute Intimité & Sensual Wellness
@@ -879,7 +881,7 @@ function filterProducts(resetPage = true) {
 
   // Tag original card indices for Featured sort stability
   catalogCards.forEach((card, idx) => {
-    if (!card.dataset.origIdx) card.dataset.origIdx = idx;
+    if (card.dataset.origIdx === undefined || card.dataset.origIdx === '') card.dataset.origIdx = idx;
   });
 
   currentMatchingCatalogCards = [];
@@ -1210,35 +1212,41 @@ function initCollectionToolbar() {
     });
   }
 
+  function resetAllCatalogFilters(clearSearch = false) {
+    currentFilters.type = 'all';
+    currentFilters.color = 'all';
+    currentFilters.price = 'all';
+
+    filterConfigs.forEach(({ id, defaultLabel, dataAttr }) => {
+      const dd = document.getElementById(id);
+      if (!dd) return;
+      const trigger = dd.querySelector('.toolbar-dropdown-trigger');
+      const labelSpan = trigger?.querySelector('.trigger-label');
+      if (labelSpan) labelSpan.textContent = defaultLabel;
+      if (trigger) trigger.classList.remove('has-filter');
+
+      const items = dd.querySelectorAll('.dropdown-item');
+      items.forEach((item) => {
+        item.classList.toggle('active', (item.dataset[dataAttr] || 'all') === 'all');
+      });
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    try { sessionStorage.removeItem('ttv_products_active_cat'); } catch (_) {}
+
+    closeAllDropdowns();
+    updateFilterBadgeAndClear();
+    if (clearSearch && searchInput) searchInput.value = '';
+    filterProducts(true);
+  }
+
+  window.resetAllCatalogFilters = resetAllCatalogFilters;
+
   // Clear Filters Button
   if (btnClear) {
     btnClear.addEventListener('click', (e) => {
       e.stopPropagation();
-      currentFilters.type = 'all';
-      currentFilters.color = 'all';
-      currentFilters.price = 'all';
-
-      filterConfigs.forEach(({ id, defaultLabel, dataAttr }) => {
-        const dd = document.getElementById(id);
-        if (!dd) return;
-        const trigger = dd.querySelector('.toolbar-dropdown-trigger');
-        const labelSpan = trigger?.querySelector('.trigger-label');
-        if (labelSpan) labelSpan.textContent = defaultLabel;
-        if (trigger) trigger.classList.remove('has-filter');
-
-        const items = dd.querySelectorAll('.dropdown-item');
-        items.forEach((item) => {
-          item.classList.toggle('active', (item.dataset[dataAttr] || 'all') === 'all');
-        });
-      });
-
-      // Clear any active category button as well
-      const allBtns = document.querySelectorAll('.filter-btn');
-      allBtns.forEach(b => b.classList.remove('active'));
-
-      closeAllDropdowns();
-      updateFilterBadgeAndClear();
-      filterProducts(true);
+      resetAllCatalogFilters(false);
     });
   }
 }
@@ -1248,18 +1256,18 @@ if (searchInput) {
 }
 if (searchClearBtn) {
   searchClearBtn.addEventListener('click', () => {
-    searchInput.value = '';
+    if (searchInput) searchInput.value = '';
     filterProducts();
   });
 }
 if (btnResetSearch) {
   btnResetSearch.addEventListener('click', () => {
-    if (searchInput) searchInput.value = '';
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    const clearFiltersBtn = document.getElementById('btn-clear-filters');
-    if (clearFiltersBtn && clearFiltersBtn.style.display !== 'none') {
-      clearFiltersBtn.click();
+    if (typeof window.resetAllCatalogFilters === 'function') {
+      window.resetAllCatalogFilters(true);
     } else {
+      if (searchInput) searchInput.value = '';
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      try { sessionStorage.removeItem('ttv_products_active_cat'); } catch (_) {}
       filterProducts();
     }
   });
@@ -8991,6 +8999,10 @@ function displayOrderSuccess(orderPayload, waUrl) {
     if (accNumEl) accNumEl.textContent = STORE_BANK_ACC;
 
     if (waBtn) waBtn.href = waUrl;
+    const policyAgreeReset = document.getElementById('co-policy-agree');
+    const policyConsentBoxReset = document.getElementById('co-policy-consent');
+    if (policyAgreeReset) policyAgreeReset.checked = false;
+    if (policyConsentBoxReset) policyConsentBoxReset.classList.remove('is-missing');
     try { sessionStorage.removeItem('ttv_checkout_draft'); } catch (e) {}
   }
 }
@@ -9065,6 +9077,18 @@ if (checkoutForm) {
       showToast('Please select your delivery zone to continue.');
       const selectEl = document.getElementById('co-delivery-zone-select');
       if (selectEl) selectEl.focus();
+      return;
+    }
+
+    const policyAgreeChk = document.getElementById('co-policy-agree');
+    const policyConsentBox = document.getElementById('co-policy-consent');
+    if (policyAgreeChk && !policyAgreeChk.checked) {
+      if (policyConsentBox) {
+        policyConsentBox.classList.add('is-missing');
+        policyConsentBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      policyAgreeChk.focus();
+      showToast('Please confirm you are 18+ and agree to the Store Policies.');
       return;
     }
 
@@ -10310,7 +10334,7 @@ export function initCustomCatalogProducts() {
   // Use a lightweight column list (never bulk-select image/media data URLs) and serve product
   // images through the on-demand /product-image endpoint instead.
   const supabaseImageUrl = (id, version = '') => '/product-image/' + encodeURIComponent(id) + (version ? '?v=' + encodeURIComponent(version) : '');
-  const catalogColumns = 'id, title, category, badge, tagline, price, original_price, description, specs, in_stock, variants, sizes, updated_at';
+  const catalogColumns = 'id, title, category, badge, tagline, price, original_price, description, specs, in_stock, variants, sizes, region, is_abuja, updated_at';
   getSupabaseProducts(catalogColumns)
     .then((remoteProds) => {
     if (remoteProds && Array.isArray(remoteProds) && remoteProds.length > 0) {
@@ -10334,19 +10358,8 @@ export function initCustomCatalogProducts() {
         } catch (_) {}
       }
       const cleanRemote = remoteProds.filter(rp => rp && rp.badge !== '__CONFIG__' && rp.id !== '__shipping_config__' && !PURGED_PRODUCT_IDS.includes(rp.id) && !deletedRemoteIds.has(rp.id));
-      const liveRemoteIds = new Set(cleanRemote.map(rp => rp.id));
-      // Prune stale localStorage items that were hard-deleted from Supabase
-      const staleLocal = customProds.filter(p => p && !liveRemoteIds.has(p.id));
-      if (staleLocal.length > 0) {
-        staleLocal.forEach((p) => {
-          document.querySelectorAll(`.product-card[data-id="${p.id}"]`).forEach(el => el.remove());
-        });
-        customProds = customProds.filter(p => p && liveRemoteIds.has(p.id));
-        try {
-          localStorage.setItem('thetoysvirago_custom_products', JSON.stringify(customProds));
-        } catch (_) {}
-      }
-      // Build newest-first list directly from Supabase order (never unshift, which reversed newest to last!)
+      // Keep local products that are not in this lightweight read result (e.g. a just-uploaded
+      // product pending cache/RLS visibility). Only explicit delete markers remove products.
       const localById = new Map(customProds.map(p => [p.id, p]));
       const isLocalHost = typeof window !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
       const mappedRemote = cleanRemote.map(rp => {
@@ -10415,8 +10428,10 @@ export function initCustomCatalogProducts() {
           inStock: rp.in_stock !== false
         };
       });
-      mappedRemote.sort((a, b) => (Date.parse(b.updatedAt || 0) || 0) - (Date.parse(a.updatedAt || 0) || 0));
-      customProds = mappedRemote;
+      const remoteById = new Map(mappedRemote.map(p => [p.id, p]));
+      const preservedLocal = customProds.filter(p => p && !remoteById.has(p.id) && !deletedRemoteIds.has(p.id) && !PURGED_PRODUCT_IDS.includes(p.id));
+      customProds = [...mappedRemote, ...preservedLocal];
+      customProds.sort((a, b) => (Date.parse(b.updatedAt || b.updated_at || b.createdAt || b.created_at || 0) || 0) - (Date.parse(a.updatedAt || a.updated_at || a.createdAt || a.created_at || 0) || 0));
       try {
         localStorage.setItem('thetoysvirago_custom_products', JSON.stringify(customProds));
       } catch (e) {}
@@ -10605,10 +10620,19 @@ function initPolicyModal() {
   document.querySelectorAll('.policy-trigger-btn, .policy-legal-link').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
+      e.stopPropagation();
       const tab = btn.dataset.policy || 'terms';
       openPolicy(tab);
     });
   });
+
+  const coPolicyAgreeEl = document.getElementById('co-policy-agree');
+  const coPolicyConsentEl = document.getElementById('co-policy-consent');
+  if (coPolicyAgreeEl && coPolicyConsentEl) {
+    coPolicyAgreeEl.addEventListener('change', () => {
+      if (coPolicyAgreeEl.checked) coPolicyConsentEl.classList.remove('is-missing');
+    });
+  }
 
   if (btnClose) {
     btnClose.addEventListener('click', closePolicy);

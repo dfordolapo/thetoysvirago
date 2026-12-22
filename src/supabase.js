@@ -364,7 +364,9 @@ export async function upsertSupabaseProduct(product) {
       }) : [],
       sizes: Array.isArray(product.sizes) ? product.sizes : [],
       media: Array.isArray(product.media) ? product.media : [{ type: 'image', src: product.img || product.image || '', label: product.title }],
-      in_stock: product.inStock !== false,
+        in_stock: product.inStock !== false,
+        region: product.region || 'all',
+        is_abuja: product.isAbuja === true || product.is_abuja === true || product.region === 'abuja',
       updated_at: new Date().toISOString()
     };
 
@@ -413,6 +415,21 @@ export async function upsertSupabaseProduct(product) {
         ? `Upload payload too large (${(approxBytes / (1024 * 1024)).toFixed(1)} MB). Try fewer photos or a shorter video.`
         : error.message;
       return { success: false, error: friendlyError, isRlsError: isRls, code: error.code };
+    }
+
+    if (supabase) {
+      const { data: visible, error: visibilityError } = await supabase
+        .from('products')
+        .select('id')
+        .eq('id', product.id)
+        .maybeSingle();
+      if (visibilityError || !visible) {
+        return {
+          success: false,
+          error: 'Saved, but not visible to the public storefront yet. Check Supabase row permissions or the service key.',
+          isVisibilityError: true
+        };
+      }
     }
     return { success: true, data };
   } catch (err) {

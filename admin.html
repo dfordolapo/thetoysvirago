@@ -2930,7 +2930,7 @@
 
               <div class="form-group">
                 <label class="form-label">Product Name / Title *</label>
-                <input type="text" id="prod-title" class="form-input" placeholder="e.g. Zebra Set" required />
+                <input type="text" id="prod-title" class="form-input" placeholder="e.g. Zebra Set" autocapitalize="words" required />
               </div>
 
               <div class="form-row-2">
@@ -2963,7 +2963,7 @@
 
               <div class="form-group">
                 <label class="form-label">1-Line Hook / Pun</label>
-                <input type="text" id="prod-tagline" class="form-input" placeholder="e.g. Delicate French lace with dangerous plunge decolletage." />
+                <input type="text" id="prod-tagline" class="form-input" placeholder="e.g. Delicate French lace with dangerous plunge decolletage." autocapitalize="sentences" />
               </div>
 
               <div class="form-group">
@@ -2971,15 +2971,15 @@
                   <label class="form-label" style="margin-bottom: 0;">Full Product Description *</label>
                   <span id="char-count" style="font-size: 11px; color: #64748b;">0 words</span>
                 </div>
-                <textarea id="prod-desc" class="form-textarea" placeholder="Detailed seductive description celebrating materials, sensations, and boudoir elegance..." required></textarea>
+                <textarea id="prod-desc" class="form-textarea" placeholder="Detailed seductive description celebrating materials, sensations, and boudoir elegance..." autocapitalize="sentences" required></textarea>
               </div>
 
               <!-- Specifications & Highlights -->
               <div class="form-group">
                 <label class="form-label">Sensual Specs &amp; Highlights</label>
                 <div class="form-row-2">
-                  <input type="text" id="prod-material" class="form-input" placeholder="Material: e.g. French Floral Lace &amp; Silk Satin" />
-                  <input type="text" id="prod-acoustics" class="form-input" placeholder="Feel/Sound: e.g. Whisper-Soft on Bare Skin" />
+                  <input type="text" id="prod-material" class="form-input" placeholder="Material: e.g. French Floral Lace &amp; Silk Satin" autocapitalize="words" />
+                  <input type="text" id="prod-acoustics" class="form-input" placeholder="Feel/Sound: e.g. Whisper-Soft on Bare Skin" autocapitalize="words" />
                 </div>
               </div>
 
@@ -2987,7 +2987,7 @@
               <div class="form-group">
                 <label class="form-label">Variants &amp; Options (Models, Editions, or Colors with Custom Prices)</label>
                 <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                  <input type="text" id="new-variant-name" class="form-input" placeholder="e.g. Thrusting 45,000, Ordinary, Rose Gold" style="flex: 2; min-width: 180px;" />
+                  <input type="text" id="new-variant-name" class="form-input" placeholder="e.g. Thrusting 45,000, Ordinary, Rose Gold" autocapitalize="words" style="flex: 2; min-width: 180px;" />
                   <input type="number" id="new-variant-price" class="form-input" placeholder="Price (₦, optional)" style="flex: 1; min-width: 130px;" />
                   <input type="color" id="new-variant-color" value="#0c0c0e" title="Optional: Fine-tune custom hue" style="height: 44px; width: 44px; background: none; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; flex-shrink: 0;" />
                   <button type="button" id="btn-add-variant" class="admin-btn admin-btn-outline" style="white-space: nowrap; border-radius: 8px !important;">Add Variant</button>
@@ -3209,7 +3209,7 @@
           <div class="form-row-2">
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label">Area / Location Name *</label>
-              <input type="text" id="ship-zone-name" class="form-input" placeholder="e.g. Victoria Island or Owerri" required />
+              <input type="text" id="ship-zone-name" class="form-input" placeholder="e.g. Victoria Island or Owerri" autocapitalize="words" required />
             </div>
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label">Region *</label>
@@ -3259,7 +3259,7 @@
           <div class="form-row-2">
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label">Express Route / Area *</label>
-              <input type="text" id="exp-zone-name" class="form-input" placeholder="e.g. Lekki / VI Same-Day or Abuja Air" required />
+              <input type="text" id="exp-zone-name" class="form-input" placeholder="e.g. Lekki / VI Same-Day or Abuja Air" autocapitalize="words" required />
             </div>
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label">Express Fee (₦, Optional)</label>
@@ -3300,7 +3300,7 @@
           <div class="form-row-2">
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label">Customer Name *</label>
-              <input type="text" id="mo-customer-name" class="form-input" placeholder="e.g. Amaka Okafor" required />
+              <input type="text" id="mo-customer-name" class="form-input" placeholder="e.g. Amaka Okafor" autocapitalize="words" required />
             </div>
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label">Phone Number *</label>
@@ -3311,17 +3311,17 @@
           <div class="form-row-2">
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label">Email Address (Optional)</label>
-              <input type="email" id="mo-customer-email" class="form-input" placeholder="e.g. customer@email.com" />
+              <input type="email" id="mo-customer-email" class="form-input" placeholder="e.g. customer@email.com" autocapitalize="none" />
             </div>
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label">City / Area</label>
-              <input type="text" id="mo-customer-city" class="form-input" placeholder="e.g. Lekki Phase 1, Lagos" />
+              <input type="text" id="mo-customer-city" class="form-input" placeholder="e.g. Lekki Phase 1, Lagos" autocapitalize="words" />
             </div>
           </div>
 
           <div class="form-group" style="margin-bottom: 0;">
             <label class="form-label">Delivery Address</label>
-            <input type="text" id="mo-customer-address" class="form-input" placeholder="Street address / Landmark" />
+            <input type="text" id="mo-customer-address" class="form-input" placeholder="Street address / Landmark" autocapitalize="words" />
           </div>
 
           <!-- Items Builder -->
@@ -3445,11 +3445,11 @@
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label">Article Title *</label>
-              <input type="text" id="article-title-input" class="form-input" placeholder="e.g. The Couple's Playbook: Adding Toys to Your Bedroom" style="border-radius: 8px !important;" required />
+              <input type="text" id="article-title-input" class="form-input" placeholder="e.g. The Couple's Playbook: Adding Toys to Your Bedroom" autocapitalize="sentences" style="border-radius: 8px !important;" required />
             </div>
             <div class="form-group">
               <label class="form-label">URL Slug * <span style="font-size: 11px; color: #64748b; font-weight: 400;">(Auto-generated from title, live at /blog/[slug])</span></label>
-              <input type="text" id="article-slug-input" class="form-input" placeholder="e.g. couples-playbook-adding-toys" style="border-radius: 8px !important;" required />
+              <input type="text" id="article-slug-input" class="form-input" placeholder="e.g. couples-playbook-adding-toys" autocapitalize="none" style="border-radius: 8px !important;" required />
             </div>
           </div>
 
@@ -3468,11 +3468,11 @@
             </div>
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label">Author Byline</label>
-              <input type="text" id="article-author-input" class="form-input" value="The Pleasure Journal · Real Stories" style="border-radius: 8px !important;" />
+              <input type="text" id="article-author-input" class="form-input" value="The Pleasure Journal · Real Stories" autocapitalize="words" style="border-radius: 8px !important;" />
             </div>
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label">Publication Date</label>
-              <input type="text" id="article-date-input" class="form-input" placeholder="e.g. November 21, 2026" style="border-radius: 8px !important;" />
+              <input type="text" id="article-date-input" class="form-input" placeholder="e.g. November 21, 2026" autocapitalize="words" style="border-radius: 8px !important;" />
             </div>
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label">
@@ -3504,7 +3504,7 @@
                 </div>
                 <!-- Alt Text Row -->
                 <div class="article-hero-alt-row">
-                  <input type="text" id="article-img-alt" class="form-input" placeholder="Image description (alt text for Google &amp; accessibility)..." style="border-radius: 8px !important;" />
+                  <input type="text" id="article-img-alt" class="form-input" placeholder="Image description (alt text for Google &amp; accessibility)..." autocapitalize="sentences" style="border-radius: 8px !important;" />
                 </div>
               </div>
 
@@ -3521,7 +3521,7 @@
               <label class="form-label" style="margin-bottom: 0;">Story Excerpt / Teaser * <span style="font-size: 11px; color: #64748b; font-weight: 400;">(Shown on article cards on /blog)</span></label>
               <span id="article-excerpt-counter" style="font-size: 11px; color: #64748b;">0 words</span>
             </div>
-            <textarea id="article-excerpt-input" class="form-textarea" rows="2" placeholder="A compelling 2-3 sentence teaser that hooks the reader into opening the full dispatch..." style="border-radius: 8px !important; min-height: 60px;" required></textarea>
+            <textarea id="article-excerpt-input" class="form-textarea" rows="2" placeholder="A compelling 2-3 sentence teaser that hooks the reader into opening the full dispatch..." autocapitalize="sentences" style="border-radius: 8px !important; min-height: 60px;" required></textarea>
           </div>
 
           <!-- Row 5: Article Content with Helper Formatting Toolbar -->
@@ -3566,7 +3566,7 @@
               <div class="form-row-2">
                 <div class="form-group">
                   <label class="form-label">SEO Page Title</label>
-                  <input type="text" id="article-seo-title" class="form-input" placeholder="e.g. Couples Intimacy Guide | TheToysVirago" style="border-radius: 8px !important;" />
+                  <input type="text" id="article-seo-title" class="form-input" placeholder="e.g. Couples Intimacy Guide | TheToysVirago" autocapitalize="words" style="border-radius: 8px !important;" />
                 </div>
                 <div class="form-group">
                   <label class="form-label">Search Phrase / Keywords</label>
@@ -3575,7 +3575,7 @@
               </div>
               <div class="form-group">
                 <label class="form-label">Meta Description</label>
-                <input type="text" id="article-meta-desc" class="form-input" placeholder="Custom snippet for Google search results (defaults to excerpt if blank)" style="border-radius: 8px !important;" />
+                <input type="text" id="article-meta-desc" class="form-input" placeholder="Custom snippet for Google search results (defaults to excerpt if blank)" autocapitalize="sentences" style="border-radius: 8px !important;" />
               </div>
               <div class="form-group" style="margin-bottom: 0;">
                 <label class="form-label">Related Product Slugs (Comma-separated)</label>
@@ -3768,7 +3768,7 @@
       <p style="margin:0 0 12px; font-size:12.5px; color:#475569;">An order cancelled email will be sent to the customer if they have an email on file.</p>
       <div class="form-group" style="margin-bottom:14px;">
         <label class="form-label">Reason for Cancellation</label>
-        <textarea id="cancel-order-reason-input" class="form-textarea" rows="3" placeholder="e.g. Item currently out of stock, or cancelled at customer request" style="font-size:13px; border-radius:8px !important;"></textarea>
+        <textarea id="cancel-order-reason-input" class="form-textarea" rows="3" placeholder="e.g. Item currently out of stock, or cancelled at customer request" autocapitalize="sentences" style="font-size:13px; border-radius:8px !important;"></textarea>
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px;">
         <button type="button" id="btn-cancel-modal-dismiss" class="admin-btn admin-btn-outline" style="border-radius:8px !important;">Keep Order</button>

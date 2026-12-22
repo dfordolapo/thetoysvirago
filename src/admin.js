@@ -35,8 +35,10 @@ import { resolveToastType, getToastIconSvg } from './modules/toastHelper.js';
 import { resolveColorHex, isLightColor, formatColorName, isRecognizedColorName } from './modules/colorResolver.js';
 import { generateLocalProductCopy } from './modules/localCopy.js';
 import { initPageLoader } from './modules/pageLoader.js';
+import { initAutoCapitalize } from './modules/autoCapitalize.js';
 
 initPageLoader();
+initAutoCapitalize();
 
 let serverGeminiConfigured = false;
 
@@ -1511,6 +1513,7 @@ async function handleSaveProduct(shouldRedirectToShop = false) {
     }
 
     saveCustomProducts(currentCustomProducts);
+    removeDeletedProductId(id);
 
     // Immediate live Supabase upload
     let liveUploaded = false;
@@ -1846,6 +1849,15 @@ function addDeletedProductId(id) {
   } catch (_) {}
 }
 
+function removeDeletedProductId(id) {
+  if (!id) return;
+  const set = getDeletedProductIds();
+  if (!set.delete(id)) return;
+  try {
+    localStorage.setItem(DELETED_STORAGE_KEY, JSON.stringify(Array.from(set)));
+  } catch (_) {}
+}
+
 async function deleteCustomProductItem(id) {
   const prod = allInventoryProducts.find(p => p.id === id);
   const label = prod ? prod.title : id;
@@ -1964,11 +1976,12 @@ async function refreshCatalogData(pinnedProduct = null) {
   }
 
   const deletedIds = getDeletedProductIds();
+  if (pinnedProduct && pinnedProduct.id) deletedIds.delete(pinnedProduct.id);
 
   // Sync with Supabase cloud if connected (ULTRA-LIGHTWEIGHT QUERY - NEVER bulk-select base64 image/media columns!)
   if (isSupabaseConfigured) {
     try {
-      const summaryColumns = 'id, title, category, badge, tagline, price, original_price, description, in_stock, variants, sizes, updated_at';
+      const summaryColumns = 'id, title, category, badge, tagline, price, original_price, description, in_stock, variants, sizes, region, is_abuja, updated_at';
       const remote = await getSupabaseProducts(summaryColumns);
       const isLocalHost = typeof window !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
       if (remote && Array.isArray(remote)) {
@@ -3436,7 +3449,7 @@ function addManualOrderItemRow() {
   row.innerHTML = `
     <select class="form-select mo-item-select" style="font-size:13px;">${getManualOrderProductOptionsHtml()}</select>
     <div class="mo-item-title-wrap">
-      <input type="text" class="form-input mo-item-title" placeholder="Type product name..." autocomplete="off" style="font-size:14px;" />
+      <input type="text" class="form-input mo-item-title" placeholder="Type product name..." autocomplete="off" autocapitalize="words" style="font-size:13px;" />
       <div class="mo-item-suggestions"></div>
     </div>
     <input type="number" class="form-input mo-item-qty" value="1" min="1" title="Qty" style="font-size:14px;" />

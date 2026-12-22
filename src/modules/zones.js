@@ -82,7 +82,7 @@ export const DELIVERY_ZONES = {
     officeAvailable: true,
     parkFee: 4500,
     officeFee: 4500,
-    doorstepFee: 6000,
+    doorstepFee: 7500,
     keywords: ['maitama', 'wuse', 'wuse 2', 'wuse ii', 'garki', 'asokoro', 'guzape', 'jabi', 'utako', 'mabushi', 'central area', 'cbd abuja']
   },
   // Zone 6: Abuja Outer / Satellite
@@ -94,7 +94,7 @@ export const DELIVERY_ZONES = {
     officeAvailable: true,
     parkFee: 4500,
     officeFee: 4500,
-    doorstepFee: 6000,
+    doorstepFee: 7500,
     keywords: ['abuja', 'fct', 'gwarinpa', 'life camp', 'apo', 'lokogoma', 'dawaki', 'kubwa', 'lugbe', 'airport road', 'karu', 'nyanya', 'bwari', 'mararaba', 'mpape', 'katampe']
   },
   // Zone 2: South-West (Ibadan, Abeokuta, Ijebu Ode, Osogbo, Akure, Ado Ekiti)
@@ -106,7 +106,7 @@ export const DELIVERY_ZONES = {
     officeAvailable: true,
     parkFee: 4000,
     officeFee: 3500,
-    doorstepFee: 5000,
+    doorstepFee: 6500,
     keywords: ['ibadan', 'oyo', 'bodija', 'oluyole', 'jericho', 'ring road', 'akobo', 'samonda', 'university of ibadan', 'dugbe', 'iyaganku', 'agodi', 'ogbomoso', 'abeokuta', 'ijebu ode', 'ijebu-ode', 'ijebu', 'osogbo', 'oshogbo', 'osun', 'akure', 'ondo', 'ado ekiti', 'ado-ekiti', 'ekiti']
   },
   // Zone 1: Ogun Border Towns (Lagos-Ogun border corridor)
@@ -118,7 +118,7 @@ export const DELIVERY_ZONES = {
     officeAvailable: true,
     parkFee: 4500,
     officeFee: 4500,
-    doorstepFee: 6000,
+    doorstepFee: 7500,
     keywords: ['ogun', 'magboro', 'arepo', 'ibafo', 'mowe', 'ota', 'sagamu', 'shagamu']
   },
   // Zone 3: Enugu, Abakaliki, Calabar
@@ -130,7 +130,7 @@ export const DELIVERY_ZONES = {
     officeAvailable: true,
     parkFee: 4500,
     officeFee: 4500,
-    doorstepFee: 6000,
+    doorstepFee: 7500,
     keywords: ['enugu', 'abakaliki', 'ebonyi', 'calabar', 'cross river']
   },
   // Zone 4: Port Harcourt, Owerri, Aba, Yenagoa, Uyo
@@ -142,7 +142,7 @@ export const DELIVERY_ZONES = {
     officeAvailable: true,
     parkFee: 4500,
     officeFee: 4500,
-    doorstepFee: 6000,
+    doorstepFee: 7500,
     keywords: ['port harcourt', 'portharcourt', 'rivers', 'peter odili', 'woji', 'd/line', 'trans-amadi', 'ada george', 'rumuokoro', 'rumuola', 'diobu', 'choba', 'owerri', 'imo', 'aba', 'abia', 'umuahia', 'yenagoa', 'bayelsa', 'uyo', 'akwa ibom']
   },
   // Zone 5: Benin, Asaba, Warri, Onitsha
@@ -154,7 +154,7 @@ export const DELIVERY_ZONES = {
     officeAvailable: true,
     parkFee: 4500,
     officeFee: 4500,
-    doorstepFee: 6000,
+    doorstepFee: 7500,
     keywords: ['benin', 'benin city', 'edo', 'asaba', 'warri', 'delta', 'effurun', 'ughelli', 'sapele', 'onitsha', 'awka', 'anambra', 'nnewi']
   },
   // Zone 6: Ilorin, Lafia, Lokoja
@@ -166,7 +166,7 @@ export const DELIVERY_ZONES = {
     officeAvailable: true,
     parkFee: 4500,
     officeFee: 4500,
-    doorstepFee: 6000,
+    doorstepFee: 7500,
     keywords: ['ilorin', 'kwara', 'lafia', 'nasarawa', 'lokoja', 'kogi']
   },
   // Zone 7 (Kaduna, Kano)
