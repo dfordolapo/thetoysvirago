@@ -1394,60 +1394,6 @@
       "XL"
     ]
   },
-  "teal-mini": {
-    "id": "teal-mini",
-    "title": "Teal Mini",
-    "badge": "AQUA NET",
-    "sku": "LINGERIE · 26",
-    "price": 14000,
-    "priceStr": "₦14,000",
-    "img": "/assets/lingerie-catalog/teal-mini-hero.webp",
-    "desc": "Vibrant aqua teal open-work fishnet mini dress with long sleeves, delicate halter tie accent, and an organic webbed texture that frames your shape in striking island colors.",
-    "specs": [
-      {
-        "label": "Silhouette",
-        "value": "Hourglass Contour & Boudoir Cut"
-      },
-      {
-        "label": "Sizing",
-        "value": "One Size (Standard Boudoir Fit)"
-      },
-      {
-        "label": "Care",
-        "value": "Hand Wash Cold, Lay Flat to Dry"
-      },
-      {
-        "label": "Packaging",
-        "value": "100% Plain Discreet Courier Bag"
-      }
-    ],
-    "material": "Premium Boudoir Lace & Sheer Microfiber",
-    "acoustics": "Whisper Soft Intimate Comfort",
-    "freq": 0,
-    "pattern": "luxe",
-    "media": [
-      {
-        "type": "image",
-        "src": "/assets/lingerie-catalog/teal-mini-media-1.webp",
-        "label": "Front View"
-      },
-      {
-        "type": "image",
-        "src": "/assets/lingerie-catalog/teal-mini-media-2.webp",
-        "label": "Mirror Angle"
-      },
-      {
-        "type": "image",
-        "src": "/assets/lingerie-catalog/teal-mini-media-3.webp",
-        "label": "Back View"
-      }
-    ],
-    "inStock": true,
-    "variants": [],
-    "sizes": [
-      "One Size"
-    ]
-  },
   "maroon-babydoll": {
     "id": "maroon-babydoll",
     "title": "Maroon Babydoll",

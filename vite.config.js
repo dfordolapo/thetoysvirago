@@ -80,19 +80,19 @@ function createMockResponse(res) {
 // Dev middleware that executes the real serverless functions locally.
 function devApiPlugin() {
   const routes = {
-    '/api/send-confirmation': () => import('./api/send-confirmation.js'),
-    '/api/gemini-status': () => import('./api/gemini-status.js'),
-    '/api/generate-copy': () => import('./api/generate-copy.js'),
-    '/api/product-page': () => import('./api/product-page.js'),
-    '/api/product-image': () => import('./api/product-image.js'),
-    '/api/sitemap-products': () => import('./api/sitemap-products.js')
+    '/api/send-confirmation': '/api/send-confirmation.js',
+    '/api/gemini-status': '/api/gemini-status.js',
+    '/api/generate-copy': '/api/generate-copy.js',
+    '/api/product-page': '/api/product-page.js',
+    '/api/product-image': '/api/product-image.js',
+    '/api/sitemap-products': '/api/sitemap-products.js'
   };
 
   const matchCleanRoute = (pathname, query) => {
     if (/^\/products\/[^/.]+\/?$/.test(pathname)) {
       const id = decodeURIComponent(pathname.replace(/^\/products\//, '').replace(/\/$/, ''));
       return {
-        loader: routes['/api/product-page'],
+        routePath: routes['/api/product-page'],
         query: { ...query, id },
         // Mirror Vercel's filesystem precedence: a page generated at build
         // time wins over the on-demand function.
@@ -101,12 +101,12 @@ function devApiPlugin() {
     }
     if (/^\/product-image\/[^/]+\/?$/.test(pathname)) {
       return {
-        loader: routes['/api/product-image'],
+        routePath: routes['/api/product-image'],
         query: { ...query, id: decodeURIComponent(pathname.replace(/^\/product-image\//, '').replace(/\/$/, '')) }
       };
     }
     if (pathname === '/sitemap-products.xml') {
-      return { loader: routes['/api/sitemap-products'], query };
+      return { routePath: routes['/api/sitemap-products'], query };
     }
     return null;
   };
@@ -118,8 +118,8 @@ function devApiPlugin() {
         const parsed = new URL(req.url || '/', 'http://localhost');
         const query = Object.fromEntries(parsed.searchParams.entries());
         const clean = matchCleanRoute(parsed.pathname, query);
-        const loader = routes[parsed.pathname] || (clean && clean.loader);
-        if (!loader) return next();
+        const routePath = routes[parsed.pathname] || (clean && clean.routePath);
+        if (!routePath) return next();
 
         if (clean && clean.staticFile && fs.existsSync(clean.staticFile)) {
           res.statusCode = 200;
@@ -144,7 +144,14 @@ function devApiPlugin() {
             });
           }
 
-          const { default: handler } = await loader();
+          let handler;
+          try {
+            const mod = await server.ssrLoadModule(routePath);
+            handler = mod.default;
+          } catch (_) {
+            const mod = await import(`.${routePath}`);
+            handler = mod.default;
+          }
           const mockReq = {
             method: req.method,
             body,

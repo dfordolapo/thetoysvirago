@@ -67,10 +67,11 @@ export function isToyOrBdsmItem(item) {
 
 export function isLingerieCartItem(item) {
   if (isToyOrBdsmItem(item) || isLubeCartItem(item) || isCouplesGameItem(item) || isDoucheCartItem(item)) return false;
-  const cat = String(item?.category || '').toLowerCase();
+  const cat = String(item?.category || '').trim().toLowerCase();
   if (cat === 'lingerie') return true;
+  if (cat && cat !== 'lingerie') return false;
   const hay = itemHaystack(item);
-  return /(lingerie|corset|chemise|teddy|bodystocking|slip|gown|romper|babydoll|bodysuit|stockings|pasties|co-ord|coord|bralette|bikini|set\b)/.test(hay);
+  return /(lingerie|corset|chemise|teddy|bodystocking|slip|gown|romper|babydoll|bodysuit|stockings|pasties|co-ord|coord|bralette|bikini)/.test(hay);
 }
 
 function resolveCatalogItem(catalog, id, fallback) {
@@ -225,13 +226,14 @@ export function getCartPairingRecommendation(cart = [], catalog = null) {
   const hasSuggestedAnal = items.some((it) => it.id === 'hygiene-anal-douche') || (hasAnalPlug && items.some((it) => it.id === 'kailin-water-lube'));
   const hasSuggestedLingerieExtra = hasLingerie && items.some((it) => it.id === 'sceptre-wand' || it.id === 'bdsm-kit-essentials');
   const hasSuggestedGameExtra = hasGame && items.some((it) => it.id === 'sceptre-wand' || it.id === 'kailin-water-lube');
+  const isPureLingerieBag = hasLingerie && !hasToyOrBdsm && !hasGame && !hasStandaloneStrap && !hasAnalPlug;
 
   if (hasStandaloneStrap && hasSuggestedDildo) {
     const onlyDildos = items.every((it) => DILDOS.some((d) => d.id === it.id));
     return {
       groupId: 'strap-dildos',
       kicker: 'Complete Your Strap-On',
-      summaryTitle: onlyDildos ? 'Choose a compatible dildo' : 'Complete your strap-on setup',
+      summaryTitle: onlyDildos ? 'Compatible dildos' : 'Complete your setup',
       browseHref: '/products.html?type=dildo',
       browseLabel: 'Browse all dildos',
       collapsible: items.length > 1,
@@ -243,17 +245,17 @@ export function getCartPairingRecommendation(cart = [], catalog = null) {
     return {
       groupId: 'anal-care',
       kicker: 'Anal Care',
-      summaryTitle: items.length > 1 ? 'Essential pairings' : `Pair with ${items[0].displayTitle}`,
+      summaryTitle: items.length > 1 ? 'Pairs well with this' : `Pair with ${items[0].displayTitle}`,
       collapsible: items.length > 1,
       items
     };
   }
 
-  if (hasSuggestedGameExtra && !hasToyOrBdsm) {
+  if (hasSuggestedGameExtra && !hasToyOrBdsm && !hasLingerie) {
     return {
       groupId: 'game-night',
       kicker: 'Upgrade Game Night',
-      summaryTitle: items.length > 1 ? 'Add to the fun' : `Pair with ${items[0].displayTitle}`,
+      summaryTitle: items.length > 1 ? 'Add to the night' : `Pair with ${items[0].displayTitle}`,
       collapsible: items.length > 1,
       items
     };
@@ -263,7 +265,9 @@ export function getCartPairingRecommendation(cart = [], catalog = null) {
     return {
       groupId: 'lingerie-mood',
       kicker: 'Complete The Mood',
-      summaryTitle: items.length > 1 ? 'Pairs well with this look' : `Pair with ${items[0].displayTitle}`,
+      summaryTitle: items.length > 1
+        ? (isPureLingerieBag ? 'Pairs well with this look' : 'Pairs well with this')
+        : `Pair with ${items[0].displayTitle}`,
       collapsible: items.length > 1,
       items
     };
@@ -272,7 +276,7 @@ export function getCartPairingRecommendation(cart = [], catalog = null) {
   return {
     groupId: 'toy-lube',
     kicker: 'Toy-Safe Essential',
-    summaryTitle: items.length > 1 ? 'Essential pairings' : `Pair with ${items[0].displayTitle}`,
+    summaryTitle: items.length > 1 ? 'Pairs well with this' : `Pair with ${items[0].displayTitle}`,
     collapsible: items.length > 1,
     items
   };

@@ -206,14 +206,6 @@
                 <span>Filters</span>
                 <span class="filter-active-count" id="filter-active-count" style="display: none;">0</span>
               </button>
-              <button type="button" class="toolbar-btn btn-instock-toggle" id="btn-instock-toggle" aria-pressed="false" style="border-radius: 8px !important;">
-                <span>In Stock</span>
-              </button>
-              <button type="button" class="toolbar-btn btn-saved-filter" id="btn-saved-filter" aria-pressed="false" style="border-radius: 8px !important;">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-                <span>Saved</span>
-                <span class="saved-filter-count" id="saved-filter-count">0</span>
-              </button>
             </div>
 
             <div class="toolbar-right">
@@ -293,6 +285,16 @@
                 </div>
               </div>
 
+              <!-- In Stock & Saved Filters (Collapsed inside Filters by default) -->
+              <button type="button" class="toolbar-btn btn-instock-toggle" id="btn-instock-toggle" aria-pressed="false" style="border-radius: 8px !important;">
+                <span>In Stock</span>
+              </button>
+              <button type="button" class="toolbar-btn btn-saved-filter" id="btn-saved-filter" aria-pressed="false" style="border-radius: 8px !important;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <span>Saved</span>
+                <span class="saved-filter-count" id="saved-filter-count">0</span>
+              </button>
+
               <!-- Clear Active Filters Button -->
               <button type="button" class="toolbar-btn btn-clear-filters" id="btn-clear-filters" style="display: none;">
                 ✕ Clear
@@ -350,7 +352,7 @@
             </article>
             <!-- === LINGERIE CATALOG START === -->
             <!-- Lingerie 1: Boudoir Pasties -->
-            <article class="product-card" data-category="lingerie" data-id="boudoir-pasties"
+            <article data-one-size="true" class="product-card" data-category="lingerie" data-id="boudoir-pasties"
               data-keywords="boudoir pasties satin & velvet lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
                 <img src="/assets/lingerie-catalog/boudoir-pasties-hero.webp" alt="Boudoir Pasties" class="product-img"
@@ -363,9 +365,6 @@
                 <h3 class="product-name">Boudoir Pasties</h3>
                 <div class="product-top">
                   <span class="product-price">₦4,500</span>
-                </div>
-                <div class="size-row" style="display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap;">
-                  <button type="button" class="size-pill" data-size="One Size">One Size</button>
                 </div>
                 <button class="btn btn-black btn-block btn-add-cart" data-id="boudoir-pasties"
                   data-title="Boudoir Pasties" data-price="4500" data-pricestr="₦4,500"
@@ -411,7 +410,7 @@
             </article>
 
             <!-- Lingerie 3: Lilac Bodystocking -->
-            <article class="product-card" data-category="lingerie" data-id="lilac-bodystocking"
+            <article data-one-size="true" class="product-card" data-category="lingerie" data-id="lilac-bodystocking"
               data-keywords="lilac bodystocking seamless knit lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
                 <img src="/assets/lingerie-catalog/lilac-bodystocking-hero.webp" alt="Lilac Bodystocking"
@@ -425,9 +424,6 @@
                 <div class="product-top">
                   <span class="product-price">₦11,000</span>
                 </div>
-                <div class="size-row" style="display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap;">
-                  <button type="button" class="size-pill" data-size="One Size">One Size</button>
-                </div>
                 <button class="btn btn-black btn-block btn-add-cart" data-id="lilac-bodystocking"
                   data-title="Lilac Bodystocking" data-price="11000" data-pricestr="₦11,000"
                   data-img="/assets/lingerie-catalog/lilac-bodystocking-hero.webp">
@@ -440,7 +436,7 @@
             </article>
 
             <!-- Lingerie 4: Cyan Co-ord -->
-            <article class="product-card" data-category="lingerie" data-id="cyan-coord"
+            <article data-one-size="true" class="product-card" data-category="lingerie" data-id="cyan-coord"
               data-keywords="cyan co-ord 2-piece set lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
                 <img src="/assets/lingerie-catalog/cyan-coord-hero.webp" alt="Cyan Co-ord" class="product-img"
@@ -453,9 +449,6 @@
                 <h3 class="product-name">Cyan Co-ord</h3>
                 <div class="product-top">
                   <span class="product-price">₦12,000</span>
-                </div>
-                <div class="size-row" style="display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap;">
-                  <button type="button" class="size-pill" data-size="One Size">One Size</button>
                 </div>
                 <button class="btn btn-black btn-block btn-add-cart" data-id="cyan-coord" data-title="Cyan Co-ord"
                   data-price="12000" data-pricestr="₦12,000" data-img="/assets/lingerie-catalog/cyan-coord-hero.webp">
@@ -614,7 +607,7 @@
             </article>
 
             <!-- Lingerie 10: Thigh Stockings -->
-            <article class="product-card" data-category="lingerie" data-id="thigh-stockings"
+            <article data-one-size="true" class="product-card" data-category="lingerie" data-id="thigh-stockings"
               data-keywords="thigh stockings stay-up silicone lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
                 <img src="/assets/lingerie-catalog/thigh-stockings-hero.webp" alt="Thigh Stockings" class="product-img"
@@ -627,9 +620,6 @@
                 <h3 class="product-name">Thigh Stockings</h3>
                 <div class="product-top">
                   <span class="product-price">₦6,500</span>
-                </div>
-                <div class="size-row" style="display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap;">
-                  <button type="button" class="size-pill" data-size="One Size">One Size</button>
                 </div>
                 <button class="btn btn-black btn-block btn-add-cart" data-id="thigh-stockings"
                   data-title="Thigh Stockings" data-price="6500" data-pricestr="₦6,500"
@@ -674,7 +664,7 @@
             </article>
 
             <!-- Lingerie 12: White Bodystocking -->
-            <article class="product-card" data-category="lingerie" data-id="white-bodystocking"
+            <article data-one-size="true" class="product-card" data-category="lingerie" data-id="white-bodystocking"
               data-keywords="white bodystocking diamond cutout lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
                 <img src="/assets/lingerie-catalog/white-bodystocking-hero.webp" alt="White Bodystocking"
@@ -687,9 +677,6 @@
                 <h3 class="product-name">White Bodystocking</h3>
                 <div class="product-top">
                   <span class="product-price">₦12,000</span>
-                </div>
-                <div class="size-row" style="display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap;">
-                  <button type="button" class="size-pill" data-size="One Size">One Size</button>
                 </div>
                 <button class="btn btn-black btn-block btn-add-cart" data-id="white-bodystocking"
                   data-title="White Bodystocking" data-price="12000" data-pricestr="₦12,000"
@@ -797,7 +784,7 @@
             </article>
 
             <!-- Lingerie 16: Crochet Set -->
-            <article class="product-card" data-category="lingerie" data-id="crochet-set"
+            <article data-one-size="true" class="product-card" data-category="lingerie" data-id="crochet-set"
               data-keywords="crochet set 2-piece set lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
                 <img src="/assets/lingerie-catalog/crochet-set-hero.webp" alt="Crochet Set" class="product-img"
@@ -810,9 +797,6 @@
                 <h3 class="product-name">Crochet Set</h3>
                 <div class="product-top">
                   <span class="product-price">₦12,000</span>
-                </div>
-                <div class="size-row" style="display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap;">
-                  <button type="button" class="size-pill" data-size="One Size">One Size</button>
                 </div>
                 <button class="btn btn-black btn-block btn-add-cart" data-id="crochet-set" data-title="Crochet Set"
                   data-price="12000" data-pricestr="₦12,000" data-img="/assets/lingerie-catalog/crochet-set-hero.webp">
@@ -882,7 +866,7 @@
             </article>
 
             <!-- Lingerie 19: Ombre Mini -->
-            <article class="product-card" data-category="lingerie" data-id="ombre-mini"
+            <article data-one-size="true" class="product-card" data-category="lingerie" data-id="ombre-mini"
               data-keywords="ombre mini gradient net lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
                 <img src="/assets/lingerie-catalog/ombre-mini-hero.webp" alt="Ombre Mini" class="product-img"
@@ -896,9 +880,6 @@
                 <div class="product-top">
                   <span class="product-price">₦11,000</span>
                 </div>
-                <div class="size-row" style="display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap;">
-                  <button type="button" class="size-pill" data-size="One Size">One Size</button>
-                </div>
                 <button class="btn btn-black btn-block btn-add-cart" data-id="ombre-mini" data-title="Ombre Mini"
                   data-price="11000" data-pricestr="₦11,000" data-img="/assets/lingerie-catalog/ombre-mini-hero.webp">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -910,7 +891,7 @@
             </article>
 
             <!-- Lingerie 20: Pearl Mini -->
-            <article class="product-card" data-category="lingerie" data-id="pearl-mini"
+            <article data-one-size="true" class="product-card" data-category="lingerie" data-id="pearl-mini"
               data-keywords="pearl mini ring cutout lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
                 <img src="/assets/lingerie-catalog/pearl-mini-hero.webp" alt="Pearl Mini" class="product-img"
@@ -924,9 +905,6 @@
                 <div class="product-top">
                   <span class="product-price">₦11,000</span>
                 </div>
-                <div class="size-row" style="display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap;">
-                  <button type="button" class="size-pill" data-size="One Size">One Size</button>
-                </div>
                 <button class="btn btn-black btn-block btn-add-cart" data-id="pearl-mini" data-title="Pearl Mini"
                   data-price="11000" data-pricestr="₦11,000" data-img="/assets/lingerie-catalog/pearl-mini-hero.webp">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -938,7 +916,7 @@
             </article>
 
             <!-- Lingerie 21: Ruby Net -->
-            <article class="product-card" data-category="lingerie" data-id="ruby-net"
+            <article data-one-size="true" class="product-card" data-category="lingerie" data-id="ruby-net"
               data-keywords="ruby net seamless mini lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
                 <img src="/assets/lingerie-catalog/ruby-net-hero.webp" alt="Ruby Net" class="product-img" loading="lazy"
@@ -952,9 +930,6 @@
                 <div class="product-top">
                   <span class="product-price">₦11,000</span>
                 </div>
-                <div class="size-row" style="display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap;">
-                  <button type="button" class="size-pill" data-size="One Size">One Size</button>
-                </div>
                 <button class="btn btn-black btn-block btn-add-cart" data-id="ruby-net" data-title="Ruby Net"
                   data-price="11000" data-pricestr="₦11,000" data-img="/assets/lingerie-catalog/ruby-net-hero.webp">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -966,7 +941,7 @@
             </article>
 
             <!-- Lingerie 22: Blush Halter -->
-            <article data-in-stock="false" class="product-card" data-category="lingerie" data-id="blush-halter"
+            <article data-one-size="true" data-in-stock="false" class="product-card" data-category="lingerie" data-id="blush-halter"
               data-keywords="blush halter halter mini lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
                 <span class="product-badge ruby-badge badge-out-of-stock">OUT OF STOCK</span>
@@ -981,15 +956,12 @@
                 <div class="product-top">
                   <span class="product-price">₦12,000</span>
                 </div>
-                <div class="size-row" style="display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap;">
-                  <button type="button" class="size-pill" data-size="One Size">One Size</button>
-                </div>
                 <button type="button" class="btn-card-waitlist"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notify me<span class="waitlist-long-suffix"> when back in stock</span></span></button>
               </div>
             </article>
 
             <!-- Lingerie 23: Ribbon Teddy -->
-            <article class="product-card" data-category="lingerie" data-id="ribbon-teddy"
+            <article data-one-size="true" class="product-card" data-category="lingerie" data-id="ribbon-teddy"
               data-keywords="ribbon teddy satin bows lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
                 <img src="/assets/lingerie-catalog/ribbon-teddy-hero.webp" alt="Ribbon Teddy" class="product-img"
@@ -1003,9 +975,6 @@
                 <div class="product-top">
                   <span class="product-price">₦15,000</span>
                 </div>
-                <div class="size-row" style="display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap;">
-                  <button type="button" class="size-pill" data-size="One Size">One Size</button>
-                </div>
                 <button class="btn btn-black btn-block btn-add-cart" data-id="ribbon-teddy" data-title="Ribbon Teddy"
                   data-price="15000" data-pricestr="₦15,000" data-img="/assets/lingerie-catalog/ribbon-teddy-hero.webp">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1017,7 +986,7 @@
             </article>
 
             <!-- Lingerie 24: Heart Romper -->
-            <article class="product-card" data-category="lingerie" data-id="heart-romper"
+            <article data-one-size="true" class="product-card" data-category="lingerie" data-id="heart-romper"
               data-keywords="heart romper pastel co-ord lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
                 <img src="/assets/lingerie-catalog/heart-romper-hero.webp" alt="Heart Romper" class="product-img"
@@ -1030,9 +999,6 @@
                 <h3 class="product-name">Heart Romper</h3>
                 <div class="product-top">
                   <span class="product-price">₦15,000</span>
-                </div>
-                <div class="size-row" style="display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap;">
-                  <button type="button" class="size-pill" data-size="One Size">One Size</button>
                 </div>
                 <button class="btn btn-black btn-block btn-add-cart" data-id="heart-romper" data-title="Heart Romper"
                   data-price="15000" data-pricestr="₦15,000" data-img="/assets/lingerie-catalog/heart-romper-hero.webp">
@@ -1067,34 +1033,6 @@
                 </div>
                 <button class="btn btn-black btn-block btn-add-cart" data-id="lattice-gown" data-title="Lattice Gown"
                   data-price="22000" data-pricestr="₦22,000" data-img="/assets/lingerie-catalog/lattice-gown-hero.webp">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                  Add to Cart
-                </button>
-              </div>
-            </article>
-
-            <!-- Lingerie 26: Teal Mini -->
-            <article class="product-card" data-category="lingerie" data-id="teal-mini"
-              data-keywords="teal mini aqua net lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
-              <div class="product-img-wrap">
-                <img src="/assets/lingerie-catalog/teal-mini-hero.webp" alt="Teal Mini" class="product-img"
-                  loading="lazy" decoding="async" />
-                <div class="product-overlay">
-                  <button class="btn-quick-view" data-product="teal-mini">Quick Look</button>
-                </div>
-              </div>
-              <div class="product-body">
-                <h3 class="product-name">Teal Mini</h3>
-                <div class="product-top">
-                  <span class="product-price">₦14,000</span>
-                </div>
-                <div class="size-row" style="display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap;">
-                  <button type="button" class="size-pill" data-size="One Size">One Size</button>
-                </div>
-                <button class="btn btn-black btn-block btn-add-cart" data-id="teal-mini" data-title="Teal Mini"
-                  data-price="14000" data-pricestr="₦14,000" data-img="/assets/lingerie-catalog/teal-mini-hero.webp">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M12 5v14M5 12h14" />
                   </svg>
@@ -1230,7 +1168,7 @@
             </article>
 
             <!-- Lingerie 31: Mermaid Set -->
-            <article class="product-card" data-category="lingerie" data-id="mermaid-set"
+            <article data-one-size="true" class="product-card" data-category="lingerie" data-id="mermaid-set"
               data-keywords="mermaid set maxi 2-piece lingerie boudoir lace sheer teddy chemise gown slip babydoll corset One Size">
               <div class="product-img-wrap">
                 <img src="/assets/lingerie-catalog/mermaid-set-hero.webp" alt="Mermaid Set" class="product-img"
@@ -1243,9 +1181,6 @@
                 <h3 class="product-name">Mermaid Set</h3>
                 <div class="product-top">
                   <span class="product-price">₦18,000</span>
-                </div>
-                <div class="size-row" style="display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap;">
-                  <button type="button" class="size-pill" data-size="One Size">One Size</button>
                 </div>
                 <button class="btn btn-black btn-block btn-add-cart" data-id="mermaid-set" data-title="Mermaid Set"
                   data-price="18000" data-pricestr="₦18,000" data-img="/assets/lingerie-catalog/mermaid-set-hero.webp">
@@ -3106,7 +3041,6 @@
       <div class="section-inner">
         <div class="abuja-header-bar">
           <div class="abuja-header-titles">
-            <span class="abuja-tag">📍 REGIONAL VAULT</span>
             <h2 class="sh2">Abuja Exclusives</h2>
             <p class="abuja-sub">Available for private pickup &amp; delivery in Abuja only · <a
                 href="https://wa.me/2348036514814" target="_blank" class="abuja-wa-link">Order on WhatsApp (08036514814)

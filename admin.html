@@ -106,7 +106,7 @@
       align-items: center;
       gap: 8px;
       padding: 9px 18px;
-      border-radius: 10px;
+      border-radius: 8px !important;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -219,7 +219,7 @@
       border: 1px solid #cbd5e1;
       color: #475569;
       padding: 10px 22px;
-      border-radius: 10px;
+      border-radius: 8px !important;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
@@ -501,7 +501,7 @@
       color: #ffffff;
       border: none;
       padding: 11px 20px;
-      border-radius: 10px;
+      border-radius: 8px !important;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -646,7 +646,7 @@
       border: 1px solid #cbd5e1;
       color: #475569;
       padding: 8px 16px;
-      border-radius: 999px;
+      border-radius: 8px !important;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -658,6 +658,54 @@
       border-color: var(--admin-ruby);
     }
 
+    .admin-quick-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: -8px 0 16px;
+    }
+    .admin-quick-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      border: none !important;
+      color: #334155;
+      padding: 7px 12px;
+      border-radius: 8px !important;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .admin-quick-chip:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .admin-quick-chip.active {
+      background: #121214;
+      color: #ffffff;
+    }
+    .admin-quick-chip-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.08);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .admin-quick-chip.active .admin-quick-chip-count {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
     .admin-filter-select,
     .admin-filter-select-wrap {
       display: none;
@@ -665,7 +713,7 @@
     .admin-filter-select {
       background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 14px center;
       border: 1px solid #cbd5e1;
-      border-radius: 10px;
+      border-radius: 8px !important;
       padding: 10px 38px 10px 14px;
       color: #0f172a;
       font-family: inherit;
@@ -1282,6 +1330,17 @@
       /* Hide pill buttons on mobile */
       .admin-filter-pill-group {
         display: none !important;
+      }
+
+      /* Keep Inventory quick-filters visible on mobile */
+      .admin-quick-filter-row {
+        display: flex !important;
+        gap: 6px !important;
+        margin: -4px 0 12px !important;
+      }
+      .admin-quick-chip {
+        padding: 6px 10px !important;
+        font-size: 11.5px !important;
       }
 
       /* Show dropdown on mobile */
@@ -3084,6 +3143,21 @@
             <button class="admin-filter-pill" data-cat="games">Games</button>
             <button class="admin-filter-pill" data-cat="abuja">Abuja Vault</button>
           </div>
+        </div>
+
+        <div class="admin-quick-filter-row" id="inventory-quick-filters" role="group" aria-label="Quick inventory filters">
+          <button type="button" class="admin-quick-chip active" data-quick="all" aria-pressed="true">
+            <span>All</span>
+            <span class="admin-quick-chip-count" id="inv-qf-all-count">0</span>
+          </button>
+          <button type="button" class="admin-quick-chip" data-quick="out-of-stock" aria-pressed="false">
+            <span>Out of Stock</span>
+            <span class="admin-quick-chip-count" id="inv-qf-oos-count">0</span>
+          </button>
+          <button type="button" class="admin-quick-chip" data-quick="abuja" aria-pressed="false">
+            <span>Abuja Only</span>
+            <span class="admin-quick-chip-count" id="inv-qf-abuja-count">0</span>
+          </button>
         </div>
 
         <div class="admin-table-wrap">

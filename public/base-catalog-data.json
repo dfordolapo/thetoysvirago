@@ -1935,64 +1935,6 @@
     "inStock": true
   },
   {
-    "id": "teal-mini",
-    "title": "Teal Mini",
-    "category": "lingerie",
-    "sku": "LINGERIE · teal",
-    "badge": "AQUA NET",
-    "tagline": "",
-    "region": "all",
-    "isAbuja": false,
-    "isBestseller": false,
-    "price": 14000,
-    "originalPrice": null,
-    "priceStr": "₦14,000",
-    "img": "/assets/lingerie-catalog/teal-mini-hero.webp",
-    "desc": "Vibrant aqua teal open-work fishnet mini dress with long sleeves, delicate halter tie accent, and an organic webbed texture that frames your shape in striking island colors.",
-    "specs": [
-      {
-        "label": "Silhouette",
-        "value": "Hourglass Contour & Boudoir Cut"
-      },
-      {
-        "label": "Sizing",
-        "value": "One Size (Standard Boudoir Fit)"
-      },
-      {
-        "label": "Care",
-        "value": "Hand Wash Cold, Lay Flat to Dry"
-      },
-      {
-        "label": "Packaging",
-        "value": "100% Plain Discreet Courier Bag"
-      }
-    ],
-    "variants": [],
-    "sizes": [
-      "One Size"
-    ],
-    "media": [
-      {
-        "type": "image",
-        "src": "/assets/lingerie-catalog/teal-mini-media-1.webp",
-        "label": "Front View"
-      },
-      {
-        "type": "image",
-        "src": "/assets/lingerie-catalog/teal-mini-media-2.webp",
-        "label": "Mirror Angle"
-      },
-      {
-        "type": "image",
-        "src": "/assets/lingerie-catalog/teal-mini-media-3.webp",
-        "label": "Back View"
-      }
-    ],
-    "material": "Premium Boudoir Lace & Sheer Microfiber",
-    "acoustics": "Whisper Soft Intimate Comfort",
-    "inStock": true
-  },
-  {
     "id": "maroon-babydoll",
     "title": "Maroon Babydoll",
     "category": "lingerie",

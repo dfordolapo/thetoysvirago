@@ -138,3 +138,23 @@ export async function fetchAllSupabaseProducts() {
   const rows = await response.json();
   return Array.isArray(rows) ? rows : [];
 }
+
+export async function fetchSupabaseRelatedCatalog(timeoutMs = 1500) {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const select = 'id,title,category,tagline,price,badge,in_stock,updated_at,region';
+    const url = `${SUPABASE_URL}/rest/v1/products?select=${select}&order=updated_at.desc&limit=300`;
+    const response = await fetch(url, {
+      headers: supabaseHeaders(),
+      ...(controller ? { signal: controller.signal } : {})
+    });
+    if (!response.ok) return [];
+    const rows = await response.json();
+    return Array.isArray(rows) ? rows : [];
+  } catch (_) {
+    return [];
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}

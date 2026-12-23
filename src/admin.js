@@ -1570,27 +1570,51 @@ const inventoryTableBody = document.getElementById('inventory-table-body');
 const inventorySearchInput = document.getElementById('inventory-search');
 const inventoryCategoryPills = document.querySelectorAll('.admin-filter-pill');
 const inventoryCategorySelect = document.getElementById('inventory-category-select');
+const inventoryQuickChips = document.querySelectorAll('#inventory-quick-filters .admin-quick-chip');
 
 let activeInventoryFilter = 'all';
+let activeInventoryQuickFilter = 'all';
+
+function isAdminAbujaProduct(p) {
+  return Boolean(p && (p.region === 'abuja' || p.isAbuja === true || p.is_abuja === true || /abuja/i.test(p.badge || '') || /abuja/i.test(p.tagline || '')));
+}
+
+function isAdminOutOfStock(p) {
+  return Boolean(p && (p.inStock === false || p.in_stock === false));
+}
+
+function updateInventoryQuickFilterCounts() {
+  const valid = allInventoryProducts.filter((p) => p && p.id);
+  const allEl = document.getElementById('inv-qf-all-count');
+  const oosEl = document.getElementById('inv-qf-oos-count');
+  const abjEl = document.getElementById('inv-qf-abuja-count');
+  if (allEl) allEl.textContent = String(valid.length);
+  if (oosEl) oosEl.textContent = String(valid.filter(isAdminOutOfStock).length);
+  if (abjEl) abjEl.textContent = String(valid.filter(isAdminAbujaProduct).length);
+}
 
 function renderInventoryTable() {
   if (!inventoryTableBody) return;
+  updateInventoryQuickFilterCounts();
   const searchVal = (inventorySearchInput ? inventorySearchInput.value : '').trim().toLowerCase();
 
   const filtered = allInventoryProducts.filter(p => {
     if (!p || !p.id) return false;
     const cat = String(p.category || 'toys').trim().toLowerCase();
     const titleStr = String(p.title || '').toLowerCase();
-    const isAbuja = Boolean(p.region === 'abuja' || p.isAbuja === true || p.is_abuja === true || /abuja/i.test(p.badge || '') || /abuja/i.test(p.tagline || ''));
+    const isAbuja = isAdminAbujaProduct(p);
+    const isOos = isAdminOutOfStock(p);
     const matchesCat = activeInventoryFilter === 'all'
       || (activeInventoryFilter === 'abuja' ? isAbuja : cat === activeInventoryFilter);
+    const matchesQuick = activeInventoryQuickFilter === 'all'
+      || (activeInventoryQuickFilter === 'out-of-stock' ? isOos : (activeInventoryQuickFilter === 'abuja' ? isAbuja : true));
     const matchesSearch = !searchVal ||
       titleStr.includes(searchVal) ||
       String(p.id).toLowerCase().includes(searchVal) ||
       (p.sku && String(p.sku).toLowerCase().includes(searchVal)) ||
       cat.includes(searchVal) ||
       (isAbuja && 'abuja'.includes(searchVal));
-    return matchesCat && matchesSearch;
+    return matchesCat && matchesQuick && matchesSearch;
   });
 
   inventoryTableBody.innerHTML = '';
@@ -1601,10 +1625,17 @@ function renderInventoryTable() {
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+    const emptyDesc = searchVal
+      ? `No products found matching "${safeSearch}".`
+      : (activeInventoryQuickFilter === 'out-of-stock'
+        ? 'No out-of-stock products right now.'
+        : (activeInventoryQuickFilter === 'abuja'
+          ? 'No Abuja-only products found in this view.'
+          : 'No products found in this view.'));
     inventoryTableBody.innerHTML = `
       <tr class="admin-empty-row">
         <td colspan="6" class="admin-empty-cell" style="text-align: center; padding: 36px; color: #64748b;">
-          No products found matching "${safeSearch}". Click "+ Add New Product" to create one.
+          ${emptyDesc}
         </td>
       </tr>
     `;
@@ -1681,13 +1712,19 @@ async function toggleProductStock(id, inStock) {
   const prod = allInventoryProducts.find(p => p.id === id);
   if (prod) {
     prod.inStock = inStock;
+    prod.in_stock = inStock;
   }
   const customProd = currentCustomProducts.find(p => p.id === id);
   if (customProd) {
     customProd.inStock = inStock;
+    customProd.in_stock = inStock;
     saveCustomProducts(currentCustomProducts);
   }
   updateStats();
+  updateInventoryQuickFilterCounts();
+  if (activeInventoryQuickFilter === 'out-of-stock') {
+    renderInventoryTable();
+  }
   if (isSupabaseConfigured) {
     let res = await updateSupabaseProductStock(id, inStock);
     // If hardcoded product is not yet a row in Supabase, upsert it so stock status goes live
@@ -1945,6 +1982,19 @@ inventoryCategoryPills.forEach(pill => {
     if (inventoryCategorySelect) {
       inventoryCategorySelect.value = activeInventoryFilter;
     }
+    renderInventoryTable();
+  });
+});
+
+inventoryQuickChips.forEach(chip => {
+  chip.addEventListener('click', () => {
+    inventoryQuickChips.forEach(c => {
+      c.classList.remove('active');
+      c.setAttribute('aria-pressed', 'false');
+    });
+    chip.classList.add('active');
+    chip.setAttribute('aria-pressed', 'true');
+    activeInventoryQuickFilter = chip.dataset.quick || 'all';
     renderInventoryTable();
   });
 });

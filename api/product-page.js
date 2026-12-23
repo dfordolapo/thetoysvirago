@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import { renderProductPage, renderProductNotFoundPage } from '../src/productPageTemplate.js';
-import { fetchSupabaseProduct, getRequestOrigin } from '../src/productApi.js';
+import { fetchSupabaseProduct, fetchSupabaseRelatedCatalog, getRequestOrigin } from '../src/productApi.js';
 import { buildImageList } from '../src/productMedia.js';
+import { getSimilarProducts } from '../src/modules/similarProducts.js';
 
 let _staticProductsDb = null;
 function getStaticProductsDb() {
@@ -15,6 +16,38 @@ function getStaticProductsDb() {
   }
   return _staticProductsDb;
 }
+
+let _baseCatalogMetaById = null;
+function getBaseCatalogMetaById() {
+  if (_baseCatalogMetaById !== null) return _baseCatalogMetaById;
+  _baseCatalogMetaById = {};
+  try {
+    const raw = fs.readFileSync(new URL('../public/base-catalog-data.json', import.meta.url), 'utf8');
+    const list = JSON.parse(raw);
+    if (Array.isArray(list)) {
+      list.forEach((item) => {
+        if (item && item.id) _baseCatalogMetaById[String(item.id)] = item;
+      });
+    }
+  } catch (_) {}
+  return _baseCatalogMetaById;
+}
+
+const PURGED_PRODUCT_IDS = new Set([
+  'product-rose',
+  'crystal-glass-plugs',
+  'crystal-glass-bubble-plugs',
+  'crystal-dual-dildo',
+  'couples-card-vault',
+  'sweet-hammer-vibe',
+  'escapade-expert-dildo',
+  'dual-rose-stem-vibe',
+  'motorized-dual-cock-ring',
+  'noir-chantilly-teddy',
+  'scarlet-silk-chemise',
+  'heart-print-chemise-3267',
+  'teal-mini'
+]);
 
 function firstQueryValue(value) {
   if (Array.isArray(value)) return value[0] || '';
@@ -31,7 +64,7 @@ export default async function handler(req, res) {
   const rawId = String(firstQueryValue(req.query && req.query.id)).trim();
   const id = rawId.replace(/\.html$/i, '');
 
-  if (!id) {
+  if (!id || PURGED_PRODUCT_IDS.has(id.toLowerCase())) {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
     return res.status(404).send(renderProductNotFoundPage(origin));
@@ -92,23 +125,9 @@ export default async function handler(req, res) {
       .map((src) => (/^https?:\/\//i.test(src) ? src : `${origin}${src.startsWith('/') ? '' : '/'}${src}`));
   }
 
-  const EXCLUDED_RELATED = new Set([
-    id,
-    'product-rose',
-    'crystal-glass-plugs',
-    'crystal-glass-bubble-plugs',
-    'crystal-dual-dildo',
-    'couples-card-vault',
-    'sweet-hammer-vibe',
-    'escapade-expert-dildo',
-    'dual-rose-stem-vibe',
-    'motorized-dual-cock-ring',
-    'noir-chantilly-teddy',
-    'scarlet-silk-chemise',
-    'heart-print-chemise-3267'
-  ]);
+  const EXCLUDED_RELATED = new Set([id, ...PURGED_PRODUCT_IDS]);
   const staticDb = getStaticProductsDb();
-  const targetCat = String(product.category || '').toLowerCase();
+  const baseMetaById = getBaseCatalogMetaById();
   const normalizeRelatedBadge = (raw) => {
     const up = String(raw || '').replace(/\s+/g, ' ').trim().toUpperCase();
     if (!up) return '';
@@ -117,61 +136,90 @@ export default async function handler(req, res) {
     if (up === 'BESTSELLER' || up === 'BEST SELLER') return 'BESTSELLER';
     return '';
   };
-  const isStandaloneStrapOnProduct = (prod, prodId) => {
-    const pid = String(prodId || prod?.id || '').toLowerCase();
-    const title = String(prod?.title || '').toLowerCase();
-    const hay = `${pid} ${title}`;
-    if (pid === 'strap-on-vegan-harness' || pid === 'strap-on-harness-briefs') return true;
-    if (/(kit|combo|dildo|shaft|vibrating|bed|shibari|bondage|hemp|restraint)/.test(hay)) return false;
-    return /(strap[\s-]?on|harness[\s-]?briefs|o-ring\s*harness)/.test(hay);
+
+  // Enrich target product with category metadata from base-catalog-data.json if absent
+  const targetBaseMeta = baseMetaById[id] || {};
+  const enrichedTarget = {
+    ...targetBaseMeta,
+    ...product,
+    id,
+    category: product.category || targetBaseMeta.category || ''
   };
 
-  const allCandidates = Object.entries(staticDb || {})
-    .map(([k, v]) => (v && typeof v === 'object' ? { ...v, id: String(v.id || k) } : null))
-    .filter((p) => p && p.title && p.id && !EXCLUDED_RELATED.has(p.id) && p.inStock !== false && p.in_stock !== false);
-
-  const isStandaloneStrap = isStandaloneStrapOnProduct(product, id);
-  const isAbujaProduct = Boolean(product.region === 'abuja' || product.isAbuja === true || product.is_abuja === true || /abuja/i.test(product.badge || '') || id === 'strap-on-harness-briefs');
-  const dildoPriorityIds = isAbujaProduct
-    ? ['fantasy-tentacle-dildo', 'neon-pink-remote-dildo', 'sculpted-dildo', 'spiral-swirl-dildo', 'thrusting-dildo', 'expansion-remote-dildo']
-    : ['sculpted-dildo', 'spiral-swirl-dildo', 'thrusting-dildo', 'expansion-remote-dildo', 'dual-prong-dildo'];
-  const compatibleDildos = dildoPriorityIds
-    .map((did) => allCandidates.find((p) => p.id === did))
-    .filter(Boolean);
-
-  const sameCategory = allCandidates.filter((p) => {
-    const hay = `${p.category || ''} ${p.badge || ''} ${p.title || ''}`.toLowerCase();
-    return targetCat && hay.includes(targetCat);
+  // Build unified candidate pool (hardcoded catalog enriched with category + live Supabase products)
+  const candidateMap = new Map();
+  Object.entries(staticDb || {}).forEach(([k, v]) => {
+    if (!v || typeof v !== 'object' || !v.title) return;
+    const pid = String(v.id || k);
+    if (EXCLUDED_RELATED.has(pid)) return;
+    const meta = baseMetaById[pid] || {};
+    const merged = {
+      ...meta,
+      ...v,
+      id: pid,
+      category: v.category || meta.category || ''
+    };
+    if (merged.inStock === false || merged.in_stock === false) return;
+    const imgList = buildImageList(merged).filter((s) => typeof s === 'string' && !s.startsWith('data:'));
+    candidateMap.set(pid, {
+      ...merged,
+      _resolvedImg: imgList[0] || merged.img || '/assets/product-rose.webp'
+    });
   });
-  const bestsellersFirst = ['rose-blossom', 'sceptre-wand', 'pulsating-rose', 'bdsm-kit-essentials', 'kailin-water-lube', 'sucking-rabbit']
-    .map((bid) => allCandidates.find((p) => p.id === bid))
-    .filter(Boolean);
-  const relatedMap = new Map();
-  const sourcePool = isStandaloneStrap
-    ? [...compatibleDildos, ...bestsellersFirst, ...allCandidates]
-    : [...sameCategory, ...bestsellersFirst, ...allCandidates];
-  sourcePool.forEach((p) => {
-    if (relatedMap.size < 4 && !relatedMap.has(p.id)) {
-      const imgList = buildImageList(p).filter((s) => typeof s === 'string' && !s.startsWith('data:'));
-      relatedMap.set(p.id, {
-        id: p.id,
-        title: p.title,
-        price: Number(p.price) || 0,
-        badge: normalizeRelatedBadge(p.badge),
-        img: imgList[0] || p.img || '/assets/product-rose.webp'
-      });
+
+  // Merge lightweight live Supabase products so newly uploaded products & live stock states are reflected
+  const remoteRows = await fetchSupabaseRelatedCatalog(1200);
+  remoteRows.forEach((row) => {
+    if (!row || !row.id) return;
+    const pid = String(row.id);
+    if (row.badge === '__DELETED__' || row.region === 'deleted' || row.badge === '__CONFIG__' || row.in_stock === false) {
+      candidateMap.delete(pid);
+      return;
     }
+    if (EXCLUDED_RELATED.has(pid) || !row.title) return;
+    const existing = candidateMap.get(pid) || {};
+    const ver = String(row.updated_at || '').trim();
+    const remoteImg = `${origin}/product-image/${encodeURIComponent(pid)}${ver ? `?v=${encodeURIComponent(ver)}` : ''}`;
+    candidateMap.set(pid, {
+      ...existing,
+      ...row,
+      id: pid,
+      category: row.category || existing.category || '',
+      _resolvedImg: existing._resolvedImg || remoteImg
+    });
   });
-  const relatedProducts = Array.from(relatedMap.values());
+
+  const allCandidates = Array.from(candidateMap.values());
+  const { items: matchedSimilar, isStandaloneStrap, targetCategory } = getSimilarProducts(
+    enrichedTarget,
+    id,
+    allCandidates,
+    { limit: 4 }
+  );
+
+  const relatedProducts = matchedSimilar.map((p) => ({
+    id: p.id,
+    title: p.title,
+    price: Number(p.price) || 0,
+    badge: normalizeRelatedBadge(p.badge),
+    img: p._resolvedImg || p.img || '/assets/product-rose.webp'
+  }));
+
+  const categoryHrefMap = {
+    lingerie: '/products.html?category=lingerie',
+    toys: '/products.html?category=toys',
+    bdsm: '/products.html?category=bdsm',
+    lubes: '/products.html?category=lubes',
+    games: '/products.html?category=games'
+  };
 
   const html = renderProductPage(product, {
     siteUrl: origin,
     pageUrl: `${origin}/products/${encodeURIComponent(id)}`,
     imageUrls,
     relatedProducts,
-    relatedEyebrow: isStandaloneStrap ? 'Complete Your Strap-On' : 'Curated For You',
     relatedTitle: isStandaloneStrap ? 'Pair With a Compatible Dildo' : 'You May Also Like',
-    relatedAllHref: isStandaloneStrap ? '/products.html?type=dildo' : '/products.html',
+    relatedAllHref: isStandaloneStrap ? '/products.html?type=dildo' : (categoryHrefMap[targetCategory] || '/products.html'),
     relatedAllLabel: isStandaloneStrap ? 'Browse All Dildos' : 'View All'
   });
 
